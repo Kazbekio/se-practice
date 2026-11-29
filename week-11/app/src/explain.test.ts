@@ -158,3 +158,18 @@ test('F3: 24:00 remains a valid end of day for an explanation', async () => {
     explanation: expect.stringContaining('23:30 to 24:00'),
   });
 });
+
+test('V1 F2: an adapter edit cannot change the time allowed in the explanation', async () => {
+  const input = checkedSlot('11:00', '12:00');
+  const adjustingAdapter: ExplanationAdapter = async (request) => {
+    const adjusted = Object.assign(request, { end: '12:15' });
+    return {
+      explanation: `The room is available for this request. Requested time: ${adjusted.start} to ${adjusted.end}.`,
+    };
+  };
+  expect(await explainAvailability(input, adjustingAdapter)).toEqual({
+    source: 'fallback',
+    explanation: 'The explanation service could not answer. The room is available for this request.',
+  });
+  expect(input.end).toBe('12:00');
+});

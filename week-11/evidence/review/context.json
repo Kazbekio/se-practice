@@ -1,0 +1,19 @@
+{
+  "date": "2026-11-29",
+  "tool": "Codex",
+  "model": "gpt-6.2-sol",
+  "session": "same Codex session in a separate read-only phase",
+  "commits": {
+    "baseline": "60f42d3",
+    "reviewed": "7b455ae"
+  },
+  "context": [
+    "reviewed.diff",
+    "week-11/README.md including F1\u2013F5",
+    "week-11/app/AGENTS.md including AC1\u2013AC6",
+    "week-11/app/src/booking.test.ts",
+    "week-11/app/src/explain.test.ts",
+    "week-11/evidence/feature-tests.txt"
+  ],
+  "verification": "before.json and after.json match, ordinary writes denied for reviewed source, original modes restored."
+}

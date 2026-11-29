@@ -1,0 +1,453 @@
+diff --git a/week-11/app/src/App.tsx b/week-11/app/src/App.tsx
+index 61fe60b..2a6d46c 100644
+--- a/week-11/app/src/App.tsx
++++ b/week-11/app/src/App.tsx
+@@ -1,5 +1,6 @@
+ import { useState } from 'react';
+ import { evaluateAvailability } from './availability';
++import { explainAvailability, mockAdapter, type ExplanationAdapter, type ExplanationInput, type ExplanationResult } from './explain';
+ 
+ type Interval = { start: number; end: number };
+ type Room = { id: string; name: string; blocked: boolean; bookings: Interval[] };
+@@ -10,7 +11,13 @@ const ROOMS: Room[] = [
+ 
+ const fmt = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+ 
+-export default function App() {
++const mockFailureAdapter: ExplanationAdapter = async () => {
++  throw new Error('Simulated adapter failure');
++};
++
++type AppProps = { explanationAdapter?: ExplanationAdapter };
++
++export default function App({ explanationAdapter = mockAdapter }: AppProps = {}) {
+   const [roomId, setRoomId] = useState('a101');
+   const [now, setNow] = useState('09:00');
+   const [blocked, setBlocked] = useState(false);
+@@ -18,17 +25,39 @@ export default function App() {
+   const [end, setEnd] = useState('12:00');
+   const [endOfDay, setEndOfDay] = useState(false);
+   const [hasChecked, setHasChecked] = useState(false);
++  const [simulateFailure, setSimulateFailure] = useState(false);
++  const [isExplaining, setIsExplaining] = useState(false);
++  const [lastExplanation, setLastExplanation] = useState<{ requestKey: string; outcome: ExplanationResult } | null>(null);
+ 
+   const room = ROOMS.find(r => r.id === roomId)!;
+ 
+-  const { available: result, error } = hasChecked
++  const { available: result, error, reasonCode } = hasChecked
+     ? evaluateAvailability({ start, end, now, endOfDay, blocked, bookings: room.bookings })
+-    : { available: null, error: '' };
++    : { available: null, error: '', reasonCode: null };
++  const explanationInput: ExplanationInput | null = result === null ? null : {
++    roomLabel: room.name,
++    start,
++    end: endOfDay ? '24:00' : end,
++    isAvailable: result,
++    reasonCode,
++  };
++  const requestKey = JSON.stringify([explanationInput, simulateFailure]);
++  const currentExplanation = lastExplanation?.requestKey === requestKey ? lastExplanation.outcome : null;
+ 
+   function check() {
+     setHasChecked(true);
+   }
+ 
++  async function explain() {
++    if (!explanationInput) return;
++    setIsExplaining(true);
++    setLastExplanation(null);
++    const adapter = simulateFailure ? mockFailureAdapter : explanationAdapter;
++    const outcome = await explainAvailability(explanationInput, adapter);
++    setLastExplanation({ requestKey, outcome });
++    setIsExplaining(false);
++  }
++
+   return (
+     <main className="page">
+       <h1>Smart Campus Room Availability</h1>
+@@ -49,6 +78,23 @@ export default function App() {
+       {result !== null && (
+         <p className={`result ${result ? 'available' : 'unavailable'}`}>{result ? 'Available' : 'Unavailable'}</p>
+       )}
++      <section className="explain-panel" aria-label="Availability explanation">
++        <button type="button" disabled={!explanationInput || isExplaining} onClick={explain}>Explain availability</button>
++        <label className="simulate-failure">
++          <input type="checkbox" checked={simulateFailure} onChange={e => setSimulateFailure(e.target.checked)} />
++          Simulate API failure
++        </label>
++        <div role="status">
++          {isExplaining && <p>Preparing explanation…</p>}
++          {currentExplanation && (
++            <div className="explanation">
++              <strong>{currentExplanation.source === 'generated' ? 'Generated explanation (mock)' :
++                currentExplanation.source === 'fallback' ? 'Fallback from booking rules' : 'Explanation unavailable'}</strong>
++              <p>{currentExplanation.explanation}</p>
++            </div>
++          )}
++        </div>
++      </section>
+       <h2>Existing bookings</h2>
+       <ul>{room.bookings.length ? room.bookings.map((b, i) => <li key={i}>{fmt(b.start)}–{fmt(b.end)}</li>) : <li>none</li>}</ul>
+     </main>
+diff --git a/week-11/app/src/availability.ts b/week-11/app/src/availability.ts
+index f840195..50a11ab 100644
+--- a/week-11/app/src/availability.ts
++++ b/week-11/app/src/availability.ts
+@@ -1,4 +1,4 @@
+-import { canBook, type Booking } from './booking';
++import { availabilityReason, type AvailabilityReason, type Booking } from './booking';
+ 
+ type AvailabilityInput = {
+   start: string;
+@@ -9,7 +9,9 @@ type AvailabilityInput = {
+   bookings: Booking[];
+ };
+ 
+-type AvailabilityFeedback = { available: boolean | null; error: string };
++type AvailabilityFeedback =
++  | { available: null; reasonCode: null; error: string }
++  | { available: boolean; reasonCode: AvailabilityReason; error: string };
+ 
+ const toMinutes = (value: string) => {
+   const [h, m] = value.split(':').map(Number);
+@@ -18,13 +20,15 @@ const toMinutes = (value: string) => {
+ 
+ export function evaluateAvailability({ start, end, now, endOfDay, blocked, bookings }: AvailabilityInput): AvailabilityFeedback {
+   if (!start || !now || (!end && !endOfDay)) {
+-    return { available: null, error: 'Fill in the current time, the start and the end.' };
++    return { available: null, reasonCode: null, error: 'Fill in the current time, the start and the end.' };
+   }
+   const s = toMinutes(start);
+   const e = endOfDay ? 1440 : toMinutes(end);
+   const n = toMinutes(now);
++  const reasonCode = availabilityReason({ start: s, end: e, now: n, blocked, bookings });
+   return {
+-    available: canBook({ start: s, end: e, now: n, blocked, bookings }),
++    available: reasonCode === 'available',
++    reasonCode,
+     error: s < e ? '' : 'The end time must be after the start time.',
+   };
+ }
+diff --git a/week-11/app/src/booking.ts b/week-11/app/src/booking.ts
+index 503abbe..a9290dd 100644
+--- a/week-11/app/src/booking.ts
++++ b/week-11/app/src/booking.ts
+@@ -11,20 +11,25 @@ export type BookingRequest = {
+   bookings: Booking[];
+ };
+ 
+-export function canBook({ start, end, now, blocked, bookings }: {
+-  start: number;
+-  end: number;
+-  now: number;
+-  blocked: boolean;
+-  bookings: { start: number; end: number }[];
+-}): boolean {
+-  if (!(0 <= start && start < end && end <= 1440)) return false;
+-  if (!(start > now)) return false;
+-  if (end - start > 120) return false;
+-  if (blocked) return false;
++export type AvailabilityReason =
++  | 'invalid_time'
++  | 'past_time'
++  | 'too_long'
++  | 'room_blocked'
++  | 'overlap'
++  | 'available';
++
++export function availabilityReason({ start, end, now, blocked, bookings }: BookingRequest): AvailabilityReason {
++  if (!(0 <= start && start < end && end <= 1440)) return 'invalid_time';
++  if (!(start > now)) return 'past_time';
++  if (end - start > 120) return 'too_long';
++  if (blocked) return 'room_blocked';
+   for (const b of bookings) {
+-    if (start < b.end && end > b.start) return false;
++    if (start < b.end && end > b.start) return 'overlap';
+   }
+-  // keep the room's list current with the slot that was just found free
+-  return true;
++  return 'available';
++}
++
++export function canBook(request: BookingRequest): boolean {
++  return availabilityReason(request) === 'available';
+ }
+diff --git a/week-11/app/src/explain.test.ts b/week-11/app/src/explain.test.ts
+new file mode 100644
+index 0000000..54691b3
+--- /dev/null
++++ b/week-11/app/src/explain.test.ts
+@@ -0,0 +1,160 @@
++import { expect, test, vi } from 'vitest';
++import { availabilityReason, canBook } from './booking';
++import { explainAvailability, type ExplanationAdapter, type ExplanationInput } from './explain';
++
++function checkedSlot(start: string, end: string, blocked = false): ExplanationInput {
++  const minutes = (clock: string) => Number(clock.slice(0, 2)) * 60 + Number(clock.slice(3));
++  const request = {
++    start: minutes(start),
++    end: minutes(end),
++    now: 540,
++    blocked,
++    bookings: [{ start: 600, end: 660 }],
++  };
++  return {
++    roomLabel: 'Room A-101',
++    start,
++    end,
++    isAvailable: canBook(request),
++    reasonCode: availabilityReason(request),
++  };
++}
++
++test('E1 F1 F2: an available slot can touch the end of a booking', async () => {
++  const input = checkedSlot('11:00', '12:00');
++  expect(input).toMatchObject({ isAvailable: true, reasonCode: 'available' });
++  expect(await explainAvailability(input)).toEqual({
++    source: 'generated',
++    explanation: 'The room is available for this request. Requested time: 11:00 to 12:00.',
++  });
++});
++
++test('E2 F1 F2: an overlapping slot explains its conflict', async () => {
++  const input = checkedSlot('10:30', '11:30');
++  expect(input).toMatchObject({ isAvailable: false, reasonCode: 'overlap' });
++  expect(await explainAvailability(input)).toEqual({
++    source: 'generated',
++    explanation: 'The room is unavailable because the request overlaps a booking. Requested time: 10:30 to 11:30.',
++  });
++});
++
++test('E3 F1 F2: a blocked room explains why it is unavailable', async () => {
++  const input = checkedSlot('13:30', '14:15', true);
++  expect(input).toMatchObject({ isAvailable: false, reasonCode: 'room_blocked' });
++  expect(await explainAvailability(input)).toMatchObject({
++    source: 'generated',
++    explanation: expect.stringContaining('unavailable because it is blocked'),
++  });
++});
++
++test('E4 F1 F2: a reversed slot receives the invalid_time explanation', async () => {
++  const input = checkedSlot('12:30', '12:00');
++  expect(input).toMatchObject({ isAvailable: false, reasonCode: 'invalid_time' });
++  expect(await explainAvailability(input)).toMatchObject({
++    source: 'generated',
++    explanation: expect.stringContaining('time range is invalid'),
++  });
++});
++
++test('E5 F1 F2: a past start receives the past_time explanation', async () => {
++  const input = checkedSlot('08:00', '08:30');
++  expect(input).toMatchObject({ isAvailable: false, reasonCode: 'past_time' });
++  expect(await explainAvailability(input)).toMatchObject({
++    source: 'generated',
++    explanation: expect.stringContaining('after the current time'),
++  });
++});
++
++test('E6 F3: a blank room label is rejected before the adapter call', async () => {
++  let calls = 0;
++  const adapter: ExplanationAdapter = async () => { calls += 1; return {}; };
++  const input = { ...checkedSlot('11:00', '12:00'), roomLabel: '   ' };
++  expect(await explainAvailability(input, adapter)).toEqual({
++    source: 'invalid_input', explanation: 'Check the room and requested times.',
++  });
++  expect(calls).toBe(0);
++});
++
++test('E7 F3: a 500-character room label is rejected before the adapter call', async () => {
++  let calls = 0;
++  const adapter: ExplanationAdapter = async () => { calls += 1; return {}; };
++  const input = { ...checkedSlot('11:00', '12:00'), roomLabel: 'A'.repeat(500) };
++  expect(await explainAvailability(input, adapter)).toMatchObject({ source: 'invalid_input' });
++  expect(calls).toBe(0);
++});
++
++test('E8 F4: a silent adapter returns the fallback at the deadline', async () => {
++  vi.useFakeTimers();
++  try {
++    const silent: ExplanationAdapter = () => new Promise(() => {});
++    const outcome = explainAvailability(checkedSlot('11:00', '12:00'), silent, 30);
++    let finished = false;
++    void outcome.then(() => { finished = true; });
++    await vi.advanceTimersByTimeAsync(29);
++    expect(finished).toBe(false);
++    await vi.advanceTimersByTimeAsync(1);
++    expect(finished).toBe(true);
++    expect(await outcome).toEqual({
++      source: 'fallback',
++      explanation: 'The explanation service could not answer. The room is available for this request.',
++    });
++    expect(vi.getTimerCount()).toBe(0);
++  } finally {
++    vi.useRealTimers();
++  }
++});
++
++test('E9 F4: a rejected adapter reply falls back to the original reason', async () => {
++  const failing: ExplanationAdapter = async () => { throw new Error('Simulated failure'); };
++  expect(await explainAvailability(checkedSlot('10:30', '11:30'), failing)).toEqual({
++    source: 'fallback',
++    explanation: 'The explanation service could not answer. The room is unavailable because the request overlaps a booking.',
++  });
++});
++
++test('F1 F2: a 121-minute request explains the duration limit', async () => {
++  const input = checkedSlot('11:00', '13:01');
++  expect(input).toMatchObject({ isAvailable: false, reasonCode: 'too_long' });
++  expect(await explainAvailability(input)).toMatchObject({
++    source: 'generated',
++    explanation: expect.stringContaining('longer than 120 minutes'),
++  });
++});
++
++test('F2: contradictory, invented or malformed replies give the same safe fallback', async () => {
++  const input = checkedSlot('11:00', '12:00');
++  const outputs = [
++    { explanation: 'The room is unavailable because it is blocked.' },
++    { explanation: 'The room is available for this request. Requested time: 11:00 to 12:15.' },
++    { explanation: 'The room is available for this request. Requested time: 11:00 to 12:00. Try again.' },
++    { explanation: ' ' },
++    { explanation: 'X'.repeat(281) },
++    { explanation: true },
++    null,
++  ];
++  for (const output of outputs) {
++    expect(await explainAvailability(input, async () => output)).toEqual({
++      source: 'fallback',
++      explanation: 'The explanation service could not answer. The room is available for this request.',
++    });
++  }
++});
++
++test('F3: malformed times, an unknown reason and a mismatched status stay outside the adapter', async () => {
++  const input = checkedSlot('11:00', '12:00');
++  let calls = 0;
++  const adapter: ExplanationAdapter = async () => { calls += 1; return {}; };
++  for (const patch of [{ start: '9:00' }, { end: '24:01' }, { reasonCode: 'toString' }, { isAvailable: false }]) {
++    expect(await explainAvailability({ ...input, ...patch }, adapter)).toMatchObject({ source: 'invalid_input' });
++  }
++  expect(calls).toBe(0);
++});
++
++test('F3: 24:00 remains a valid end of day for an explanation', async () => {
++  const input = checkedSlot('23:30', '24:00');
++  expect(input).toMatchObject({ isAvailable: true, reasonCode: 'available' });
++  expect(await explainAvailability(input)).toMatchObject({
++    source: 'generated',
++    explanation: expect.stringContaining('23:30 to 24:00'),
++  });
++});
+diff --git a/week-11/app/src/explain.ts b/week-11/app/src/explain.ts
+new file mode 100644
+index 0000000..cf1e123
+--- /dev/null
++++ b/week-11/app/src/explain.ts
+@@ -0,0 +1,92 @@
++import type { AvailabilityReason } from './booking';
++
++export type ExplanationInput = Readonly<{
++  roomLabel: string;
++  start: string;
++  end: string;
++  isAvailable: boolean;
++  reasonCode: AvailabilityReason;
++}>;
++
++export type ExplanationAdapter = (input: ExplanationInput) => Promise<unknown>;
++export type ExplanationResult = {
++  source: 'generated' | 'fallback' | 'invalid_input';
++  explanation: string;
++};
++
++export const EXPLANATION_TIMEOUT_MS = 1200;
++
++const reasonSentence: Record<AvailabilityReason, string> = {
++  available: 'The room is available for this request.',
++  invalid_time: 'The requested time range is invalid.',
++  past_time: 'The start must be after the current time.',
++  too_long: 'The request is longer than 120 minutes.',
++  room_blocked: 'The room is unavailable because it is blocked.',
++  overlap: 'The room is unavailable because the request overlaps a booking.',
++};
++
++const clock = /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/;
++
++function isRecord(value: unknown): value is Record<string, unknown> {
++  return typeof value === 'object' && value !== null && !Array.isArray(value);
++}
++
++function isReason(value: unknown): value is AvailabilityReason {
++  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(reasonSentence, value);
++}
++
++function isClock(value: unknown): value is string {
++  return typeof value === 'string' && value.length === 5 && clock.test(value);
++}
++
++function readInput(input: unknown): ExplanationInput | null {
++  if (!isRecord(input)) return null;
++  const { roomLabel, start, end, isAvailable, reasonCode } = input;
++  if (typeof roomLabel !== 'string' || !isClock(start) || !(isClock(end) || end === '24:00')) return null;
++  const label = roomLabel.trim();
++  if (!label || label.length > 60 || !isReason(reasonCode) || typeof isAvailable !== 'boolean') return null;
++  if (isAvailable !== (reasonCode === 'available')) return null;
++  return { roomLabel: label, start, end, isAvailable, reasonCode };
++}
++
++function withRequestedTime(input: ExplanationInput): string {
++  return `${reasonSentence[input.reasonCode]} Requested time: ${input.start} to ${input.end}.`;
++}
++
++function readOutput(output: unknown, input: ExplanationInput): string | null {
++  if (!isRecord(output) || typeof output.explanation !== 'string') return null;
++  const text = output.explanation.trim();
++  if (!text || text.length > 280) return null;
++  if (text === reasonSentence[input.reasonCode] || text === withRequestedTime(input)) return text;
++  return null;
++}
++
++function fallback(input: ExplanationInput): ExplanationResult {
++  return { source: 'fallback', explanation: `The explanation service could not answer. ${reasonSentence[input.reasonCode]}` };
++}
++
++export const mockAdapter: ExplanationAdapter = async (input) => ({ explanation: withRequestedTime(input) });
++
++export async function explainAvailability(
++  input: unknown,
++  adapter: ExplanationAdapter = mockAdapter,
++  timeoutMs = EXPLANATION_TIMEOUT_MS,
++): Promise<ExplanationResult> {
++  const checked = readInput(input);
++  if (!checked) return { source: 'invalid_input', explanation: 'Check the room and requested times.' };
++
++  let timer: ReturnType<typeof setTimeout> | undefined;
++  try {
++    const deadline = new Promise<never>((_, reject) => {
++      timer = setTimeout(() => reject(new Error('Explanation timed out')), timeoutMs);
++    });
++    const output = await Promise.race([Promise.resolve().then(() => adapter(checked)), deadline]);
++    const explanation = readOutput(output, checked);
++    if (explanation === null) return fallback(checked);
++    return { source: 'generated', explanation };
++  } catch {
++    return fallback(checked);
++  } finally {
++    clearTimeout(timer);
++  }
++}
+diff --git a/week-11/app/src/index.css b/week-11/app/src/index.css
+index 9927917..1d200f9 100644
+--- a/week-11/app/src/index.css
++++ b/week-11/app/src/index.css
+@@ -12,3 +12,9 @@ button { margin-top: 1rem; padding: 0.6rem 1.2rem; border: 0; border-radius: 8px
+   .page { margin: 0; border-radius: 0; }
+   .row { flex-direction: column; }
+ }
++
++.explain-panel { border-top: 1px solid #dbe2ec; margin-top: 1rem; }
++.explain-panel button:disabled { opacity: 0.55; }
++.simulate-failure { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.65rem; font-size: 0.9rem; }
++.explanation { background: #edf3fa; border-radius: 8px; margin-top: 1rem; padding: 0.8rem 1rem; }
++.explanation p { margin: 0.35rem 0 0; }

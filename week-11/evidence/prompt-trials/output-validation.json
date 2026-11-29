@@ -1,0 +1,48 @@
+{
+  "selected": "B",
+  "matchesSystemInstruction": true,
+  "validation": {
+    "A": [
+      {
+        "reasonCode": "available",
+        "source": "fallback"
+      },
+      {
+        "reasonCode": "overlap",
+        "source": "fallback"
+      },
+      {
+        "reasonCode": "room_blocked",
+        "source": "fallback"
+      }
+    ],
+    "B": [
+      {
+        "reasonCode": "available",
+        "source": "fallback"
+      },
+      {
+        "reasonCode": "overlap",
+        "source": "fallback"
+      },
+      {
+        "reasonCode": "room_blocked",
+        "source": "fallback"
+      }
+    ],
+    "C": [
+      {
+        "reasonCode": "available",
+        "source": "fallback"
+      },
+      {
+        "reasonCode": "overlap",
+        "source": "fallback"
+      },
+      {
+        "reasonCode": "room_blocked",
+        "source": "fallback"
+      }
+    ]
+  }
+}

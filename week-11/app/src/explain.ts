@@ -25,6 +25,12 @@ const reasonSentence: Record<AvailabilityReason, string> = {
   overlap: 'The room is unavailable because the request overlaps a booking.',
 };
 
+export const SYSTEM_INSTRUCTION = [
+  'For each request return a JSON object with only the key "explanation". Use exactly the sentence for its reasonCode:',
+  ...Object.entries(reasonSentence).map(([code, sentence]) => `${code}: ${sentence}`),
+  'Read isAvailable as a fixed decision. Copy the matched sentence. Do not add other facts, times or words.',
+].join('\n');
+
 const clock = /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/;
 
 function isRecord(value: unknown): value is Record<string, unknown> {

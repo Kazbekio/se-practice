@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-29",
+  "model": "Qwen2.5-0.5B-Instruct Q4_K_M GGUF",
+  "model_source": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+  "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+  "runtime": "llama.cpp b6594 (54dbc370)",
+  "runtime_source": "https://github.com/ggml-org/llama.cpp/releases/tag/b6594",
+  "flags_each_run": [
+    "-t",
+    "4",
+    "-c",
+    "4096",
+    "-n",
+    "384",
+    "--temp",
+    "0",
+    "--seed",
+    "42",
+    "--no-conversation",
+    "--no-display-prompt",
+    "--simple-io"
+  ],
+  "run_method": "One fresh OS process, an empty model context and only the system + identical user message for each letter.",
+  "adapter_uses_model": false,
+  "staged_data": "Only synthetic requests; local inference."
+}

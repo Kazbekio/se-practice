@@ -80,7 +80,8 @@ export async function explainAvailability(
     const deadline = new Promise<never>((_, reject) => {
       timer = setTimeout(() => reject(new Error('Explanation timed out')), timeoutMs);
     });
-    const output = await Promise.race([Promise.resolve().then(() => adapter(checked)), deadline]);
+    // Keep the original facts for output validation and fallback.
+    const output = await Promise.race([Promise.resolve().then(() => adapter({ ...checked })), deadline]);
     const explanation = readOutput(output, checked);
     if (explanation === null) return fallback(checked);
     return { source: 'generated', explanation };

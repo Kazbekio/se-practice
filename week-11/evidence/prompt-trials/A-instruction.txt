@@ -1,0 +1,1 @@
+Write a short, friendly explanation for a student. Use only the room decision and the facts in each request. Keep the given status and use at most two sentences.

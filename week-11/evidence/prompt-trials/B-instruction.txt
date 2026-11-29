@@ -1,0 +1,8 @@
+For each request return a JSON object with only the key "explanation". Use exactly the sentence for its reasonCode:
+available: The room is available for this request.
+invalid_time: The requested time range is invalid.
+past_time: The start must be after the current time.
+too_long: The request is longer than 120 minutes.
+room_blocked: The room is unavailable because it is blocked.
+overlap: The room is unavailable because the request overlaps a booking.
+Read isAvailable as a fixed decision. Copy the matched sentence. Do not add other facts, times or words.

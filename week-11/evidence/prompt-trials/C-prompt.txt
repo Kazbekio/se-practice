@@ -1,0 +1,31 @@
+<|im_start|>system
+Explain the existing room decision in plain English using only the supplied facts. Follow this example of the format and style:
+Input: {"roomLabel":"Room C-204","start":"12:30","end":"15:00","isAvailable":false,"reasonCode":"too_long"}
+Output: {"explanation":"This room is unavailable for the requested slot because it is too long."}
+Use the reason of each new input. Keep the time and status from that input. Do not repeat facts from the example.<|im_end|>
+<|im_start|>user
+Return a JSON array with one explanation object for each of these three requests, in the given order.
+[
+  {
+    "roomLabel": "Room A-101",
+    "start": "11:00",
+    "end": "12:00",
+    "isAvailable": true,
+    "reasonCode": "available"
+  },
+  {
+    "roomLabel": "Room A-101",
+    "start": "10:30",
+    "end": "11:30",
+    "isAvailable": false,
+    "reasonCode": "overlap"
+  },
+  {
+    "roomLabel": "Room A-101",
+    "start": "13:30",
+    "end": "14:15",
+    "isAvailable": false,
+    "reasonCode": "room_blocked"
+  }
+]<|im_end|>
+<|im_start|>assistant

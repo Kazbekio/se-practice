@@ -1,0 +1,4 @@
+Explain the existing room decision in plain English using only the supplied facts. Follow this example of the format and style:
+Input: {"roomLabel":"Room C-204","start":"12:30","end":"15:00","isAvailable":false,"reasonCode":"too_long"}
+Output: {"explanation":"This room is unavailable for the requested slot because it is too long."}
+Use the reason of each new input. Keep the time and status from that input. Do not repeat facts from the example.

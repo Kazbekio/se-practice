@@ -1,8 +1,9 @@
 # Week 11 — Lab report
 
-**Name:**
-**Group:**
-**Date:**
+**Name:** Shynbulat Kazbek
+**Student ID:** 24B032123
+**Group:** not provided
+**Date:** 2026-11-29
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
 grader find your answers by them. You can add rows to any table, but never remove its header.
@@ -57,44 +58,51 @@ The **real** output of `npx vitest run` in `week-11/app/`, before any change:
 
 ## 3. Task 2 — the feature, defined before the code
 
+I wrote this contract while the application still matched checkpoint `60f42d3`.
+
 ### 3.1 The user story
 
-<!-- The deck's sentence, exactly. -->
+As a student, I want a short explanation of room availability so I understand the decision.
 
 ### 3.2 The contract
 
-One row per field. **Validation** is what you reject, and how.
-
 | Field | Direction | Type / format | Validation |
 | --- | --- | --- | --- |
-| `roomLabel` | input | | |
-| `start` | input | | |
-| `end` | input | | |
-| `isAvailable` | input | | |
-| `reasonCode` | input | | |
-| `explanation` | output | | |
+| `roomLabel` | input | String with 1–60 characters after trimming | Reject blank or long labels. The label stays data and is kept out of generated sentences. |
+| `start` | input | `HH:MM`, 00:00–23:59 | Reject other formats and values outside the clock range. |
+| `end` | input | `HH:MM`, 00:00–24:00 | Allow 24:00 as the end of the day. A reversed pair can still receive an invalid_time explanation. |
+| `isAvailable` | input | Boolean from the booking rules | Reject other types and any conflict with reasonCode. |
+| `reasonCode` | input | `available`, `invalid_time`, `past_time`, `too_long`, `room_blocked` or `overlap` | Reject unknown codes. The booking module chooses the code with the same rule order as canBook. |
+| `explanation` | output | String in the adapter reply object | Accept a short approved sentence for this reason, optionally followed by the exact requested times. Reject empty text, more than 280 characters or any other facts. The approved forms have at most two sentences. |
+
+The adapter reply has only the explanation field. The local result also has a source label for the UI. This label never enters the booking rules.
 
 ### 3.3 Acceptance criteria and failure behaviour
 
-F1–F5 (README §3.4), then what the student sees in each failure:
-
 <!-- Write below this line -->
+
+- F1 Existing availability and overlap rules remain unchanged.
+- F2 The explanation agrees with the deterministic result and adds no invented booking details.
+- F3 Empty, malformed or overly long input is rejected.
+- F4 API timeout, error or unavailable key produces a safe fallback.
+- F5 A user can distinguish generated explanation from confirmed booking status.
 
 | Failure | What the student sees |
 | --- | --- |
-| Invalid input (empty, malformed, too long) | |
-| The model times out | |
-| The model fails (error, no key) | |
-| The model's answer contradicts the decision, or invents a detail | |
+| Invalid input (empty, malformed, too long) | A message to check the room and times. The adapter is never called. The normal form keeps its own feedback. |
+| The model times out | Fallback from the reason code after the time limit. The booking status stays visible. |
+| The model fails (error, no key) | The same safe fallback. An optional simulation switch makes this path easy to show in class. |
+| The model's answer contradicts the decision, or invents a detail | The reply is dropped and the rule-based fallback is shown. The availability result stays the same. |
 
 ### 3.4 The flow
 
-A written flow with arrows (`->`), or a diagram in a code block. Name your checker function and the
-adapter, and say which one decides availability.
-
 ```text
-(paste here)
+Student enters a slot -> form conversion -> availabilityReason / canBook decides status
+Current checked decision -> validated explanation input -> mockAdapter with a deadline
+Adapter reply -> output check or fallback -> separate explanation panel
 ```
+
+The mock only writes an explanation. App.tsx reads booking status from the booking rules. The static fallback uses the same reason code and does not change bookings.
 
 ---
 

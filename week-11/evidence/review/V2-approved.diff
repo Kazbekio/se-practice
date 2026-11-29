@@ -1,0 +1,52 @@
+diff --git a/week-11/app/src/App.tsx b/week-11/app/src/App.tsx
+index 2a6d46c..8dd654e 100644
+--- a/week-11/app/src/App.tsx
++++ b/week-11/app/src/App.tsx
+@@ -16,6 +16,10 @@ const mockFailureAdapter: ExplanationAdapter = async () => {
+ };
+ 
+ type AppProps = { explanationAdapter?: ExplanationAdapter };
++type ExplanationJob = {
++  requestKey: string;
++  outcome: ExplanationResult | null;
++};
+ 
+ export default function App({ explanationAdapter = mockAdapter }: AppProps = {}) {
+   const [roomId, setRoomId] = useState('a101');
+@@ -26,8 +30,7 @@ export default function App({ explanationAdapter = mockAdapter }: AppProps = {})
+   const [endOfDay, setEndOfDay] = useState(false);
+   const [hasChecked, setHasChecked] = useState(false);
+   const [simulateFailure, setSimulateFailure] = useState(false);
+-  const [isExplaining, setIsExplaining] = useState(false);
+-  const [lastExplanation, setLastExplanation] = useState<{ requestKey: string; outcome: ExplanationResult } | null>(null);
++  const [explanationJob, setExplanationJob] = useState<ExplanationJob | null>(null);
+ 
+   const room = ROOMS.find(r => r.id === roomId)!;
+ 
+@@ -42,7 +45,9 @@ export default function App({ explanationAdapter = mockAdapter }: AppProps = {})
+     reasonCode,
+   };
+   const requestKey = JSON.stringify([explanationInput, simulateFailure]);
+-  const currentExplanation = lastExplanation?.requestKey === requestKey ? lastExplanation.outcome : null;
++  const activeJob = explanationJob?.requestKey === requestKey ? explanationJob : null;
++  const currentExplanation = activeJob?.outcome;
++  const isExplaining = activeJob !== null && activeJob.outcome === null;
+ 
+   function check() {
+     setHasChecked(true);
+@@ -50,12 +55,11 @@ export default function App({ explanationAdapter = mockAdapter }: AppProps = {})
+ 
+   async function explain() {
+     if (!explanationInput) return;
+-    setIsExplaining(true);
+-    setLastExplanation(null);
++    const pending: ExplanationJob = { requestKey, outcome: null };
++    setExplanationJob(pending);
+     const adapter = simulateFailure ? mockFailureAdapter : explanationAdapter;
+     const outcome = await explainAvailability(explanationInput, adapter);
+-    setLastExplanation({ requestKey, outcome });
+-    setIsExplaining(false);
++    setExplanationJob(job => job === pending ? { ...pending, outcome } : job);
+   }
+ 
+   return (

@@ -21,7 +21,7 @@ type ExplanationJob = {
   outcome: ExplanationResult | null;
 };
 
-export default function App({ explanationAdapter = mockAdapter }: AppProps = {}) {
+export default function App({ explanationAdapter = mockAdapter }: AppProps) {
   const [roomId, setRoomId] = useState('a101');
   const [now, setNow] = useState('09:00');
   const [blocked, setBlocked] = useState(false);

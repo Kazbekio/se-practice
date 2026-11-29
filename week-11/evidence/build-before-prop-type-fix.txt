@@ -1,0 +1,7 @@
+
+> smart-campus-availability@0.0.0 build
+> tsc && vite build
+
+src/explain-ui.test.ts(24,62): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Object literal may only specify known properties, and 'explanationAdapter' does not exist in type 'Attributes'.

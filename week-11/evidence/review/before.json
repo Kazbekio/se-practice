@@ -1,0 +1,32 @@
+{
+  "date": "2026-11-29",
+  "commit": "7b455ae",
+  "uid": 1000,
+  "git_status": "",
+  "sha256": {
+    "app/AGENTS.md": "e2d24bfe211af202b860266a2a79b07e26b3ea81b4ea59e85e6ed1220b5f86bf",
+    "app/index.html": "5cd1e86c50458119d06aab3e635b8485e160fef8ff99576dc9f4511f1f37e356",
+    "app/package-lock.json": "48c21253367a679d68f6dd13bebcde5d624fff3c65d3b4f9c50ae0bffc0b8afa",
+    "app/package.json": "4ea53305c714575f8a8415924698d04b27384788f249fc12cf7b63e6a9c0ba36",
+    "app/src/App.tsx": "6eb6d18e9aec22c8c1c8b678806e786d655d68c4963fcb1f1d7b6361be730d12",
+    "app/src/availability.ts": "d485022eaf071811690aced5511c4d8dac413b2e64ffd5147ab48cae946ecb86",
+    "app/src/booking.test.ts": "164e49f97991b9b0f045fe56bea3bfaefafd0a11084da19529bd31ce3a575f39",
+    "app/src/booking.ts": "7642dba4b7dd63649b22f9c5688157606f9a5c4c3b0b1dd1f61b32c3e98d39ea",
+    "app/src/explain.test.ts": "ff1cfa3d4db650eb02cfd506e6374a45112da54521695f337ff765cd33471a1e",
+    "app/src/explain.ts": "988101fe98847f21fcac5b8fa1c52f4523bec5f86bfa94a7ef98fd749ea5e096",
+    "app/src/index.css": "6374a7e3777e2e43234b24c8ee0e2ed7ab227156cc6d9f5d8f267735f6636391",
+    "app/src/main.tsx": "4a61bfe25f4b731c1ad59ca594045042eeddbfe3602e1f2cf9e4027f4faaa4ec",
+    "app/tsconfig.json": "5c6b4eba65f6bf8a6fbb0850430a850d10190823d8898b93919dde9257230ba5",
+    "app/vite.config.ts": "0709465427668ae85ef999f63762d7a06fd92962363fe8cc142ad656d3548115",
+    "README.md": "9ed6d2cda9a9a9c6411d00846294b8c8bb68fd04bf17c81e2e9ae7a4b6a7f4dc",
+    "lab-report.md": "c7bf39c1aa95eb5afafc6a742753e8621904060b83678cbdbb36fb1a529b276c"
+  },
+  "ordinary_write_access": {
+    "app": false,
+    "app/src": false,
+    "app/src/App.tsx": false,
+    "app/src/explain.ts": false,
+    "app/AGENTS.md": false,
+    "README.md": false
+  }
+}

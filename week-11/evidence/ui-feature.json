@@ -1,0 +1,32 @@
+{
+  "date": "2026-11-29",
+  "method": "Automated Chromium on the local production build",
+  "checks": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 900,
+      "available": "Available before and after generated text",
+      "overlap": "Unavailable before and after generated text and fallback",
+      "editedSlotHidesOldExplanation": true,
+      "fixturesPreserved": true,
+      "initialExplainDisabled": true,
+      "noHorizontalOverflow": true,
+      "pageErrors": [],
+      "outsideRequests": []
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 920,
+      "available": "Available before and after generated text",
+      "overlap": "Unavailable before and after generated text and fallback",
+      "editedSlotHidesOldExplanation": true,
+      "fixturesPreserved": true,
+      "initialExplainDisabled": true,
+      "noHorizontalOverflow": true,
+      "pageErrors": [],
+      "outsideRequests": []
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+diff --git a/week-11/app/src/explain.ts b/week-11/app/src/explain.ts
+index cf1e123..771db0b 100644
+--- a/week-11/app/src/explain.ts
++++ b/week-11/app/src/explain.ts
+@@ -80,7 +80,8 @@ export async function explainAvailability(
+     const deadline = new Promise<never>((_, reject) => {
+       timer = setTimeout(() => reject(new Error('Explanation timed out')), timeoutMs);
+     });
+-    const output = await Promise.race([Promise.resolve().then(() => adapter(checked)), deadline]);
++    // Keep the original facts for output validation and fallback.
++    const output = await Promise.race([Promise.resolve().then(() => adapter({ ...checked })), deadline]);
+     const explanation = readOutput(output, checked);
+     if (explanation === null) return fallback(checked);
+     return { source: 'generated', explanation };

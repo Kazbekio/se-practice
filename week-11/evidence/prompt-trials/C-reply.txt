@@ -1,0 +1,14 @@
+
+[
+  {
+    "explanation": "This room is available because it is not scheduled for the requested slot."
+  },
+  {
+    "explanation": "This room is available because it overlaps with the requested slot."
+  },
+  {
+    "explanation": "This room is unavailable because it is blocked by the requested slot."
+  }
+] [end of text]
+
+

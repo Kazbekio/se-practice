@@ -1,0 +1,14 @@
+
+[
+  {
+    "explanation": "Room A-101 is available for the start time of 11:00 and the end time of 12:00."
+  },
+  {
+    "explanation": "Room A-101 is available for the start time of 10:30 and the end time of 11:30."
+  },
+  {
+    "explanation": "Room A-101 is unavailable because the start time is 13:30 and the end time is 14:15."
+  }
+] [end of text]
+
+

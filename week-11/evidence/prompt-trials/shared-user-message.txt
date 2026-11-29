@@ -1,0 +1,24 @@
+Return a JSON array with one explanation object for each of these three requests, in the given order.
+[
+  {
+    "roomLabel": "Room A-101",
+    "start": "11:00",
+    "end": "12:00",
+    "isAvailable": true,
+    "reasonCode": "available"
+  },
+  {
+    "roomLabel": "Room A-101",
+    "start": "10:30",
+    "end": "11:30",
+    "isAvailable": false,
+    "reasonCode": "overlap"
+  },
+  {
+    "roomLabel": "Room A-101",
+    "start": "13:30",
+    "end": "14:15",
+    "isAvailable": false,
+    "reasonCode": "room_blocked"
+  }
+]

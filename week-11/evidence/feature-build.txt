@@ -1,0 +1,13 @@
+
+> smart-campus-availability@0.0.0 build
+> tsc && vite build
+
+vite v5.4.21 building for production...
+transforming...
+✓ 34 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.42 kB │ gzip:  0.28 kB
+dist/assets/index-DRrsJsPA.css    0.97 kB │ gzip:  0.47 kB
+dist/assets/index-CFhG0Tpr.js   147.90 kB │ gzip: 47.79 kB
+✓ built in 460ms

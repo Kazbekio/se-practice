@@ -1,0 +1,9 @@
+I used the saved contract and read app/AGENTS.md. I propose five application files. The original 20 tests and both dependency files stay as they are.
+
+- src/booking.ts adds availabilityReason with the same conditions and priority as the current canBook. canBook compares the code with available. The reply from the adapter has no path into these rules.
+- src/availability.ts returns the deterministic reason with the existing Boolean and form error. It uses the same clock conversion and leaves end-of-day handling in place.
+- src/explain.ts takes unknown input, checks the label, clock format, status and reason, and uses a no-network mockAdapter by default. The race limits the wait to 1200 ms. A short list of exact phrases checks agreement and prevents extra facts. The fallback uses the reason and gives a separate source label. I will add the selected system instruction after the three trials.
+- src/App.tsx adds an Explain availability button and a Simulate API failure switch. It displays the explanation only for the same request and keeps the booking status separate. The first pass allows one explanation in flight. This keeps the normal check usable during a wait.
+- src/index.css gives the explanation its own bounded panel and retains the existing form layout.
+
+I would reject a provider call in the browser, a direct change to the result from a model, and any edits to booking boundaries or fixtures. The proposed patch uses the existing dependencies and a single fictional room. I have not run tests as part of this proposal.

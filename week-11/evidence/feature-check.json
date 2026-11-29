@@ -1,0 +1,224 @@
+{
+  "ok": true,
+  "counts": {
+    "PASS": 27,
+    "FAIL": 0,
+    "ERROR": 0
+  },
+  "total": 27,
+  "rows": [
+    {
+      "id": "B1",
+      "title": "project in app/: package.json and canBook",
+      "verdict": "PASS",
+      "message": "app/src/booking.ts, canBook"
+    },
+    {
+      "id": "B2",
+      "title": "export is clean: no node_modules, no .env, under 5 MB",
+      "verdict": "PASS",
+      "message": "clean"
+    },
+    {
+      "id": "X1",
+      "title": "src/explain.ts: explainAvailability and a mock adapter",
+      "verdict": "PASS",
+      "message": "app/src/explain.ts: explainAvailability, mock adapter"
+    },
+    {
+      "id": "X2",
+      "title": "the six reason codes come from the code",
+      "verdict": "PASS",
+      "message": "six reason codes"
+    },
+    {
+      "id": "X3",
+      "title": "explain.ts has a timeout and a fallback",
+      "verdict": "PASS",
+      "message": "timeout and fallback in app/src/explain.ts"
+    },
+    {
+      "id": "X4",
+      "title": "no API key and no VITE_ secret in src/",
+      "verdict": "PASS",
+      "message": "no key or VITE_ secret in 5 source files"
+    },
+    {
+      "id": "X5",
+      "title": "no provider SDK and no provider URL in src/",
+      "verdict": "PASS",
+      "message": "no provider SDK or URL in src/"
+    },
+    {
+      "id": "X6",
+      "title": "the page labels the explanation as generated (F5)",
+      "verdict": "PASS",
+      "message": "label in src/App.tsx"
+    },
+    {
+      "id": "S1",
+      "title": "booking suite imports vitest and the real canBook, nothing mocked or skipped",
+      "verdict": "PASS",
+      "message": "app/src/booking.test.ts: 20 tests, real canBook"
+    },
+    {
+      "id": "S2",
+      "title": "explain.test.ts: 5+ of E1-E9 in its titles, E8 or E9 among them",
+      "verdict": "PASS",
+      "message": "app/src/explain.test.ts: E1 E2 E3 E4 E5 E6 E7 E8 E9"
+    },
+    {
+      "id": "E1",
+      "title": "screenshot: evidence/explain-available.png",
+      "verdict": "PASS",
+      "message": "evidence/explain-available.png"
+    },
+    {
+      "id": "E2",
+      "title": "screenshot: evidence/explain-fallback.png",
+      "verdict": "PASS",
+      "message": "evidence/explain-fallback.png"
+    },
+    {
+      "id": "R1",
+      "title": "report 2.2: the baseline Vitest run",
+      "verdict": "PASS",
+      "message": "20 passed, 0 failed (20)"
+    },
+    {
+      "id": "R2",
+      "title": "report 6.2: the run after the feature, more tests than the baseline",
+      "verdict": "PASS",
+      "message": "33 passed, 0 failed (33)"
+    },
+    {
+      "id": "R3",
+      "title": "report 8.3: the final run, all passing, same suite",
+      "verdict": "PASS",
+      "message": "35 passed (35)"
+    },
+    {
+      "id": "L1",
+      "title": "report 1: builder, reviewer, models, starting point, checkpoint, Vitest",
+      "verdict": "PASS",
+      "message": "setup recorded"
+    },
+    {
+      "id": "L2",
+      "title": "report 2.1, 2.3: baseline commands; what you located",
+      "verdict": "PASS",
+      "message": "three commands recorded, three things located"
+    },
+    {
+      "id": "L3",
+      "title": "report 3.1-3.3: user story, contract, F1-F5, failure behaviour",
+      "verdict": "PASS",
+      "message": "user story, six fields, F1-F5, four failures"
+    },
+    {
+      "id": "L4",
+      "title": "report 3.4: the flow names the checker and the adapter",
+      "verdict": "PASS",
+      "message": "checker and adapter, who decides"
+    },
+    {
+      "id": "L5",
+      "title": "report 4: the implementation prompt as sent, the answer, every file decided",
+      "verdict": "PASS",
+      "message": "prompt as sent, answer, 5 files decided"
+    },
+    {
+      "id": "L6",
+      "title": "report 5: three prompts, compared, one chosen",
+      "verdict": "PASS",
+      "message": "three prompts compared, B chosen"
+    },
+    {
+      "id": "L7",
+      "title": "report 6.1: 8+ of E1-E9 run, and the UI row",
+      "verdict": "PASS",
+      "message": "9 of 9 cases run, the UI row checked"
+    },
+    {
+      "id": "L8",
+      "title": "report 7.1-7.2: reviewer context, read-only, the prompt as sent, the answer",
+      "verdict": "PASS",
+      "message": "context, read-only, prompt as sent, answer"
+    },
+    {
+      "id": "L9",
+      "title": "report 7.3-7.4: 3+ findings verified, 2 confirmed; your own inspection",
+      "verdict": "PASS",
+      "message": "3 findings, 2 confirmed, own inspection"
+    },
+    {
+      "id": "L10",
+      "title": "report 8.1-8.2: two confirmed findings fixed, with why and the diff",
+      "verdict": "PASS",
+      "message": "V1 and V2 fixed"
+    },
+    {
+      "id": "L11",
+      "title": "report 8.4: ready for demonstration, and what remains",
+      "verdict": "PASS",
+      "message": "ready: yes, what remains named"
+    },
+    {
+      "id": "L12",
+      "title": "report 10: reflection, 80-150 words, a finding ID and a test ID",
+      "verdict": "PASS",
+      "message": "120 words"
+    }
+  ],
+  "measured": {
+    "app_root": "app",
+    "module": "app/src/booking.ts",
+    "explain_module": "app/src/explain.ts",
+    "browser_secrets": [],
+    "browser_provider_calls": [],
+    "suite": "app/src/booking.test.ts",
+    "tests_in_project": 35,
+    "cases_automated": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9"
+    ],
+    "baseline_run": {
+      "failed": 0,
+      "passed": 20,
+      "skipped": 0,
+      "todo": 0,
+      "total": 20
+    },
+    "prompt_chosen": "B",
+    "cases_run": 9,
+    "feature_run": {
+      "failed": 0,
+      "passed": 33,
+      "skipped": 0,
+      "todo": 0,
+      "total": 33
+    },
+    "findings_verified": 3,
+    "findings_confirmed": 2,
+    "fixed": [
+      "V1",
+      "V2"
+    ],
+    "final_run": {
+      "failed": 0,
+      "passed": 35,
+      "skipped": 0,
+      "todo": 0,
+      "total": 35
+    },
+    "demo_ready": "yes",
+    "reflection_words": 120
+  }
+}

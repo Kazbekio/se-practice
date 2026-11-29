@@ -1,0 +1,61 @@
+# Week 11 declaration, 2026-11-29
+schema: 1
+week: "11"
+
+student:
+  name: "Shynbulat Kazbek"
+  student_id: "24B032123"
+  github: "Kazbekio"
+
+assistant:
+  tool: "Codex"
+  model: "gpt-6.2-sol"
+  environment: "other"
+
+reviewer:
+  tool: "Codex"
+  model: "gpt-6.2-sol"
+  same_model_as_builder: yes
+
+project:
+  starting_point: "week-10"
+  baseline_commit: "60f42d3"
+  language: "ts"
+  vitest: "4.1.12"
+
+feature:
+  adapter: "mock"
+  timeout_ms: 1200
+  prompt_chosen: B
+
+counts:
+  tests_baseline: 20
+  tests_final: 35
+  cases_run: 9
+  findings_verified: 3
+  findings_confirmed: 2
+
+decision:
+  fixed: [V1, V2]
+  demo_ready: yes
+
+checker:
+  pass: 27
+  fail: 0
+  error: 0
+  commit: "54bdb7a"
+  known_fails: []
+
+review_findings:
+  - "V1: checked input was shared with the adapter. A separate copy now keeps the original times for F2."
+  - "V2: a pending reply disabled Explain for a changed slot. Each request now owns its pending state."
+  - "V3: a future slow adapter might continue after the timeout. E8 verified the fallback and timer cleanup."
+  - "AC4: the same strict overlap comparisons still allow touching endpoints. E1 passed with the original fixture."
+  - "F2: all nine model trial responses were rejected by the real output check. The mock remains the demo adapter."
+
+honesty:
+  changes_reviewed_by_me: no
+  no_key_in_browser: yes
+  review_was_read_only: yes
+  outputs_unedited: yes
+  ai_usage_disclosed: yes

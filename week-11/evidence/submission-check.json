@@ -1,0 +1,152 @@
+{
+  "ok": true,
+  "counts": {
+    "PASS": 15,
+    "FAIL": 0,
+    "ERROR": 0
+  },
+  "total": 15,
+  "rows": [
+    {
+      "id": "D1",
+      "title": "schema and week",
+      "verdict": "PASS",
+      "message": "schema 1, week 11"
+    },
+    {
+      "id": "D2",
+      "title": "student.name",
+      "verdict": "PASS",
+      "message": "student.name: Shynbulat Kazbek"
+    },
+    {
+      "id": "D3",
+      "title": "student.student_id",
+      "verdict": "PASS",
+      "message": "student.student_id: 24B032123"
+    },
+    {
+      "id": "D4",
+      "title": "student.github",
+      "verdict": "PASS",
+      "message": "student.github: Kazbekio"
+    },
+    {
+      "id": "D5",
+      "title": "assistant.tool",
+      "verdict": "PASS",
+      "message": "assistant.tool: Codex"
+    },
+    {
+      "id": "D6",
+      "title": "assistant.model is an exact model name or not displayed",
+      "verdict": "PASS",
+      "message": "assistant.model: gpt-6.2-sol"
+    },
+    {
+      "id": "D7",
+      "title": "environment, reviewer, project and feature",
+      "verdict": "PASS",
+      "message": "other, week-10, ts, Vitest 4.1.12, mock adapter"
+    },
+    {
+      "id": "D8",
+      "title": "checker numbers add up",
+      "verdict": "PASS",
+      "message": "pass + fail + error = 27"
+    },
+    {
+      "id": "D9",
+      "title": "checker numbers match a run made now",
+      "verdict": "PASS",
+      "message": "declared 27/0/0, a run now gives 27/0/0"
+    },
+    {
+      "id": "D10",
+      "title": "checker.commit",
+      "verdict": "PASS",
+      "message": "checker.commit: 54bdb7a"
+    },
+    {
+      "id": "D11",
+      "title": "known_fails lists exactly what still fails",
+      "verdict": "PASS",
+      "message": "known_fails matches the checker: []"
+    },
+    {
+      "id": "D12",
+      "title": "counts match the files and lab-report.md",
+      "verdict": "PASS",
+      "message": "counts filled and match"
+    },
+    {
+      "id": "D13",
+      "title": "decision matches lab-report.md",
+      "verdict": "PASS",
+      "message": "fixed V1, V2, demo ready: yes"
+    },
+    {
+      "id": "D14",
+      "title": "review_findings: three, each naming what it is about",
+      "verdict": "PASS",
+      "message": "5 review findings"
+    },
+    {
+      "id": "D15",
+      "title": "honesty block answered",
+      "verdict": "PASS",
+      "message": "honesty block answered"
+    }
+  ],
+  "declared": {
+    "student_id": "24B032123",
+    "github": "Kazbekio",
+    "tool": "Codex",
+    "model": "gpt-6.2-sol",
+    "environment": "other",
+    "project": {
+      "starting_point": "week-10",
+      "baseline_commit": "60f42d3",
+      "language": "ts",
+      "vitest": "4.1.12"
+    },
+    "reviewer": {
+      "tool": "Codex",
+      "model": "gpt-6.2-sol",
+      "same_model_as_builder": "yes"
+    },
+    "feature": {
+      "adapter": "mock",
+      "timeout_ms": "1200",
+      "prompt_chosen": "B"
+    },
+    "decision": {
+      "fixed": [
+        "V1",
+        "V2"
+      ],
+      "demo_ready": "yes"
+    },
+    "commit": "54bdb7a",
+    "checker": {
+      "pass": 27,
+      "fail": 0,
+      "error": 0
+    },
+    "known_fails": [],
+    "counts": {
+      "tests_baseline": "20",
+      "tests_final": "35",
+      "cases_run": "9",
+      "findings_verified": "3",
+      "findings_confirmed": "2"
+    },
+    "findings": [
+      "V1: checked input was shared with the adapter. A separate copy now keeps the original times for F2.",
+      "V2: a pending reply disabled Explain for a changed slot. Each request now owns its pending state.",
+      "V3: a future slow adapter might continue after the timeout. E8 verified the fallback and timer cleanup.",
+      "AC4: the same strict overlap comparisons still allow touching endpoints. E1 passed with the original fixture.",
+      "F2: all nine model trial responses were rejected by the real output check. The mock remains the demo adapter."
+    ]
+  }
+}

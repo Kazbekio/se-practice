@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { evaluateAvailability } from './availability';
+import { explainAvailability, mockAdapter, type ExplanationAdapter, type ExplanationInput, type ExplanationResult } from './explain';
 
 type Interval = { start: number; end: number };
 type Room = { id: string; name: string; blocked: boolean; bookings: Interval[] };
@@ -10,7 +11,13 @@ const ROOMS: Room[] = [
 
 const fmt = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
-export default function App() {
+const mockFailureAdapter: ExplanationAdapter = async () => {
+  throw new Error('Simulated adapter failure');
+};
+
+type AppProps = { explanationAdapter?: ExplanationAdapter };
+
+export default function App({ explanationAdapter = mockAdapter }: AppProps = {}) {
   const [roomId, setRoomId] = useState('a101');
   const [now, setNow] = useState('09:00');
   const [blocked, setBlocked] = useState(false);
@@ -18,15 +25,37 @@ export default function App() {
   const [end, setEnd] = useState('12:00');
   const [endOfDay, setEndOfDay] = useState(false);
   const [hasChecked, setHasChecked] = useState(false);
+  const [simulateFailure, setSimulateFailure] = useState(false);
+  const [isExplaining, setIsExplaining] = useState(false);
+  const [lastExplanation, setLastExplanation] = useState<{ requestKey: string; outcome: ExplanationResult } | null>(null);
 
   const room = ROOMS.find(r => r.id === roomId)!;
 
-  const { available: result, error } = hasChecked
+  const { available: result, error, reasonCode } = hasChecked
     ? evaluateAvailability({ start, end, now, endOfDay, blocked, bookings: room.bookings })
-    : { available: null, error: '' };
+    : { available: null, error: '', reasonCode: null };
+  const explanationInput: ExplanationInput | null = result === null ? null : {
+    roomLabel: room.name,
+    start,
+    end: endOfDay ? '24:00' : end,
+    isAvailable: result,
+    reasonCode,
+  };
+  const requestKey = JSON.stringify([explanationInput, simulateFailure]);
+  const currentExplanation = lastExplanation?.requestKey === requestKey ? lastExplanation.outcome : null;
 
   function check() {
     setHasChecked(true);
+  }
+
+  async function explain() {
+    if (!explanationInput) return;
+    setIsExplaining(true);
+    setLastExplanation(null);
+    const adapter = simulateFailure ? mockFailureAdapter : explanationAdapter;
+    const outcome = await explainAvailability(explanationInput, adapter);
+    setLastExplanation({ requestKey, outcome });
+    setIsExplaining(false);
   }
 
   return (
@@ -49,6 +78,23 @@ export default function App() {
       {result !== null && (
         <p className={`result ${result ? 'available' : 'unavailable'}`}>{result ? 'Available' : 'Unavailable'}</p>
       )}
+      <section className="explain-panel" aria-label="Availability explanation">
+        <button type="button" disabled={!explanationInput || isExplaining} onClick={explain}>Explain availability</button>
+        <label className="simulate-failure">
+          <input type="checkbox" checked={simulateFailure} onChange={e => setSimulateFailure(e.target.checked)} />
+          Simulate API failure
+        </label>
+        <div role="status">
+          {isExplaining && <p>Preparing explanation…</p>}
+          {currentExplanation && (
+            <div className="explanation">
+              <strong>{currentExplanation.source === 'generated' ? 'Generated explanation (mock)' :
+                currentExplanation.source === 'fallback' ? 'Fallback from booking rules' : 'Explanation unavailable'}</strong>
+              <p>{currentExplanation.explanation}</p>
+            </div>
+          )}
+        </div>
+      </section>
       <h2>Existing bookings</h2>
       <ul>{room.bookings.length ? room.bookings.map((b, i) => <li key={i}>{fmt(b.start)}–{fmt(b.end)}</li>) : <li>none</li>}</ul>
     </main>

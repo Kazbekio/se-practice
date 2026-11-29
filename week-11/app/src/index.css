@@ -12,3 +12,9 @@ button { margin-top: 1rem; padding: 0.6rem 1.2rem; border: 0; border-radius: 8px
   .page { margin: 0; border-radius: 0; }
   .row { flex-direction: column; }
 }
+
+.explain-panel { border-top: 1px solid #dbe2ec; margin-top: 1rem; }
+.explain-panel button:disabled { opacity: 0.55; }
+.simulate-failure { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.65rem; font-size: 0.9rem; }
+.explanation { background: #edf3fa; border-radius: 8px; margin-top: 1rem; padding: 0.8rem 1rem; }
+.explanation p { margin: 0.35rem 0 0; }

@@ -1,0 +1,17 @@
+[
+  {
+    "command": "npx vitest run",
+    "log": "evidence/baseline-vitest.txt",
+    "exit_code": 0
+  },
+  {
+    "command": "npm run build",
+    "log": "evidence/baseline-build.txt",
+    "exit_code": 0
+  },
+  {
+    "command": "npm run lint",
+    "log": "evidence/baseline-lint.txt",
+    "exit_code": 1
+  }
+]

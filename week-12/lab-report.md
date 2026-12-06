@@ -254,22 +254,68 @@ not test on a physical phone.
 
 | | |
 | --- | --- |
-| Builder | |
-| Plan (must be a free one: say so) | |
-| Built-in AI used (`no`, or `yes` and for what) | |
-| Export (what is in `lowcode/`) | |
+| Builder | Node-RED 4.1.18 (v4 maintenance line) with Dashboard 2.0 (`@flowfuse/node-red-dashboard` 1.38.0), self-hosted on my computer: editor at `http://127.0.0.1:1880/`, page at `/dashboard/availability` |
+| Plan (must be a free one: say so) | free: open-source software under Apache-2.0, self-hosted. There is no account, no subscription and no paid tier involved. |
+| Built-in AI used (`no`, or `yes` and for what) | no. Node-RED has no assistant in this install. Claude Code configured the flow (see §5.4 and `AI_USAGE.md`). |
+| Export (what is in `lowcode/`) | `flows.json`: the builder's export of all 27 nodes (Admin API `GET /flows`, the same JSON as menu → Export → All flows); `settings.js`; `bookings.csv` with B1 and B2; `README.md` on how to run it |
 
 ### 5.2 The configuration
 
 | | |
 | --- | --- |
-| Start-time control | |
-| Duration control | |
-| Room-status control | |
-| Current-time control | |
-| Bookings data (where B1 and B2 live) | |
-| Availability workflow (the rules, in order) | |
-| Expressions or scripts (paste each one) | |
+| Start-time control | `ui-form` "request form", field key `start`, type *time*, label **Start** |
+| Duration control | the same form, field key `durationMinutes`, type *text*, label **Duration (minutes)**; text so that `abc` or `-5` reach rule 1 |
+| Room-status control | the same form, field key `roomBlocked`, type *switch*, label **Room blocked** |
+| Current-time control | the same form, field key `now`, type *time*, label **Current time** (09:00 in every test) |
+| Bookings data (where B1 and B2 live) | flow context `bookings`, written once at deploy by inject "on deploy" → change "bookings B1, B2 (fixed data)". Rule 5 and the change node "read bookings for the table" only read it. The `ui-table` **Existing bookings** shows it. Requests are not stored anywhere: there is no table of requests. |
+| Availability workflow (the rules, in order) | request form → change "parse request (minutes)" → switch **1 invalid_time?** → **2 past_time?** → **3 too_long?** → **4 room_blocked?** → **5 overlap?** → otherwise **6 available**. Each switch's "is true" output goes to one change node that sets `isAvailable`, `reasonCode` and `message`. Every result goes to the three `ui-text` widgets (**isAvailable**, **reasonCode**, **message**) and to the table refresh. |
+| Expressions or scripts (paste each one) | eight JSONata expressions in switch and change nodes, no function (JavaScript) node. They are pasted unchanged from `lowcode/flows.json` in the block below. |
+
+The expressions, exactly as they are in the exported flow:
+
+```text
+# change node "parse request (minutes)" (JSONata, applied in this order)
+msg.startMin = ( $m := function($t){ $number($substring($t, 0, 2)) * 60 + $number($substring($t, 3, 2)) }; $type(payload.start) = "string" and $contains(payload.start, /^([01][0-9]|2[0-3]):[0-5][0-9]$/) ? $m(payload.start) : -1 )
+msg.nowMin = ( $m := function($t){ $number($substring($t, 0, 2)) * 60 + $number($substring($t, 3, 2)) }; $type(payload.now) = "string" and $contains(payload.now, /^([01][0-9]|2[0-3]):[0-5][0-9]$/) ? $m(payload.now) : -1 )
+msg.duration = ( $d := $trim($string(payload.durationMinutes)); $contains($d, /^[0-9]+$/) ? $number($d) : -1 )
+msg.endMin = startMin + duration
+
+# switch node "1 invalid_time?": property (JSONata); "is true" -> output 1, "otherwise" -> output 2
+startMin < 0 or nowMin < 0 or duration <= 0 or endMin > 1440
+
+# switch node "2 past_time?": property (JSONata); "is true" -> output 1, "otherwise" -> output 2
+startMin <= nowMin
+
+# switch node "3 too_long?": property (JSONata); "is true" -> output 1, "otherwise" -> output 2
+duration > 120
+
+# switch node "4 room_blocked?": property (JSONata); "is true" -> output 1, "otherwise" -> output 2
+payload.roomBlocked = true
+
+# switch node "5 overlap?": property (JSONata); "is true" -> output 1, "otherwise" -> output 2
+( $m := function($t){ $number($substring($t, 0, 2)) * 60 + $number($substring($t, 3, 2)) }; $count($flowContext("bookings")[$$.startMin < $m(end) and $$.endMin > $m(start)]) > 0 )
+
+# change node "invalid_time": msg.isAvailable = false, msg.reasonCode = "invalid_time", msg.message =
+startMin < 0 or nowMin < 0 ? "Enter the start and the current time as HH:MM." : (duration <= 0 ? "Enter the duration as a whole number of minutes, from 1 to 120." : "The booking must end by 24:00. Choose an earlier start or a shorter duration.")
+
+# change node "past_time": msg.isAvailable = false, msg.reasonCode = "past_time", msg.message =
+"Choose a start time later than the current time (" & payload.now & ")."
+
+# change node "too_long": msg.isAvailable = false, msg.reasonCode = "too_long", msg.message =
+"A booking can last at most 120 minutes."
+
+# change node "room_blocked": msg.isAvailable = false, msg.reasonCode = "room_blocked", msg.message =
+"Room A-101 is blocked."
+
+# change node "overlap": msg.isAvailable = false, msg.reasonCode = "overlap", msg.message =
+( $m := function($t){ $number($substring($t, 0, 2)) * 60 + $number($substring($t, 3, 2)) }; $b := $flowContext("bookings")[$$.startMin < $m(end) and $$.endMin > $m(start)][0]; "Overlaps the booking " & $b.id & " " & $b.start & "-" & $b.end & "." )
+
+# change node "6 available": msg.isAvailable = true, msg.reasonCode = "available", msg.message =
+"Room A-101 is available " & payload.start & "-" & $formatInteger($floor(endMin / 60), "00") & ":" & $formatInteger(endMin % 60, "00") & "."
+
+# change node "bookings B1, B2 (fixed data)": flow.bookings = (JSON)
+[{"id":"B1","start":"10:00","end":"11:00"},{"id":"B2","start":"14:00","end":"15:00"}]
+```
 
 ### 5.3 What the builder cannot implement
 
@@ -278,11 +324,22 @@ One row per requirement it could not meet, and what you did instead. If it met t
 
 | Requirement | What I did instead |
 | --- | --- |
-| | |
+| Start values on the form (current time 09:00 as in the code build) | The form's `formValue` and an inject node that sends values to the form were tried. In a newly opened browser the fields stayed empty. I removed both from the flow, and the tester types all four fields in every case (T1–T8 did so). |
+| Plain-text output (SC6 without an XSS risk) | The Dashboard 2.0 `ui-text` widget writes its value with `innerHTML` (seen in the dashboard bundle) and has no plain-text option. The messages are therefore fixed sentences. The only values in them are times that passed the `HH:MM` check in rule 1. Security result in §8. |
+| Automated tests inside the builder | The free Node-RED install has no runner for flow tests. T1–T8 were run from outside, through the real dashboard page, by a Playwright script (`evidence/lowcode-ui-run.json`). |
 
 ### 5.4 Incomplete, mocked or simulated
 
 <!-- Name every part of the low-code build that is not real. "None" only if true. Write below this line -->
+
+No test result is mocked or typed in: every observed value in §6 came from the deployed flow, read from the
+dashboard page in Chromium. What is not real or not complete:
+
+- The flow was not built by drag and drop. Claude Code wrote it as flow JSON
+  (`evidence/ai/lowcode-make_flow.py`) and deployed it through the Admin API. The visual editor shows the
+  result (`evidence/lowcode-flow-editor.png`), and the export equals the deployed JSON.
+- Room A-101, B1 and B2 are fictional fixed data, and the current time is an input, as the contract says.
+- It is a local build: no login, no sharing, no HTTPS, no real booking action. Nothing is saved after a check.
 
 ---
 

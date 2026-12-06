@@ -1,0 +1,804 @@
+[
+  {
+    "id": "w12tab",
+    "type": "tab",
+    "label": "Room A-101 availability",
+    "disabled": false,
+    "info": "Week 12 low-code build. Rules in README 3.3 order, one switch node per rule. B1 and B2 live in flow context and are only read by a check."
+  },
+  {
+    "id": "w12base",
+    "type": "ui-base",
+    "name": "Smart Campus (low-code)",
+    "path": "/dashboard",
+    "includeClientData": false,
+    "acceptsClientConfig": [],
+    "showPathInSidebar": false,
+    "navigationStyle": "default",
+    "titleBarStyle": "default"
+  },
+  {
+    "id": "w12theme",
+    "type": "ui-theme",
+    "name": "Default Theme",
+    "colors": {
+      "surface": "#16233a",
+      "primary": "#16233a",
+      "bgPage": "#f5f7fa",
+      "groupBg": "#ffffff",
+      "groupOutline": "#dbe2ec"
+    },
+    "sizes": {
+      "density": "default",
+      "pagePadding": "12px",
+      "groupGap": "12px",
+      "groupBorderRadius": "8px",
+      "widgetGap": "12px"
+    }
+  },
+  {
+    "id": "w12page",
+    "type": "ui-page",
+    "name": "Room A-101 availability",
+    "ui": "w12base",
+    "path": "/availability",
+    "icon": "home",
+    "layout": "grid",
+    "theme": "w12theme",
+    "breakpoints": [
+      {
+        "name": "Default",
+        "px": "0",
+        "cols": "3"
+      },
+      {
+        "name": "Tablet",
+        "px": "576",
+        "cols": "6"
+      },
+      {
+        "name": "Small Desktop",
+        "px": "768",
+        "cols": "9"
+      },
+      {
+        "name": "Desktop",
+        "px": "1024",
+        "cols": "12"
+      }
+    ],
+    "order": 1,
+    "className": "",
+    "visible": "true",
+    "disabled": "false"
+  },
+  {
+    "id": "w12gform",
+    "type": "ui-group",
+    "name": "Request (Room A-101, fictional)",
+    "page": "w12page",
+    "width": "6",
+    "height": "1",
+    "order": 1,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "w12gout",
+    "type": "ui-group",
+    "name": "Decision",
+    "page": "w12page",
+    "width": "6",
+    "height": "1",
+    "order": 2,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "w12gbook",
+    "type": "ui-group",
+    "name": "Existing bookings",
+    "page": "w12page",
+    "width": "6",
+    "height": "1",
+    "order": 3,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "w12inject",
+    "type": "inject",
+    "z": "w12tab",
+    "name": "on deploy",
+    "props": [],
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "0.1",
+    "topic": "",
+    "x": 150,
+    "y": 60,
+    "wires": [
+      [
+        "w12setb"
+      ]
+    ]
+  },
+  {
+    "id": "w12setb",
+    "type": "change",
+    "z": "w12tab",
+    "name": "bookings B1, B2 (fixed data)",
+    "rules": [
+      {
+        "t": "set",
+        "p": "bookings",
+        "pt": "flow",
+        "to": "[{\"id\":\"B1\",\"start\":\"10:00\",\"end\":\"11:00\"},{\"id\":\"B2\",\"start\":\"14:00\",\"end\":\"15:00\"}]",
+        "tot": "json"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 380,
+    "y": 60,
+    "wires": [
+      [
+        "w12showb"
+      ]
+    ]
+  },
+  {
+    "id": "w12showb",
+    "type": "change",
+    "z": "w12tab",
+    "name": "read bookings for the table",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "bookings",
+        "tot": "flow"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 1180,
+    "y": 60,
+    "wires": [
+      [
+        "w12table"
+      ]
+    ]
+  },
+  {
+    "id": "w12table",
+    "type": "ui-table",
+    "z": "w12tab",
+    "group": "w12gbook",
+    "name": "Existing bookings",
+    "label": "Existing bookings",
+    "order": 1,
+    "width": 0,
+    "height": 0,
+    "maxrows": 0,
+    "passthru": false,
+    "autocols": true,
+    "showSearch": false,
+    "deselect": true,
+    "selectionType": "none",
+    "columns": [],
+    "mobileBreakpoint": "sm",
+    "mobileBreakpointType": "defaults",
+    "action": "replace",
+    "x": 1420,
+    "y": 60,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "w12form",
+    "type": "ui-form",
+    "z": "w12tab",
+    "name": "request form",
+    "group": "w12gform",
+    "label": "",
+    "order": 1,
+    "width": 0,
+    "height": 0,
+    "options": [
+      {
+        "label": "Current time",
+        "key": "now",
+        "type": "time",
+        "required": false,
+        "rows": null
+      },
+      {
+        "label": "Start",
+        "key": "start",
+        "type": "time",
+        "required": false,
+        "rows": null
+      },
+      {
+        "label": "Duration (minutes)",
+        "key": "durationMinutes",
+        "type": "text",
+        "required": false,
+        "rows": null
+      },
+      {
+        "label": "Room blocked",
+        "key": "roomBlocked",
+        "type": "switch",
+        "required": false,
+        "rows": null
+      }
+    ],
+    "formValue": {},
+    "payload": "",
+    "submit": "Check availability",
+    "cancel": "",
+    "resetOnSubmit": false,
+    "topic": "topic",
+    "topicType": "msg",
+    "splitLayout": "",
+    "className": "",
+    "passthru": false,
+    "dropdownOptions": [],
+    "x": 150,
+    "y": 200,
+    "wires": [
+      [
+        "w12parse"
+      ]
+    ]
+  },
+  {
+    "id": "w12parse",
+    "type": "change",
+    "z": "w12tab",
+    "name": "parse request (minutes)",
+    "rules": [
+      {
+        "t": "set",
+        "p": "startMin",
+        "pt": "msg",
+        "to": "( $m := function($t){ $number($substring($t, 0, 2)) * 60 + $number($substring($t, 3, 2)) }; $type(payload.start) = \"string\" and $contains(payload.start, /^([01][0-9]|2[0-3]):[0-5][0-9]$/) ? $m(payload.start) : -1 )",
+        "tot": "jsonata"
+      },
+      {
+        "t": "set",
+        "p": "nowMin",
+        "pt": "msg",
+        "to": "( $m := function($t){ $number($substring($t, 0, 2)) * 60 + $number($substring($t, 3, 2)) }; $type(payload.now) = \"string\" and $contains(payload.now, /^([01][0-9]|2[0-3]):[0-5][0-9]$/) ? $m(payload.now) : -1 )",
+        "tot": "jsonata"
+      },
+      {
+        "t": "set",
+        "p": "duration",
+        "pt": "msg",
+        "to": "( $d := $trim($string(payload.durationMinutes)); $contains($d, /^[0-9]+$/) ? $number($d) : -1 )",
+        "tot": "jsonata"
+      },
+      {
+        "t": "set",
+        "p": "endMin",
+        "pt": "msg",
+        "to": "startMin + duration",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 380,
+    "y": 200,
+    "wires": [
+      [
+        "w12r1"
+      ]
+    ]
+  },
+  {
+    "id": "w12r1",
+    "type": "switch",
+    "z": "w12tab",
+    "name": "1 invalid_time?",
+    "property": "startMin < 0 or nowMin < 0 or duration <= 0 or endMin > 1440",
+    "propertyType": "jsonata",
+    "rules": [
+      {
+        "t": "true"
+      },
+      {
+        "t": "else"
+      }
+    ],
+    "checkall": "false",
+    "repair": false,
+    "outputs": 2,
+    "x": 160,
+    "y": 300,
+    "wires": [
+      [
+        "w12x1"
+      ],
+      [
+        "w12r2"
+      ]
+    ]
+  },
+  {
+    "id": "w12r2",
+    "type": "switch",
+    "z": "w12tab",
+    "name": "2 past_time?",
+    "property": "startMin <= nowMin",
+    "propertyType": "jsonata",
+    "rules": [
+      {
+        "t": "true"
+      },
+      {
+        "t": "else"
+      }
+    ],
+    "checkall": "false",
+    "repair": false,
+    "outputs": 2,
+    "x": 360,
+    "y": 360,
+    "wires": [
+      [
+        "w12x2"
+      ],
+      [
+        "w12r3"
+      ]
+    ]
+  },
+  {
+    "id": "w12r3",
+    "type": "switch",
+    "z": "w12tab",
+    "name": "3 too_long?",
+    "property": "duration > 120",
+    "propertyType": "jsonata",
+    "rules": [
+      {
+        "t": "true"
+      },
+      {
+        "t": "else"
+      }
+    ],
+    "checkall": "false",
+    "repair": false,
+    "outputs": 2,
+    "x": 560,
+    "y": 420,
+    "wires": [
+      [
+        "w12x3"
+      ],
+      [
+        "w12r4"
+      ]
+    ]
+  },
+  {
+    "id": "w12r4",
+    "type": "switch",
+    "z": "w12tab",
+    "name": "4 room_blocked?",
+    "property": "payload.roomBlocked = true",
+    "propertyType": "jsonata",
+    "rules": [
+      {
+        "t": "true"
+      },
+      {
+        "t": "else"
+      }
+    ],
+    "checkall": "false",
+    "repair": false,
+    "outputs": 2,
+    "x": 760,
+    "y": 480,
+    "wires": [
+      [
+        "w12x4"
+      ],
+      [
+        "w12r5"
+      ]
+    ]
+  },
+  {
+    "id": "w12r5",
+    "type": "switch",
+    "z": "w12tab",
+    "name": "5 overlap?",
+    "property": "( $m := function($t){ $number($substring($t, 0, 2)) * 60 + $number($substring($t, 3, 2)) }; $count($flowContext(\"bookings\")[$$.startMin < $m(end) and $$.endMin > $m(start)]) > 0 )",
+    "propertyType": "jsonata",
+    "rules": [
+      {
+        "t": "true"
+      },
+      {
+        "t": "else"
+      }
+    ],
+    "checkall": "false",
+    "repair": false,
+    "outputs": 2,
+    "x": 960,
+    "y": 540,
+    "wires": [
+      [
+        "w12x5"
+      ],
+      [
+        "w12x6"
+      ]
+    ]
+  },
+  {
+    "id": "w12x1",
+    "type": "change",
+    "z": "w12tab",
+    "name": "invalid_time",
+    "rules": [
+      {
+        "t": "set",
+        "p": "isAvailable",
+        "pt": "msg",
+        "to": "false",
+        "tot": "bool"
+      },
+      {
+        "t": "set",
+        "p": "reasonCode",
+        "pt": "msg",
+        "to": "invalid_time",
+        "tot": "str"
+      },
+      {
+        "t": "set",
+        "p": "message",
+        "pt": "msg",
+        "to": "startMin < 0 or nowMin < 0 ? \"Enter the start and the current time as HH:MM.\" : (duration <= 0 ? \"Enter the duration as a whole number of minutes, from 1 to 120.\" : \"The booking must end by 24:00. Choose an earlier start or a shorter duration.\")",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 400,
+    "y": 300,
+    "wires": [
+      [
+        "w12txt1",
+        "w12txt2",
+        "w12txt3",
+        "w12showb"
+      ]
+    ]
+  },
+  {
+    "id": "w12x2",
+    "type": "change",
+    "z": "w12tab",
+    "name": "past_time",
+    "rules": [
+      {
+        "t": "set",
+        "p": "isAvailable",
+        "pt": "msg",
+        "to": "false",
+        "tot": "bool"
+      },
+      {
+        "t": "set",
+        "p": "reasonCode",
+        "pt": "msg",
+        "to": "past_time",
+        "tot": "str"
+      },
+      {
+        "t": "set",
+        "p": "message",
+        "pt": "msg",
+        "to": "\"Choose a start time later than the current time (\" & payload.now & \").\"",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 600,
+    "y": 360,
+    "wires": [
+      [
+        "w12txt1",
+        "w12txt2",
+        "w12txt3",
+        "w12showb"
+      ]
+    ]
+  },
+  {
+    "id": "w12x3",
+    "type": "change",
+    "z": "w12tab",
+    "name": "too_long",
+    "rules": [
+      {
+        "t": "set",
+        "p": "isAvailable",
+        "pt": "msg",
+        "to": "false",
+        "tot": "bool"
+      },
+      {
+        "t": "set",
+        "p": "reasonCode",
+        "pt": "msg",
+        "to": "too_long",
+        "tot": "str"
+      },
+      {
+        "t": "set",
+        "p": "message",
+        "pt": "msg",
+        "to": "\"A booking can last at most 120 minutes.\"",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 800,
+    "y": 420,
+    "wires": [
+      [
+        "w12txt1",
+        "w12txt2",
+        "w12txt3",
+        "w12showb"
+      ]
+    ]
+  },
+  {
+    "id": "w12x4",
+    "type": "change",
+    "z": "w12tab",
+    "name": "room_blocked",
+    "rules": [
+      {
+        "t": "set",
+        "p": "isAvailable",
+        "pt": "msg",
+        "to": "false",
+        "tot": "bool"
+      },
+      {
+        "t": "set",
+        "p": "reasonCode",
+        "pt": "msg",
+        "to": "room_blocked",
+        "tot": "str"
+      },
+      {
+        "t": "set",
+        "p": "message",
+        "pt": "msg",
+        "to": "\"Room A-101 is blocked.\"",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 1000,
+    "y": 480,
+    "wires": [
+      [
+        "w12txt1",
+        "w12txt2",
+        "w12txt3",
+        "w12showb"
+      ]
+    ]
+  },
+  {
+    "id": "w12x5",
+    "type": "change",
+    "z": "w12tab",
+    "name": "overlap",
+    "rules": [
+      {
+        "t": "set",
+        "p": "isAvailable",
+        "pt": "msg",
+        "to": "false",
+        "tot": "bool"
+      },
+      {
+        "t": "set",
+        "p": "reasonCode",
+        "pt": "msg",
+        "to": "overlap",
+        "tot": "str"
+      },
+      {
+        "t": "set",
+        "p": "message",
+        "pt": "msg",
+        "to": "( $m := function($t){ $number($substring($t, 0, 2)) * 60 + $number($substring($t, 3, 2)) }; $b := $flowContext(\"bookings\")[$$.startMin < $m(end) and $$.endMin > $m(start)][0]; \"Overlaps the booking \" & $b.id & \" \" & $b.start & \"-\" & $b.end & \".\" )",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 1200,
+    "y": 540,
+    "wires": [
+      [
+        "w12txt1",
+        "w12txt2",
+        "w12txt3",
+        "w12showb"
+      ]
+    ]
+  },
+  {
+    "id": "w12x6",
+    "type": "change",
+    "z": "w12tab",
+    "name": "6 available",
+    "rules": [
+      {
+        "t": "set",
+        "p": "isAvailable",
+        "pt": "msg",
+        "to": "true",
+        "tot": "bool"
+      },
+      {
+        "t": "set",
+        "p": "reasonCode",
+        "pt": "msg",
+        "to": "available",
+        "tot": "str"
+      },
+      {
+        "t": "set",
+        "p": "message",
+        "pt": "msg",
+        "to": "\"Room A-101 is available \" & payload.start & \"-\" & $formatInteger($floor(endMin / 60), \"00\") & \":\" & $formatInteger(endMin % 60, \"00\") & \".\"",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 1200,
+    "y": 600,
+    "wires": [
+      [
+        "w12txt1",
+        "w12txt2",
+        "w12txt3",
+        "w12showb"
+      ]
+    ]
+  },
+  {
+    "id": "w12txt1",
+    "type": "ui-text",
+    "z": "w12tab",
+    "group": "w12gout",
+    "order": 1,
+    "width": 0,
+    "height": 0,
+    "name": "isAvailable",
+    "label": "isAvailable",
+    "format": "{{msg.isAvailable}}",
+    "layout": "row-left",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#16233a",
+    "wrapText": true,
+    "className": "",
+    "value": "isAvailable",
+    "valueType": "msg",
+    "x": 1440,
+    "y": 300,
+    "wires": []
+  },
+  {
+    "id": "w12txt2",
+    "type": "ui-text",
+    "z": "w12tab",
+    "group": "w12gout",
+    "order": 2,
+    "width": 0,
+    "height": 0,
+    "name": "reasonCode",
+    "label": "reasonCode",
+    "format": "{{msg.reasonCode}}",
+    "layout": "row-left",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#16233a",
+    "wrapText": true,
+    "className": "",
+    "value": "reasonCode",
+    "valueType": "msg",
+    "x": 1440,
+    "y": 360,
+    "wires": []
+  },
+  {
+    "id": "w12txt3",
+    "type": "ui-text",
+    "z": "w12tab",
+    "group": "w12gout",
+    "order": 3,
+    "width": 0,
+    "height": 0,
+    "name": "message",
+    "label": "message",
+    "format": "{{msg.message}}",
+    "layout": "row-left",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#16233a",
+    "wrapText": true,
+    "className": "",
+    "value": "message",
+    "valueType": "msg",
+    "x": 1440,
+    "y": 420,
+    "wires": []
+  }
+]

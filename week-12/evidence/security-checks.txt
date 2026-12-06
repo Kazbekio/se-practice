@@ -1,0 +1,22 @@
+# Security checks, 2026-12-06 21:58:48 +0500, run on my own machine only (127.0.0.1)
+
+$ grep -rn "innerHTML|dangerouslySetInnerHTML|eval(" app/src
+(no match)
+
+$ grep for key-like strings in app/ and lowcode/
+(no match)
+
+$ curl http://127.0.0.1:1880/flows and /settings with no credentials
+GET /flows -> HTTP 200
+GET /settings -> HTTP 200
+GET /auth/login -> {}   (empty object: no adminAuth configured)
+
+$ ss -ltn (ports 1880, 5173)
+LISTEN 0      511                                 127.0.0.1:1880       0.0.0.0:*   
+LISTEN 0      511                                 127.0.0.1:5173       0.0.0.0:*   
+
+$ node types in lowcode/flows.json
+['change', 'inject', 'switch', 'tab', 'ui-base', 'ui-form', 'ui-group', 'ui-page', 'ui-table', 'ui-text', 'ui-theme']
+
+$ Dashboard 2.0 ui-text render code (node_modules/@flowfuse/node-red-dashboard/dist/assets/index-lUZJ5O1a.js)
+createBaseVNode("span",{class:"nrdb-ui-text-value",innerHTML:o.value}

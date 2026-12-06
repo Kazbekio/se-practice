@@ -350,14 +350,24 @@ dashboard page in Chromium. What is not real or not complete:
 
 | ID | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| T1 | 11:30, 60 min | Available · `available` | | | | |
-| T2 | 10:30, 60 min | Unavailable · `overlap` | | | | |
-| T3 | 11:30, 60 min, blocked = yes | Unavailable · `room_blocked` | | | | |
-| T4 | 11:30, 0 min | validation error · `invalid_time` | | | | |
-| T5 | 11:30, 121 min | validation error · `too_long` | | | | |
-| T6 | 08:00, 30 min | validation error · `past_time` | | | | |
-| T7 | 13:00, 60 min (ends when B2 starts) | Available · `available` | | | | |
-| T8 | run T1–T7, then look at the bookings | still exactly B1 and B2 · `unchanged` | | | | |
+| T1 | 11:30, 60 min | Available · `available` | Available · `isAvailable true` · `available` · "Room A-101 is available 11:30-12:30." | PASS | Available · `isAvailable true` · `available` · "Room A-101 is available 11:30-12:30." | PASS |
+| T2 | 10:30, 60 min | Unavailable · `overlap` | Unavailable · `isAvailable false` · `overlap` · "Overlaps the booking B1 10:00-11:00." | PASS | Unavailable · `isAvailable false` · `overlap` · "Overlaps the booking B1 10:00-11:00." | PASS |
+| T3 | 11:30, 60 min, blocked = yes | Unavailable · `room_blocked` | Unavailable · `isAvailable false` · `room_blocked` · "Room A-101 is blocked." | PASS | Unavailable · `isAvailable false` · `room_blocked` · "Room A-101 is blocked." | PASS |
+| T4 | 11:30, 0 min | validation error · `invalid_time` | Unavailable · `isAvailable false` · `invalid_time` · "Enter the duration as a whole number of minutes, from 1 to 120." | PASS | Unavailable · `isAvailable false` · `invalid_time` · "Enter the duration as a whole number of minutes, from 1 to 120." | PASS |
+| T5 | 11:30, 121 min | validation error · `too_long` | Unavailable · `isAvailable false` · `too_long` · "A booking can last at most 120 minutes." | PASS | Unavailable · `isAvailable false` · `too_long` · "A booking can last at most 120 minutes." | PASS |
+| T6 | 08:00, 30 min | validation error · `past_time` | Unavailable · `isAvailable false` · `past_time` · "Choose a start time later than the current time (09:00)." | PASS | Unavailable · `isAvailable false` · `past_time` · "Choose a start time later than the current time (09:00)." | PASS |
+| T7 | 13:00, 60 min (ends when B2 starts) | Available · `available` | Available · `isAvailable true` · `available` · "Room A-101 is available 13:00-14:00." | PASS | Available · `isAvailable true` · `available` · "Room A-101 is available 13:00-14:00." | PASS |
+| T8 | run T1–T7, then look at the bookings | still exactly B1 and B2 · `unchanged` | **Existing bookings** before T1: B1 10:00–11:00, B2 14:00–15:00; after T7: the same two rows · `unchanged`. The Vitest case T8 also passed: `FIXED_BOOKINGS` is frozen and equal to B1, B2 after T1–T7. | PASS | **Existing bookings** table before T1 and after T7: B1 10:00 11:00, B2 14:00 15:00. Flow context `bookings` read through the Admin API after T7: the same two objects, `array[2]` · `unchanged`. No request rows. | PASS |
+
+How the cases were run: the same Playwright 1.59.0 script logic on both builds. It typed the four inputs into
+the live page in Chromium (1280 × 900), clicked **Check availability**, and read the three outputs from the page.
+Code build: `http://127.0.0.1:5173/`, run at 21:47:46 (`evidence/code-ui-run.json`). Low-code build:
+`http://127.0.0.1:1880/dashboard/availability`, run at 21:53 (`evidence/lowcode-ui-run.json`). The low-code
+script waited for each case's own server message on the dashboard WebSocket before reading, so a value from the
+case before could not be read by mistake. No case was typed by a person. Screenshots: `evidence/code-desktop.png`
+(T7), `evidence/code-narrow.png` (T3), `evidence/lowcode-t3-blocked.png`, `evidence/lowcode-t7-adjacent.png`,
+`evidence/lowcode-t8-bookings.png` and `evidence/lowcode-narrow.png` (T1 at 390 px). In the code build, T1–T8 are also Vitest tests in
+`app/src/contract.test.ts` (64 of 64 tests passed, `evidence/code-vitest.txt`).
 
 ---
 

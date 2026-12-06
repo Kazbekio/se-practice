@@ -1,0 +1,115 @@
+{
+  "ranAt": "Sun Dec 06 2026 21:53:31 GMT+0500 (Kazakhstan Time)",
+  "url": "http://127.0.0.1:1880/dashboard/availability",
+  "results": {
+    "T1": {
+      "input": {
+        "start": "11:30",
+        "duration": "60"
+      },
+      "isAvailable": "true",
+      "reasonCode": "available",
+      "message": "Room A-101 is available 11:30-12:30."
+    },
+    "T2": {
+      "input": {
+        "start": "10:30",
+        "duration": "60"
+      },
+      "isAvailable": "false",
+      "reasonCode": "overlap",
+      "message": "Overlaps the booking B1 10:00-11:00."
+    },
+    "T3": {
+      "input": {
+        "start": "11:30",
+        "duration": "60",
+        "blocked": true
+      },
+      "isAvailable": "false",
+      "reasonCode": "room_blocked",
+      "message": "Room A-101 is blocked."
+    },
+    "T4": {
+      "input": {
+        "start": "11:30",
+        "duration": "0"
+      },
+      "isAvailable": "false",
+      "reasonCode": "invalid_time",
+      "message": "Enter the duration as a whole number of minutes, from 1 to 120."
+    },
+    "T5": {
+      "input": {
+        "start": "11:30",
+        "duration": "121"
+      },
+      "isAvailable": "false",
+      "reasonCode": "too_long",
+      "message": "A booking can last at most 120 minutes."
+    },
+    "T6": {
+      "input": {
+        "start": "08:00",
+        "duration": "30"
+      },
+      "isAvailable": "false",
+      "reasonCode": "past_time",
+      "message": "Choose a start time later than the current time (09:00)."
+    },
+    "T7": {
+      "input": {
+        "start": "13:00",
+        "duration": "60"
+      },
+      "isAvailable": "true",
+      "reasonCode": "available",
+      "message": "Room A-101 is available 13:00-14:00."
+    },
+    "T8": {
+      "bookingsBefore": [
+        "B110:0011:00",
+        "B214:0015:00"
+      ],
+      "bookingsAfter": [
+        "B110:0011:00",
+        "B214:0015:00"
+      ],
+      "unchanged": true,
+      "flowContextAfter": {
+        "msg": "[{\"id\":\"B1\",\"start\":\"10:00\",\"end\":\"11:00\"},{\"id\":\"B2\",\"start\":\"14:00\",\"end\":\"15:00\"}]",
+        "format": "array[2]"
+      }
+    }
+  },
+  "hostile": {
+    "abc": {
+      "isAvailable": "false",
+      "reasonCode": "invalid_time",
+      "message": "Enter the duration as a whole number of minutes, from 1 to 120.",
+      "imgElements": 0
+    },
+    "-5": {
+      "isAvailable": "false",
+      "reasonCode": "invalid_time",
+      "message": "Enter the duration as a whole number of minutes, from 1 to 120.",
+      "imgElements": 0
+    },
+    "<img src=x onerror=alert(1)>": {
+      "isAvailable": "false",
+      "reasonCode": "invalid_time",
+      "message": "Enter the duration as a whole number of minutes, from 1 to 120.",
+      "imgElements": 0
+    }
+  },
+  "dialogs": [],
+  "narrow": {
+    "viewport": "390x844",
+    "T1": {
+      "isAvailable": "true",
+      "reasonCode": "available",
+      "message": "Room A-101 is available 11:30-12:30."
+    },
+    "horizontalOverflow": false
+  }
+}

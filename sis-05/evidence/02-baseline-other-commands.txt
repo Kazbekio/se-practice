@@ -1,0 +1,48 @@
+$ /usr/bin/python3 -m pyflakes .
+/usr/bin/python3: No module named pyflakes
+[exit 1]
+$ /usr/bin/python3 -m ruff check .
+/usr/bin/python3: No module named ruff
+[exit 1]
+$ /usr/bin/python3 -m mypy booking.py
+/usr/bin/python3: No module named mypy
+[exit 1]
+$ /usr/bin/python3 -m py_compile booking.py test_booking.py
+[exit 0]
+$ /usr/bin/python3 -c 'from booking import can_book; print(can_book(660, 720, 540, False, [(600, 660)])); print(can_book(630, 690, 540, False, [(600, 660)]))'
+True
+False
+[exit 0]
+$ cd .. && /usr/bin/python3 -m unittest project/test_booking.py
+E
+======================================================================
+ERROR: test_booking (unittest.loader._FailedTest.test_booking)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_booking
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+  File "/home/nqmvl/se-practice/sis-05/project/test_booking.py", line 5, in <module>
+    from booking import can_book
+ModuleNotFoundError: No module named 'booking'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
+[exit 1]
+$ ls -a
+.
+..
+__pycache__
+booking.py
+test_booking.py
+[exit 0]
+$ grep -c 'def test_' test_booking.py
+20
+[exit 0]
+$ grep -n 'def test_input_unchanged_when_rejected' test_booking.py
+62:    def test_input_unchanged_when_rejected(self):
+72:    def test_input_unchanged_when_rejected(self):
+[exit 0]

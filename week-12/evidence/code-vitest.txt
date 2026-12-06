@@ -1,0 +1,13 @@
+9:47:57 PM [vite] warning: `esbuild` option was specified by "vite:react-babel" plugin. This option is deprecated, please use `oxc` instead.
+9:47:57 PM [vite] warning: `optimizeDeps.esbuildOptions` option was specified by "vite:react-babel" plugin. This option is deprecated, please use `optimizeDeps.rolldownOptions` instead.
+Both esbuild and oxc options were set. oxc options will be used and esbuild options will be ignored. The following esbuild options were set: `{ jsx: 'automatic', jsxImportSource: undefined }`
+
+ RUN  v4.1.12 /home/nqmvl/se-practice/week-12/app
+
+
+ Test Files  4 passed (4)
+      Tests  64 passed (64)
+   Start at  21:47:57
+   Duration  552ms (transform 156ms, setup 0ms, import 318ms, tests 180ms, environment 916ms)
+
+exit=0

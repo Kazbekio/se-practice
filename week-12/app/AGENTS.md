@@ -8,7 +8,9 @@ anything, and follow it over any general habit of yours.
 A React + TypeScript page (Vite) that tells a student whether a campus room is free for a
 requested time. The booking rule lives in `src/booking.ts` (`canBook`); the page is `src/App.tsx`;
 the tests are in `src/booking.test.ts`.
-Form conversion and feedback live in the pure `src/availability.ts` module.
+Week 12: the form takes a start and a duration. Rule 1 (invalid_time) is `src/validation.ts`
+(`validateRequest`); `src/availability.ts` (`checkAvailability`) returns isAvailable, reasonCode and
+message and holds the frozen bookings B1 and B2; `src/contract.test.ts` runs T1–T8 of README §3.5.
 
 Use one fictional room and fictional bookings; never use real names or timetables.
 

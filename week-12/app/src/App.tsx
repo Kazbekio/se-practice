@@ -1,15 +1,6 @@
-import { useState } from 'react';
-import { evaluateAvailability } from './availability';
+import { useState, type FormEvent } from 'react';
+import { checkAvailability, FIXED_BOOKINGS, formatClock, ROOM_NAME } from './availability';
 import { explainAvailability, mockAdapter, type ExplanationAdapter, type ExplanationInput, type ExplanationResult } from './explain';
-
-type Interval = { start: number; end: number };
-type Room = { id: string; name: string; blocked: boolean; bookings: Interval[] };
-
-const ROOMS: Room[] = [
-  { id: 'a101', name: 'Room A-101', blocked: false, bookings: [{ start: 600, end: 660 }] },
-];
-
-const fmt = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
 const mockFailureAdapter: ExplanationAdapter = async () => {
   throw new Error('Simulated adapter failure');
@@ -21,35 +12,31 @@ type ExplanationJob = {
   outcome: ExplanationResult | null;
 };
 
+// UI display only: the form state, the three outputs and the bookings. The decision comes from checkAvailability.
 export default function App({ explanationAdapter = mockAdapter }: AppProps) {
-  const [roomId, setRoomId] = useState('a101');
   const [now, setNow] = useState('09:00');
-  const [blocked, setBlocked] = useState(false);
-  const [start, setStart] = useState('11:00');
-  const [end, setEnd] = useState('12:00');
-  const [endOfDay, setEndOfDay] = useState(false);
+  const [start, setStart] = useState('11:30');
+  const [durationMinutes, setDurationMinutes] = useState('60');
+  const [roomBlocked, setRoomBlocked] = useState(false);
   const [hasChecked, setHasChecked] = useState(false);
   const [simulateFailure, setSimulateFailure] = useState(false);
   const [explanationJob, setExplanationJob] = useState<ExplanationJob | null>(null);
 
-  const room = ROOMS.find(r => r.id === roomId)!;
-
-  const { available: result, error, reasonCode } = hasChecked
-    ? evaluateAvailability({ start, end, now, endOfDay, blocked, bookings: room.bookings })
-    : { available: null, error: '', reasonCode: null };
-  const explanationInput: ExplanationInput | null = result === null ? null : {
-    roomLabel: room.name,
-    start,
-    end: endOfDay ? '24:00' : end,
-    isAvailable: result,
-    reasonCode,
-  };
+  const result = hasChecked ? checkAvailability({ start, durationMinutes, now, roomBlocked }) : null;
+  const explanationInput: ExplanationInput | null = result?.requested ? {
+    roomLabel: ROOM_NAME,
+    start: result.requested.start,
+    end: result.requested.end,
+    isAvailable: result.isAvailable,
+    reasonCode: result.reasonCode,
+  } : null;
   const requestKey = JSON.stringify([explanationInput, simulateFailure]);
   const activeJob = explanationJob?.requestKey === requestKey ? explanationJob : null;
   const currentExplanation = activeJob?.outcome;
   const isExplaining = activeJob !== null && activeJob.outcome === null;
 
-  function check() {
+  function check(event: FormEvent) {
+    event.preventDefault();
     setHasChecked(true);
   }
 
@@ -65,23 +52,33 @@ export default function App({ explanationAdapter = mockAdapter }: AppProps) {
   return (
     <main className="page">
       <h1>Smart Campus Room Availability</h1>
-      <div className="row">
-        <label>Room
-          <select value={roomId} onChange={e => setRoomId(e.target.value)}>
-            {ROOMS.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
-          </select>
+      <p className="room">{ROOM_NAME} <span>(fictional room and bookings)</span></p>
+      <form className="fields" onSubmit={check}>
+        <label>Current time<input type="time" name="now" value={now} onChange={e => setNow(e.target.value)} /></label>
+        <label>Start<input type="time" name="start" value={start} onChange={e => setStart(e.target.value)} /></label>
+        <label>Duration (minutes)
+          <input type="text" inputMode="numeric" name="durationMinutes" value={durationMinutes}
+            onChange={e => setDurationMinutes(e.target.value)} />
         </label>
-        <label>Current time<input type="time" value={now} onChange={e => setNow(e.target.value)} /></label>
-        <label>Start<input type="time" value={start} onChange={e => setStart(e.target.value)} /></label>
-        <label>End<input type="time" value={end} disabled={endOfDay} onChange={e => setEnd(e.target.value)} /></label>
-        <label className="inline"><input type="checkbox" checked={endOfDay} onChange={e => setEndOfDay(e.target.checked)} /> Ends at 24:00</label>
-        <label className="inline"><input type="checkbox" checked={blocked} onChange={e => setBlocked(e.target.checked)} /> Room blocked</label>
-      </div>
-      <button onClick={check}>Check availability</button>
-      {error && <p className="error">{error}</p>}
-      {result !== null && (
-        <p className={`result ${result ? 'available' : 'unavailable'}`}>{result ? 'Available' : 'Unavailable'}</p>
-      )}
+        <label className="inline">
+          <input type="checkbox" name="roomBlocked" checked={roomBlocked} onChange={e => setRoomBlocked(e.target.checked)} /> Room blocked
+        </label>
+        <button type="submit">Check availability</button>
+      </form>
+      <section className="decision" aria-label="Decision" aria-live="polite">
+        {result && (
+          <>
+            <p className={`result ${result.isAvailable ? 'available' : 'unavailable'}`}>
+              {result.isAvailable ? 'Available' : 'Unavailable'}
+            </p>
+            <dl className="outputs">
+              <div><dt>isAvailable</dt><dd data-field="isAvailable">{String(result.isAvailable)}</dd></div>
+              <div><dt>reasonCode</dt><dd data-field="reasonCode"><code>{result.reasonCode}</code></dd></div>
+              <div><dt>message</dt><dd data-field="message">{result.message}</dd></div>
+            </dl>
+          </>
+        )}
+      </section>
       <section className="explain-panel" aria-label="Availability explanation">
         <button type="button" disabled={!explanationInput || isExplaining} onClick={explain}>Explain availability</button>
         <label className="simulate-failure">
@@ -100,7 +97,9 @@ export default function App({ explanationAdapter = mockAdapter }: AppProps) {
         </div>
       </section>
       <h2>Existing bookings</h2>
-      <ul>{room.bookings.length ? room.bookings.map((b, i) => <li key={i}>{fmt(b.start)}–{fmt(b.end)}</li>) : <li>none</li>}</ul>
+      <ul className="bookings">
+        {FIXED_BOOKINGS.map(b => <li key={b.id}>{b.id} {formatClock(b.start)}–{formatClock(b.end)}</li>)}
+      </ul>
     </main>
   );
 }

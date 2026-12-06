@@ -29,7 +29,7 @@ test('V2 F5: an old pending reply cannot block or replace the current explanatio
     expect(explain.disabled).toBe(true);
     expect(pending.finish).toBeTypeOf('function');
 
-    const blocked = host.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')[1];
+    const blocked = host.querySelector<HTMLInputElement>('input[name="roomBlocked"]')!;
     await act(async () => { blocked.click(); });
     expect(host.querySelector('.result')?.textContent).toBe('Unavailable');
     expect(explain.disabled).toBe(false);

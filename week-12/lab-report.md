@@ -136,15 +136,22 @@ How each build will **show** the criterion: the field, the message, the rule.
 
 | Part | File in `app/` (and function) | What it does |
 | --- | --- | --- |
-| Validation | | |
-| Availability calculation | | |
-| UI display | | |
+| Validation | `app/src/validation.ts` (`validateRequest`, `clockToMinutes`) | Rule 1 only. Parses `start` and `now` as `HH:MM`, accepts `durationMinutes` only as digits, and returns `invalid_time` with a sentence when the duration is not a whole number, is 0 or less, or the end is after 24:00 (also for an empty or malformed time). Returns minutes, never a decision. |
+| Availability calculation | `app/src/booking.ts` (`availabilityReason`, `firstOverlap`, `canBook`) and `app/src/availability.ts` (`checkAvailability`) | `availabilityReason` applies rules 1–6 in README order on minutes (`start > now`, `end - start > 120`, blocked, `start < b.end && end > b.start`). `checkAvailability` runs validation, then the rules, and returns `isAvailable`, `reasonCode` and `message`. It also holds Room A-101 and the frozen `FIXED_BOOKINGS` B1 and B2. |
+| UI display | `app/src/App.tsx` (`App`) and `app/src/index.css` | Form state and display only: the four inputs, the result panel with the three outputs as React text, the Week 11 Explain panel and the **Existing bookings** list. No rule is in this file. |
 
 ### 4.2 How to run it
 
 ```text
-(paste here)
+cd week-12/app
+npm ci                      # installs the lockfile (Node 22.16.0, npm 10.9.2 used here)
+npx vitest run              # 4 test files, 64 tests (evidence/code-vitest.txt)
+npm run build               # tsc + vite build (evidence/code-build.txt)
+npx vite --host 127.0.0.1 --port 5173 --strictPort   # then open http://127.0.0.1:5173/
 ```
+
+The browser run of T1–T8 and of the hostile inputs used Playwright 1.59.0 with Chromium from a temporary
+folder outside the repository. Its raw output is `evidence/code-ui-run.json`.
 
 ### 4.3 The implementation prompt and the answer
 
@@ -152,15 +159,58 @@ What you sent, exactly (the deck's prompt with `[environment]` replaced, and the
 it):
 
 ```text
-(paste here)
+Act as a software engineering assistant. Implement the Smart Campus availability contract in my local Smart Campus project (React 18 + TypeScript, Vite 5, Vitest) in week-12/app. Keep all six acceptance criteria unchanged. Use fictional data only. Separate deterministic booking rules from presentation. Explain limitations and provide tests. Do not invent successful test results.
+
+[Attached: README.md section 3 "The common contract" (3.1-3.5), unchanged - saved as evidence/ai/build-contract.txt]
 ```
+
+The prompt was the task instruction to Claude Code in this session, with README §3 attached. It is saved as
+`evidence/ai/build-prompt.txt`. Only `[environment]` was replaced.
 
 The assistant's answer, pasted unedited (its description of each changed file is enough if the code
 is long):
 
 ```text
-(paste here)
+Claude Code (claude-opus-5-5) answer to build-prompt.txt, with build-contract.txt (README section 3) as the
+attached contract. Written in the same session at 21:44 +05:00, after reading week-12/app and before any
+source file was changed.
+
+I read the project first. booking.ts already returns the six Week 11 reason codes in the order of README 3.3,
+but it works on a start and an end in minutes. availability.ts converts a start/end form, App.tsx holds one
+booking (B1) and the Week 11 Explain panel. I will keep the rules and change the input to a start and a
+duration. Plan, file by file:
+
+- src/validation.ts (new): validateRequest(form) is rule 1 only. It parses start and now as HH:MM, accepts the
+  duration only as a whole number written with digits, and returns invalid_time with a sentence when the
+  duration is 0 or less, not a whole number, or the end is after 24:00. A malformed or empty time also gives
+  invalid_time. It returns minutes, never a decision.
+- src/booking.ts: keep availabilityReason and canBook with the same predicates and order. Change only the
+  bookings parameter to a readonly array, so the rules cannot change the data, and move the strict overlap
+  test (start < b.end && end > b.start) into firstOverlap so that the message can name the booking.
+- src/availability.ts: replace evaluateAvailability with checkAvailability(form, bookings). It runs
+  validation, then availabilityReason, and returns the three contract outputs: isAvailable, reasonCode,
+  message. It also owns the fixed data: Room A-101 and the frozen FIXED_BOOKINGS B1 10:00-11:00 and
+  B2 14:00-15:00.
+- src/App.tsx: UI display only. Fields Current time, Start, Duration (minutes) as a text field, Room blocked,
+  a Check availability button, a result panel with isAvailable, reasonCode and message as React text, and the
+  Existing bookings list for T8. The Explain panel stays and uses the checked start and end.
+- src/index.css: a field grid that becomes one column at phone width; the result as a small table.
+- Tests: a new src/contract.test.ts with T1-T8, the rule order and the hostile duration inputs abc, -5 and
+  <img src=x onerror=alert(1)>. Two existing UI tests (R2 and V2) find controls by the old start/end layout,
+  so they need new selectors; their assertions stay the same in meaning. The 19 canBook tests and the 14
+  explain tests stay unchanged.
+
+Limitations: the current time is a page input, not the clock, by design; the data is one fictional room held
+in memory, so nothing is saved and there is no booking action; messages are English only; I will run the
+tests and the build, but the phone-width check is a Chromium viewport, not a real phone. I have not run any
+test yet; I will report the real output after the change.
 ```
+
+The real results after the change are below and in `evidence/`. The first run with the unchanged old tests had
+2 failures (R2 and V2), because those tests find controls by their position in the old start/end form
+(`evidence/code-old-suite-before-test-update.txt`). After the selectors were updated, the run passed: 4 files,
+64 tests (`evidence/code-vitest.txt`, `evidence/code-vitest-verbose.txt`). `npm run build` passed
+(`evidence/code-build.txt`).
 
 ### 4.4 Every changed file, decided
 
@@ -168,13 +218,33 @@ is long):
 
 | File | What the assistant changed | Decision | Why |
 | --- | --- | --- | --- |
-| | | | |
-| | | | |
+| `app/src/validation.ts` | New: rule 1 (`invalid_time`) for a start and a duration, with three sentences. | accept | It matches README §3.3 rule 1 exactly: not a whole number, 0 or less, or end after 24:00. T4 and the hostile inputs `abc`, `-5` and `<img …>` give `invalid_time`. |
+| `app/src/booking.ts` | `bookings` became `readonly`; the overlap test moved into `firstOverlap`. | accept | The six predicates and their order did not change. All 19 Week 11 `canBook` tests pass unchanged, and T7 (touching B2) is still available. |
+| `app/src/availability.ts` | `evaluateAvailability` (start/end) replaced by `checkAvailability` (start/duration); B1 and B2 frozen here; the messages. | accept | It returns the three outputs with the exact codes. Only `App.tsx` used the old function. T8 checks that the data is frozen and unchanged. |
+| `app/src/App.tsx` | Start + duration form, room select removed (one room), result panel with the three outputs, B2 in the list. | accept | No rule is in the component. Text is rendered by React and never as HTML. The Explain panel still works with the checked start and end. |
+| `app/src/index.css` | Grid form that becomes one column at ≤480 px; the outputs as a small table. | modify | In the first desktop screenshot the `reasonCode` value was smaller than the other outputs (the default `<code>` size). One rule (`.outputs dd code`) makes it 1rem and bold. The screenshots were taken again. |
+| `app/src/booking.test.ts` | R2 test only: controls found by `name`, and the invalid edit is now duration `0`, not a reversed end. | accept | The old End field no longer exists, so the old line could not run (failure saved). The test still proves R2: feedback follows edits after the first check. |
+| `app/src/explain-ui.test.ts` | V2 test only: the blocked checkbox found by `name="roomBlocked"`. | accept | Without the End-of-day checkbox, index `[1]` became *Simulate API failure*. The assertions did not change. |
+| `app/src/contract.test.ts` | New: T1–T8, the rule order, the boundaries, the hostile inputs, a UI test that no `<img>` is injected. | accept | Each expected value is copied from README §3.5. Every test ran in the real suite (64 passed). |
+| `app/AGENTS.md` | Three lines about the Week 12 files. | accept | It keeps the project instructions true for the next agent. No rule in it changed. |
+
+No booking rule outside README §3.3 was proposed, so there was no `reject`. `package.json` and
+`package-lock.json` are unchanged: no dependency was added. The same Claude Code session wrote and reviewed
+these changes. There was no separate reviewer, and I did not read every line before acceptance (see
+`AI_USAGE.md`).
 
 ### 4.5 Desktop and narrow screens
 
 <!-- What evidence/code-desktop.png and evidence/code-narrow.png show, and anything you changed so the
      page works at phone width. Write below this line -->
+
+`evidence/code-desktop.png` is the page at 1280 × 900 after T7 (13:00, 60 min): **Available**, `isAvailable
+true`, `reasonCode available`, "Room A-101 is available 13:00-14:00.", and the list B1 10:00–11:00,
+B2 14:00–15:00. `evidence/code-narrow.png` is the same page at 390 × 844 (Chromium viewport, like a phone)
+after T3: **Unavailable**, `room_blocked`, "Room A-101 is blocked." For phone width, the form is a CSS grid
+that becomes one column at ≤480 px, the button fills the width, and each output label sits above its value.
+The script measured no horizontal scrolling (`horizontalOverflow: false` in `evidence/code-ui-run.json`). I did
+not test on a physical phone.
 
 ---
 

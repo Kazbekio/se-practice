@@ -117,19 +117,21 @@ test('R2 AC6: editing form inputs must not keep stale Available feedback', async
     await act(async () => { host.querySelector('button')!.click(); });
     expect(feedback()).toBe('Available');
 
-    const times = host.querySelectorAll<HTMLInputElement>('input[type="time"]');
-    await setTime(times[2], '10:30');
+    // Week 12: the form takes a start and a duration, so the invalid edit is a duration of 0, not a reversed end.
+    const field = (name: string) => host.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
+    await setTime(field('durationMinutes'), '0');
     expect(feedback()).toBe('Unavailable');
-    expect(host.querySelector('.error')?.textContent).toBe('The end time must be after the start time.');
+    expect(host.querySelector('[data-field="message"]')?.textContent)
+      .toBe('Enter the duration as a whole number of minutes, from 1 to 120.');
 
-    await setTime(times[2], '12:00');
+    await setTime(field('durationMinutes'), '60');
     expect(feedback()).toBe('Available');
-    const blocked = host.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')[1];
+    const blocked = field('roomBlocked');
     await act(async () => { blocked.click(); });
     expect(feedback()).toBe('Unavailable');
     await act(async () => { blocked.click(); });
     expect(feedback()).toBe('Available');
-    await setTime(times[0], '11:00');
+    await setTime(field('now'), '11:30');
     expect(feedback()).toBe('Unavailable');
   } finally {
     await act(async () => { root.unmount(); });

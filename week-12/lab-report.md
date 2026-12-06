@@ -651,7 +651,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| none | The last run of `python tests/check_comparison.py` gave 18 PASS, 0 FAIL, 0 ERROR. Before that run, the ignored local folders `app/node_modules` and `app/dist` were deleted, so the checker saw the same files as a clean checkout. With `node_modules` present, A2 had failed locally. `known_fails` in `submission.yml` is `[]`. |
 
 ---
 

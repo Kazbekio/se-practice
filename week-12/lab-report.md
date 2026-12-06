@@ -23,7 +23,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 | | |
 | --- | --- |
 | Starting point (`week-11`, `week-10`, `week-08` or `new`) | week-11 |
-| Baseline commit — Part 1, step 5 | recorded after the commit (see the next commit) |
+| Baseline commit — Part 1, step 5 | `1517263` (`week-12: baseline frozen`) |
 | Code-based stack (language, framework, test runner) | TypeScript 5, React 18, Vite 5, Vitest 4.1.12 (Node 22.16.0, npm 10.9.2) |
 | Low-code builder | Node-RED 4.1.18 with Dashboard 2.0 (`@flowfuse/node-red-dashboard` 1.38.0), self-hosted |
 | Assistant (tool) | Claude Code (VS Code extension) |
@@ -96,31 +96,37 @@ one existing booking, 10:00–11:00. There is no duration field, no reason code 
 
 <!-- One story both builds share: As a ..., I want ..., so that ... -->
 
+As a student, I want to enter a future start time and a duration for Room A-101, so that I see at once
+whether the room is available and, if it is not, the exact reason.
+
+Both builds use the fixed data of README §3.1 (B1 10:00–11:00, B2 14:00–15:00, current time 09:00 as an
+input, not blocked unless a case says so), the six reason codes and the rule order of README §3.3.
+
 ### 3.2 SC1–SC6, for both builds
 
 How each build will **show** the criterion: the field, the message, the rule.
 
 | ID | Criterion (the deck's) | Code-based build | Low-code build |
 | --- | --- | --- | --- |
-| SC1 | Start time must be in the future. | | |
-| SC2 | Duration must be greater than zero and at most 120 minutes. | | |
-| SC3 | Overlapping bookings are unavailable. | | |
-| SC4 | Blocked room is unavailable. | | |
-| SC5 | Display a clear decision without changing existing bookings. | | |
-| SC6 | Invalid input receives understandable feedback. | | |
+| SC1 | Start time must be in the future. | Rule 2 in `booking.ts` (`start > now`, both in minutes from the **Start** and **Current time** fields). Otherwise `past_time` and "Choose a start time later than the current time (09:00)." | Rule 2 switch node with the JSONata test `startMin > nowMin`, values from the form fields `start` and `now`. Otherwise a change node sets `past_time` and the same message. |
+| SC2 | Duration must be greater than zero and at most 120 minutes. | Rule 1 in the validation module: not a whole number, 0 or less, or end after 24:00 gives `invalid_time` and "Enter the duration as a whole number of minutes, from 1 to 120." (or the 24:00 message). Rule 3: more than 120 gives `too_long` and "A booking can last at most 120 minutes." | Rule 1 switch node (JSONata: duration matches `^[0-9]+$`, is more than 0, end ≤ 1440) gives `invalid_time`; rule 3 switch node (`durationMinutes > 120`) gives `too_long`, with the same messages. |
+| SC3 | Overlapping bookings are unavailable. | Rule 5 in `booking.ts`: `start < booking.end && end > booking.start` for B1 and B2. Gives `overlap` and "Overlaps the booking B1 10:00-11:00." Touching (end = 14:00 = B2 start) is not an overlap. | Rule 5 switch node: JSONata filter over the bookings in flow context with the same strict `<` / `>` test. Gives `overlap` and the same message with the booking's id and times. |
+| SC4 | Blocked room is unavailable. | Rule 4: the **Room blocked** checkbox (`roomBlocked`) gives `room_blocked` and "Room A-101 is blocked." after rules 1–3. | Rule 4 switch node on the form's `roomBlocked` switch field gives `room_blocked` and the same message. |
+| SC5 | Display a clear decision without changing existing bookings. | The result panel shows `isAvailable` (with Available / Unavailable), `reasonCode` and `message`. B1 and B2 are a frozen constant; the rules only read them. The **Existing bookings** list stays on the page for T8. | Three text widgets show `isAvailable`, `reasonCode` and `message`. B1 and B2 live in flow context, written once at deploy; the check only reads them, and requests are never stored as rows. An **Existing bookings** table reads them back for T8. |
+| SC6 | Invalid input receives understandable feedback. | Every code has one plain sentence (README §3.3 style), rendered as React text, never as HTML. Empty or malformed times also give `invalid_time` with "Enter the start and the current time as HH:MM." | The same sentences, set by change nodes and shown in a text widget. Empty or malformed times give `invalid_time` with the same sentence. |
 
 ### 3.3 Inputs and outputs
 
 | Field | Type and allowed values | Code-based control or value | Low-code control or value |
 | --- | --- | --- | --- |
-| `start` | | | |
-| `durationMinutes` | | | |
-| `roomBlocked` | | | |
-| `now` | | | |
-| `bookings` | | | |
-| `isAvailable` | | | |
-| `reasonCode` | | | |
-| `message` | | | |
+| `start` | a time `HH:MM`, the same day | `<input type="time" name="start">` labelled **Start**, default 11:30 | form field `start`, type *time*, label **Start**, start value 11:30 |
+| `durationMinutes` | a whole number of minutes (rule 1: more than 0, end ≤ 24:00) | `<input type="text" inputmode="numeric" name="durationMinutes">` labelled **Duration (minutes)**, default 60; text, so `abc` or `-5` reach validation | form field `durationMinutes`, type *text*, label **Duration (minutes)**, start value 60 |
+| `roomBlocked` | yes / no | checkbox `name="roomBlocked"` labelled **Room blocked**, default off | form field `roomBlocked`, type *switch*, label **Room blocked**, start value off |
+| `now` | a time `HH:MM` (09:00 in the tests) | `<input type="time" name="now">` labelled **Current time**, default 09:00 | form field `now`, type *time*, label **Current time**, start value 09:00 |
+| `bookings` | the fixed list B1 10:00–11:00, B2 14:00–15:00; never changed by a check | `FIXED_BOOKINGS`, a frozen constant, shown in the **Existing bookings** list | flow context `bookings`, set by an inject + change node at deploy, shown in a table widget **Existing bookings** |
+| `isAvailable` | true / false | text `isAvailable: true` / `false` next to Available / Unavailable in the result panel | text widget **isAvailable** showing `true` / `false` |
+| `reasonCode` | one of `invalid_time`, `past_time`, `too_long`, `room_blocked`, `overlap`, `available` | text `reasonCode: …` in the result panel | text widget **reasonCode** |
+| `message` | the sentence the student sees | text paragraph in the result panel (`role="status"`) | text widget **message** |
 
 ---
 
@@ -217,14 +223,14 @@ One row per requirement it could not meet, and what you did instead. If it met t
 
 | ID | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| T1 | | | | | | |
-| T2 | | | | | | |
-| T3 | | | | | | |
-| T4 | | | | | | |
-| T5 | | | | | | |
-| T6 | | | | | | |
-| T7 | | | | | | |
-| T8 | | | | | | |
+| T1 | 11:30, 60 min | Available · `available` | | | | |
+| T2 | 10:30, 60 min | Unavailable · `overlap` | | | | |
+| T3 | 11:30, 60 min, blocked = yes | Unavailable · `room_blocked` | | | | |
+| T4 | 11:30, 0 min | validation error · `invalid_time` | | | | |
+| T5 | 11:30, 121 min | validation error · `too_long` | | | | |
+| T6 | 08:00, 30 min | validation error · `past_time` | | | | |
+| T7 | 13:00, 60 min (ends when B2 starts) | Available · `available` | | | | |
+| T8 | run T1–T7, then look at the bookings | still exactly B1 and B2 · `unchanged` | | | | |
 
 ---
 

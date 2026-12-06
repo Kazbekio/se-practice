@@ -1,0 +1,175 @@
+{
+  "ok": false,
+  "counts": {
+    "PASS": 22,
+    "FAIL": 1,
+    "ERROR": 0
+  },
+  "total": 23,
+  "rows": [
+    {
+      "id": "P1",
+      "title": "project/: source files and a README",
+      "verdict": "PASS",
+      "message": "2 source files, project/README.md"
+    },
+    {
+      "id": "P2",
+      "title": "project/ is clean: no .env, dependencies, nested .git or keys; under 10 MB",
+      "verdict": "PASS",
+      "message": "clean"
+    },
+    {
+      "id": "P3",
+      "title": "project/AGENTS.md or CLAUDE.md exists",
+      "verdict": "PASS",
+      "message": "project/AGENTS.md"
+    },
+    {
+      "id": "P4",
+      "title": "AGENTS.md covers the seven topics",
+      "verdict": "PASS",
+      "message": "seven topics under headings"
+    },
+    {
+      "id": "P5",
+      "title": "AGENTS.md forbids secrets, deployment, destructive commands, unreviewed dependencies",
+      "verdict": "PASS",
+      "message": "the four forbidden actions are stated"
+    },
+    {
+      "id": "P6",
+      "title": "project/ has at least one test file",
+      "verdict": "PASS",
+      "message": "1 test file(s), e.g. project/test_booking.py"
+    },
+    {
+      "id": "R1",
+      "title": "report 2.3: the baseline output",
+      "verdict": "PASS",
+      "message": "baseline output pasted"
+    },
+    {
+      "id": "R2",
+      "title": "report 8.3: the final output",
+      "verdict": "PASS",
+      "message": "final output pasted"
+    },
+    {
+      "id": "L1",
+      "title": "report 1: project, stack, origin, baseline commit, assistant, model",
+      "verdict": "PASS",
+      "message": "setup recorded"
+    },
+    {
+      "id": "L2",
+      "title": "report 2.1-2.2: the repository map and 3+ commands with results",
+      "verdict": "PASS",
+      "message": "map filled, 6 commands"
+    },
+    {
+      "id": "L3",
+      "title": "report 2.4: 3+ weaknesses with evidence, fact or assumption",
+      "verdict": "PASS",
+      "message": "6 weaknesses with evidence"
+    },
+    {
+      "id": "L4",
+      "title": "report 2.5: 3-5 acceptance criteria with how each is checked",
+      "verdict": "PASS",
+      "message": "5 acceptance criteria"
+    },
+    {
+      "id": "L5",
+      "title": "report 3: the file, how the assistant reads it, where each topic is",
+      "verdict": "PASS",
+      "message": "file, loading, seven topics located"
+    },
+    {
+      "id": "L6",
+      "title": "report 4: the problem, the pattern, the decision, the checks after",
+      "verdict": "PASS",
+      "message": "problem, pattern, not warranted, checks after"
+    },
+    {
+      "id": "L7",
+      "title": "report 5: read-only, the prompt, the answer, 5+ findings in 3+ categories",
+      "verdict": "PASS",
+      "message": "read-only, prompt, answer, 9 findings in 5 categories"
+    },
+    {
+      "id": "L8",
+      "title": "report 6: 5+ risks, 2 confirmed, scores = L x I; the top two",
+      "verdict": "PASS",
+      "message": "7 risks, 4 confirmed, 5 categories, top two R1, R2"
+    },
+    {
+      "id": "L9",
+      "title": "report 7: eleven audit rows; the level by the 80% rule; gaps",
+      "verdict": "PASS",
+      "message": "eleven rows, Level 0, gaps named"
+    },
+    {
+      "id": "L10",
+      "title": "report 8.1-8.2, 8.4: two confirmed risks mitigated, diffs, residual scores",
+      "verdict": "FAIL",
+      "message": "section 8.1: the diff"
+    },
+    {
+      "id": "L11",
+      "title": "report 8.3: what was not run",
+      "verdict": "PASS",
+      "message": "tests not run listed"
+    },
+    {
+      "id": "L12",
+      "title": "report 9.1: the eight safeguards",
+      "verdict": "PASS",
+      "message": "eight safeguards"
+    },
+    {
+      "id": "L13",
+      "title": "report 9.2: the decision, 80-150 words, two risk IDs",
+      "verdict": "PASS",
+      "message": "CONDITIONAL, 145 words, R1, R2, R3, R4"
+    },
+    {
+      "id": "L14",
+      "title": "report 10: the reflection, 200-300 words",
+      "verdict": "PASS",
+      "message": "292 words"
+    },
+    {
+      "id": "L15",
+      "title": "report 11: 3+ complete AI exchanges",
+      "verdict": "PASS",
+      "message": "3 complete exchanges"
+    }
+  ],
+  "measured": {
+    "project_files": 4,
+    "test_files": [
+      "project/test_booking.py"
+    ],
+    "agents_file": "project/AGENTS.md",
+    "baseline_commit": "ab47a4f",
+    "commands": 6,
+    "acceptance_criteria": 5,
+    "findings": 9,
+    "risks": 7,
+    "risks_confirmed": 4,
+    "top_two": [
+      "R1",
+      "R2"
+    ],
+    "level_declared": 0,
+    "level_computed": 0,
+    "mitigated": [
+      "R1",
+      "R2"
+    ],
+    "release": "conditional",
+    "reflection_words": 292,
+    "exchanges": 3
+  }
+}

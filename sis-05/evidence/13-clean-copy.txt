@@ -1,0 +1,21 @@
+# a fresh copy of project/ (booking.py, test_booking.py, README.md, AGENTS.md) in an empty folder, no install step
+$ ls -a
+.
+..
+AGENTS.md
+README.md
+booking.py
+test_booking.py
+[exit 0]
+$ /usr/bin/python3 -m unittest
+......................
+----------------------------------------------------------------------
+Ran 22 tests in 0.001s
+
+OK
+[exit 0]
+$ /usr/bin/python3 -m py_compile booking.py test_booking.py
+[exit 0]
+$ /usr/bin/python3 -c "from booking import can_book; print(can_book(660, 720, 540, False, [(600, 660)]))"
+True
+[exit 0]

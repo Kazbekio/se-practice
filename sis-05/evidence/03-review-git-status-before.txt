@@ -1,0 +1,4 @@
+$ git status --short   (before the review, 2026-12-06 23:01)
+[exit 0, empty = clean]
+$ git rev-parse --short HEAD
+f4db9a8

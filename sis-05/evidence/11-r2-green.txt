@@ -1,0 +1,17 @@
+$ /usr/bin/python3 -m unittest -v test_booking.BookingTests.test_R2_test_names_are_unique   (after the fix)
+test_R2_test_names_are_unique (test_booking.BookingTests.test_R2_test_names_are_unique) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+OK
+[exit 0]
+$ grep -c 'def test_' test_booking.py
+22
+$ grep -nP '[^\x00-\x7F]' test_booking.py   (no output = no non-ASCII comments left)
+[exit 1]
+$ the same mutant as evidence/05 (sorts existing only when rejecting), against the fixed suite
+FAIL: test_input_unchanged_when_rejected_unsorted (test_booking.BookingTests.test_input_unchanged_when_rejected_unsorted)
+Ran 22 tests in 0.002s
+FAILED (failures=1)
+[exit 1]

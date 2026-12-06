@@ -1,0 +1,24 @@
+$ /usr/bin/python3 -m unittest -v test_booking.BookingTests.test_R2_test_names_are_unique   (before the fix)
+test_R2_test_names_are_unique (test_booking.BookingTests.test_R2_test_names_are_unique) ... FAIL
+
+======================================================================
+FAIL: test_R2_test_names_are_unique (test_booking.BookingTests.test_R2_test_names_are_unique)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/nqmvl/se-practice/sis-05/project/test_booking.py", line 107, in test_R2_test_names_are_unique
+    self.assertEqual(duplicates, [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['test_input_unchanged_when_rejected'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'test_input_unchanged_when_rejected'
+
+- ['test_input_unchanged_when_rejected']
++ []
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)
+[exit 1]

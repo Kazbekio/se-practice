@@ -1,0 +1,26 @@
+$ /usr/bin/python3 -c 'from booking import can_book; print(can_book(600.5, 660, 540, False, []))'
+True
+[exit 0]
+$ /usr/bin/python3 -c 'from booking import can_book; print(can_book(True, 60, 0, False, []))'
+True
+[exit 0]
+$ /usr/bin/python3 -c 'from booking import can_book; print(can_book("600", 660, 540, False, []))'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    from booking import can_book; print(can_book("600", 660, 540, False, []))
+                                        ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/nqmvl/se-practice/sis-05/project/booking.py", line 7, in can_book
+    if not (0 <= start < end <= 1440 and start > now):
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: '<=' not supported between instances of 'int' and 'str'
+[exit 1]
+$ /usr/bin/python3 -c 'from booking import can_book; print(can_book(None, 660, 540, False, []))'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    from booking import can_book; print(can_book(None, 660, 540, False, []))
+                                        ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/nqmvl/se-practice/sis-05/project/booking.py", line 7, in can_book
+    if not (0 <= start < end <= 1440 and start > now):
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: '<=' not supported between instances of 'int' and 'NoneType'
+[exit 1]

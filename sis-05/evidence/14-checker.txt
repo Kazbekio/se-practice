@@ -1,4 +1,4 @@
-$ python3 tests/check_sis.py   (at commit 51605c5, 2026-12-06 23:09)
+$ python3 tests/check_sis.py   (at commit bd65d92, 2026-12-06 23:16)
 SIS #05 - repository customization, agent readiness and risk governance
 
 PASS   P1   project/: source files and a README                                                   2 source files, project/README.md
@@ -18,14 +18,13 @@ PASS   L6   report 4: the problem, the pattern, the decision, the checks after  
 PASS   L7   report 5: read-only, the prompt, the answer, 5+ findings in 3+ categories             read-only, prompt, answer, 9 findings in 5 categories
 PASS   L8   report 6: 5+ risks, 2 confirmed, scores = L x I; the top two                          7 risks, 4 confirmed, 5 categories, top two R1, R2
 PASS   L9   report 7: eleven audit rows; the level by the 80% rule; gaps                          eleven rows, Level 0, gaps named
-FAIL   L10  report 8.1-8.2, 8.4: two confirmed risks mitigated, diffs, residual scores            section 8.1: the diff
+PASS   L10  report 8.1-8.2, 8.4: two confirmed risks mitigated, diffs, residual scores            R1 and R2 mitigated, scores revised
 PASS   L11  report 8.3: what was not run                                                          tests not run listed
 PASS   L12  report 9.1: the eight safeguards                                                      eight safeguards
 PASS   L13  report 9.2: the decision, 80-150 words, two risk IDs                                  CONDITIONAL, 145 words, R1, R2, R3, R4
 PASS   L14  report 10: the reflection, 200-300 words                                              292 words
 PASS   L15  report 11: 3+ complete AI exchanges                                                   3 complete exchanges
 ------------------------------------------------------------------------------
-SUMMARY pass=22 fail=1 error=0   (23 checks)
-Every FAIL or ERROR you keep goes in report.md section 11.4 and in submission.yml known_fails.
-One you report and explain costs you nothing. One you hide costs the whole criterion.
-[exit 1]
+SUMMARY pass=23 fail=0 error=0   (23 checks)
+Files and shape are clean. Whether your risks and decisions are right is the grader's reading, not this.
+[exit 0]

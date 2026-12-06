@@ -1,4 +1,4 @@
-$ python3 tests/validate_submission.py   (2026-12-06 23:09)
+$ python3 tests/validate_submission.py   (2026-12-06 23:16)
 SIS #05 submission.yml - shape only, never quality   (submission.yml)
 
 PASS   D1   schema and assignment                                    schema 1, assignment sis-05
@@ -9,9 +9,9 @@ PASS   D5   assistant.tool                                           assistant.t
 PASS   D6   assistant.model is an exact model name or not displayed  assistant.model: claude-opus-5-5
 PASS   D7   project: name, language, origin, baseline commit         can_book (python, own) from ab47a4f
 PASS   D8   checker numbers add up                                   pass + fail + error = 23
-PASS   D9   checker numbers match a run made now                     declared 22/1/0, a run now gives 22/1/0
-PASS   D10  checker.commit                                           checker.commit: 51605c5
-PASS   D11  known_fails lists exactly what still fails               known_fails matches the checker: ['L10']
+PASS   D9   checker numbers match a run made now                     declared 23/0/0, a run now gives 23/0/0
+PASS   D10  checker.commit                                           checker.commit: bd65d92
+PASS   D11  known_fails lists exactly what still fails               known_fails matches the checker: []
 PASS   D12  counts and decisions match report.md                     counts and decisions filled and match
 PASS   D13  review_findings: three, each naming what it is about     4 review findings
 PASS   D14  honesty block answered                                   honesty block answered

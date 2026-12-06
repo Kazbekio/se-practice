@@ -1,8 +1,8 @@
 {
-  "ok": false,
+  "ok": true,
   "counts": {
-    "PASS": 22,
-    "FAIL": 1,
+    "PASS": 23,
+    "FAIL": 0,
     "ERROR": 0
   },
   "total": 23,
@@ -112,8 +112,8 @@
     {
       "id": "L10",
       "title": "report 8.1-8.2, 8.4: two confirmed risks mitigated, diffs, residual scores",
-      "verdict": "FAIL",
-      "message": "section 8.1: the diff"
+      "verdict": "PASS",
+      "message": "R1 and R2 mitigated, scores revised"
     },
     {
       "id": "L11",

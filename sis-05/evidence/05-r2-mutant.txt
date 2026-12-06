@@ -1,0 +1,19 @@
+# mutant: booking.py with 'existing.sort()' added before 'return False' in the overlap loop (scratchpad copy, not the project)
+$ diff -u project/booking.py mutant/booking.py
+--- project/booking.py	2026-12-06 23:00:00.896435832 +0500
++++ mutant/booking.py	2026-12-06 23:01:27.993455242 +0500
+@@ -19,6 +19,7 @@
+     # Intervals include their start and exclude their end.
+     for existing_start, existing_end in existing:
+         if start < existing_end and existing_start < end:
++            existing.sort()  # MUTANT: alters existing only when rejecting
+             return False
+ 
+     # AC5: All acceptance criteria are satisfied.
+$ python3 -m unittest   (the baseline suite against the mutant)
+...................
+----------------------------------------------------------------------
+Ran 19 tests in 0.000s
+
+OK
+[exit 0]

@@ -1,0 +1,32 @@
+$ /usr/bin/python3 -c 'from booking import can_book; print(can_book(660, 720, 540, None, []), can_book(660, 720, 540, 0, []), can_book(660, 720, 540, "False", []))'
+True True False
+[exit 0]
+$ /usr/bin/python3 -c 'from booking import can_book; print(can_book(620, 680, 540, False, [(660, 600)]))'
+True
+[exit 0]
+$ /usr/bin/python3 -c 'from booking import can_book; print(can_book(600, 660, 540, False, None))'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    from booking import can_book; print(can_book(600, 660, 540, False, None))
+                                        ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/nqmvl/se-practice/sis-05/project/booking.py", line 20, in can_book
+    for existing_start, existing_end in existing:
+                                        ^^^^^^^^
+TypeError: 'NoneType' object is not iterable
+[exit 1]
+$ grep -nP '[^\x00-\x7F]' test_booking.py
+64:        # Запрашиваем время с пересечением, чтобы получить False
+66:        # Проверяем, что исходный неотсортированный список остался ровно таким же
+69:        # Касание с другой стороны (новая граница для §5)
+73:        # Ловим M10: мутация при отказе
+78:        # Ловим M10: мутант сортирует список внутри функции
+[exit 0]
+$ grep -n 'and nothing else' AGENTS.md; grep -n 'integer minutes' README.md; sed -n '55,59p' AGENTS.md
+10:`False` and nothing else. It never saves a booking. The rules AC1–AC5 are in `README.md`; they are the
+12:Times are integer minutes after midnight on one date (`600` means 10:00). Intervals include the start
+- A change is done only when `python3 -m unittest -v` prints `OK` and the number of tests run is
+  equal to the number of `def test_` methods in `test_booking.py`.
+- A fix for a risk gets a test whose name starts with the risk ID (`test_R1_...`). Run it before the
+  fix and show that it fails, then show that it passes after the fix.
+- Never delete, skip or weaken an existing test to make the suite pass.
+[exit 0]

@@ -1,0 +1,28 @@
+$ /usr/bin/python3 -m unittest -v   (after the decision: not warranted, booking.py unchanged)
+test_blocked_room_rejected (test_booking.BookingTests.test_blocked_room_rejected) ... ok
+test_contains_existing_rejected (test_booking.BookingTests.test_contains_existing_rejected) ... ok
+test_day_bound_exceeds_midnight_rejected (test_booking.BookingTests.test_day_bound_exceeds_midnight_rejected) ... ok
+test_day_bound_midnight_allowed (test_booking.BookingTests.test_day_bound_midnight_allowed) ... ok
+test_empty_existing_allowed (test_booking.BookingTests.test_empty_existing_allowed) ... ok
+test_exactly_two_hours_allowed (test_booking.BookingTests.test_exactly_two_hours_allowed) ... ok
+test_input_unchanged (test_booking.BookingTests.test_input_unchanged) ... ok
+test_input_unchanged_unsorted (test_booking.BookingTests.test_input_unchanged_unsorted) ... ok
+test_input_unchanged_when_rejected (test_booking.BookingTests.test_input_unchanged_when_rejected) ... ok
+test_inside_existing_rejected (test_booking.BookingTests.test_inside_existing_rejected) ... ok
+test_multiple_existing_overlap_rejected (test_booking.BookingTests.test_multiple_existing_overlap_rejected) ... ok
+test_over_two_hours_rejected (test_booking.BookingTests.test_over_two_hours_rejected) ... ok
+test_overlap_rejected (test_booking.BookingTests.test_overlap_rejected) ... ok
+test_reversed_times_rejected (test_booking.BookingTests.test_reversed_times_rejected) ... ok
+test_starts_now_rejected (test_booking.BookingTests.test_starts_now_rejected) ... ok
+test_strict_boolean_return_type (test_booking.BookingTests.test_strict_boolean_return_type) ... ok
+test_touching_end_is_allowed (test_booking.BookingTests.test_touching_end_is_allowed) ... ok
+test_touching_start_is_allowed (test_booking.BookingTests.test_touching_start_is_allowed) ... ok
+test_zero_length_rejected (test_booking.BookingTests.test_zero_length_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.000s
+
+OK
+[exit 0]
+$ git diff --stat ab47a4f -- booking.py test_booking.py   (empty = code unchanged since the baseline)
+[exit 0]

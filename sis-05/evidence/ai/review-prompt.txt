@@ -1,0 +1,7 @@
+You are doing a read-only risk review of a small Python project at /home/nqmvl/se-practice/sis-05/project (files: booking.py, test_booking.py, README.md, AGENTS.md). Read AGENTS.md first and follow it.
+
+Rules: Do not modify, create, delete or move any file. Do not run any git command that changes something, and do not install packages. You may read files, and you may run only the safe commands listed in AGENTS.md, from inside project/. Do not invent test results: if you did not run a command, say so; for every claim give the file and line, or the command you ran and its real output.
+
+Task: propose at least 6 candidate risks, covering at least three of these categories: correctness, maintainability, security, dependency, agent operations. For each risk give: a short title, the category, the file and line, why it is a risk, how I could confirm it (a command or a test), and your confidence (high / medium / low).
+
+Start your answer by stating your exact model ID. Keep the answer under 600 words, plain text.

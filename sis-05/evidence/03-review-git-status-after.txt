@@ -1,0 +1,8 @@
+$ git status --short   (after the review, 2026-12-06 23:03)
+?? sis-05/evidence/03-review-git-status-after.txt
+?? sis-05/evidence/03-review-git-status-before.txt
+[exit 0]
+$ git diff --stat HEAD -- sis-05/project   (empty = the reviewer changed nothing in project/)
+[exit 0]
+$ git rev-parse --short HEAD
+f4db9a8

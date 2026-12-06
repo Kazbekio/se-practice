@@ -420,7 +420,7 @@ reached and the level is 0, even though Level 2 has 3 of 3 rows.
 
 Changed: `booking.py` got one guard block before the AC1 check. It returns `False` when `start`, `end`
 or `now` is not an `int`, and also when it is a `bool` (in Python `True` is an `int`). I added
-`test_R1_non_integer_times_rejected` with six cases. This reverses my Week 05 choice to leave
+`test_R1_non_integer_times_rejected` with six cases, and the AC1 row of `project/README.md` now states the integer rule. This reverses my Week 05 choice to leave
 non-integer times "not-handled": a `TypeError` breaks the contract "Return True or False".
 Rejected: the review (its R4 and R3) also proposed checking `existing=None`, 3-item tuples and
 `blocked=None`. I did not add these, because the contract makes `existing` and `blocked`
@@ -551,6 +551,27 @@ index c6ce7c3..6e84df3 100644
 +        for start, end, now in cases:
 +            with self.subTest(start=start, end=end, now=now):
 +                self.assertIs(can_book(start, end, now, False, []), False)
+```
+
+The R1 change also needed the project README: its AC1 row did not say that non-integer times give
+`False`, so after the code fix the README no longer described the behaviour (row 2a). I noticed this
+late, when the checker reported L10 because the code diff above only adds lines; the README fix is a
+real part of R1, not a change made only for the checker (commit `fac5f97`, `evidence/r1-readme.diff`):
+
+```text
+diff --git a/sis-05/project/README.md b/sis-05/project/README.md
+index 536d1e6..8b8ae66 100644
+--- a/sis-05/project/README.md
++++ b/sis-05/project/README.md
+@@ -14,7 +14,7 @@ and exclude the end.
+ 
+ | Rule | Meaning |
+ | --- | --- |
+-| AC1 | `0 <= start < end <= 1440`, and `start > now` |
++| AC1 | `start`, `end` and `now` are integers (a `bool`, a float, a string or `None` gives `False`); `0 <= start < end <= 1440`, and `start > now` |
+ | AC2 | the booking is at most 120 minutes long |
+ | AC3 | the room is not blocked |
+ | AC4 | no overlap with an existing booking; touching end points are allowed |
 ```
 
 ### 8.2 The second mitigation
@@ -871,10 +892,10 @@ At least **three** complete exchanges.
 | Tool and date | Claude Code (VS Code), main session, 6 December 2026 |
 | Exact model | claude-opus-5-5 |
 | Prompt (summary) | the same prompt, Task 7: fix the two top confirmed risks, add a test named with the risk ID that fails before the fix, review each diff, never fake a test result |
-| Output I used | the R1 guard in `booking.py` with `test_R1_non_integer_times_rejected`; the rename, the English comments and `test_R2_test_names_are_unique` in `test_booking.py` |
+| Output I used | the R1 guard in `booking.py` with `test_R1_non_integer_times_rejected` and the AC1 row in `project/README.md`; the rename, the English comments and `test_R2_test_names_are_unique` in `test_booking.py` |
 | Problems I found in it | the review's ideas went further than the contract (checking `existing` and `blocked`) and asked for a linter, which is a dependency change; the R1 guard also rejects `600.0`, which is a trade-off |
 | Changes I made | kept the guard to `start`, `end` and `now`; no linter, so R4 stays open; wrote the `600.0` trade-off in §8.4 |
-| How I verified it | red runs before each fix (`evidence/08-r1-red.txt`, `10-r2-red.txt`), green after (`09-…`, `11-…`), the mutant caught after R2 (`11-…`), the full suite 22 of 22 and the clean copy (`12-…`, `13-…`), the diffs (`evidence/r1.diff`, `r2.diff`) |
+| How I verified it | red runs before each fix (`evidence/08-r1-red.txt`, `10-r2-red.txt`), green after (`09-…`, `11-…`), the mutant caught after R2 (`11-…`), the full suite 22 of 22 and the clean copy (`12-…`, `13-…`), the diffs (`evidence/r1.diff`, `r1-readme.diff`, `r2.diff`) |
 
 ### 11.4 Checks I am keeping as FAIL or ERROR
 
@@ -882,4 +903,4 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| L10 | "8.1: the diff". The checker's diff test needs at least one removed line (`-`) and one added line (`+`). My R1 fix only adds lines (a 5-line guard in `booking.py` and the 14-line test) and removes none, so the checker does not see it as a diff. The diff is real and pasted unedited from `git diff` (also `evidence/r1.diff`, commit `f8478b2`). I did not rewrite working code or add a fake removed line only to pass this check. The rest of L10 (8.2, 8.4) is complete. Last checker run: 22 PASS, 1 FAIL, 0 ERROR (`evidence/14-checker.txt`) |
+| none | the last checker run is 23 PASS, 0 FAIL, 0 ERROR (`evidence/14-checker.txt`). An earlier run kept L10 as FAIL; it led to the README part of R1 in §8.1 |

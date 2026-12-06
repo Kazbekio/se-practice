@@ -14,7 +14,7 @@ and exclude the end.
 
 | Rule | Meaning |
 | --- | --- |
-| AC1 | `0 <= start < end <= 1440`, and `start > now` |
+| AC1 | `start`, `end` and `now` are integers (a `bool`, a float, a string or `None` gives `False`); `0 <= start < end <= 1440`, and `start > now` |
 | AC2 | the booking is at most 120 minutes long |
 | AC3 | the room is not blocked |
 | AC4 | no overlap with an existing booking; touching end points are allowed |

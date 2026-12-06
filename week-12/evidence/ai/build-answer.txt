@@ -1,0 +1,33 @@
+Claude Code (claude-opus-5-5) answer to build-prompt.txt, with build-contract.txt (README section 3) as the
+attached contract. Written in the same session at 21:44 +05:00, after reading week-12/app and before any
+source file was changed.
+
+I read the project first. booking.ts already returns the six Week 11 reason codes in the order of README 3.3,
+but it works on a start and an end in minutes. availability.ts converts a start/end form, App.tsx holds one
+booking (B1) and the Week 11 Explain panel. I will keep the rules and change the input to a start and a
+duration. Plan, file by file:
+
+- src/validation.ts (new): validateRequest(form) is rule 1 only. It parses start and now as HH:MM, accepts the
+  duration only as a whole number written with digits, and returns invalid_time with a sentence when the
+  duration is 0 or less, not a whole number, or the end is after 24:00. A malformed or empty time also gives
+  invalid_time. It returns minutes, never a decision.
+- src/booking.ts: keep availabilityReason and canBook with the same predicates and order. Change only the
+  bookings parameter to a readonly array, so the rules cannot change the data, and move the strict overlap
+  test (start < b.end && end > b.start) into firstOverlap so that the message can name the booking.
+- src/availability.ts: replace evaluateAvailability with checkAvailability(form, bookings). It runs
+  validation, then availabilityReason, and returns the three contract outputs: isAvailable, reasonCode,
+  message. It also owns the fixed data: Room A-101 and the frozen FIXED_BOOKINGS B1 10:00-11:00 and
+  B2 14:00-15:00.
+- src/App.tsx: UI display only. Fields Current time, Start, Duration (minutes) as a text field, Room blocked,
+  a Check availability button, a result panel with isAvailable, reasonCode and message as React text, and the
+  Existing bookings list for T8. The Explain panel stays and uses the checked start and end.
+- src/index.css: a field grid that becomes one column at phone width; the result as a small table.
+- Tests: a new src/contract.test.ts with T1-T8, the rule order and the hostile duration inputs abc, -5 and
+  <img src=x onerror=alert(1)>. Two existing UI tests (R2 and V2) find controls by the old start/end layout,
+  so they need new selectors; their assertions stay the same in meaning. The 19 canBook tests and the 14
+  explain tests stay unchanged.
+
+Limitations: the current time is a page input, not the clock, by design; the data is one fictional room held
+in memory, so nothing is saved and there is no booking action; messages are English only; I will run the
+tests and the build, but the phone-width check is a Chromium viewport, not a real phone. I have not run any
+test yet; I will report the real output after the change.

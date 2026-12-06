@@ -1,0 +1,64 @@
+ ✓ src/explain.test.ts > E1 F1 F2: an available slot can touch the end of a booking 2ms
+ ✓ src/explain.test.ts > E2 F1 F2: an overlapping slot explains its conflict 0ms
+ ✓ src/explain.test.ts > E3 F1 F2: a blocked room explains why it is unavailable 0ms
+ ✓ src/explain.test.ts > E4 F1 F2: a reversed slot receives the invalid_time explanation 0ms
+ ✓ src/explain.test.ts > E5 F1 F2: a past start receives the past_time explanation 0ms
+ ✓ src/explain.test.ts > E6 F3: a blank room label is rejected before the adapter call 0ms
+ ✓ src/explain.test.ts > E7 F3: a 500-character room label is rejected before the adapter call 0ms
+ ✓ src/explain.test.ts > E8 F4: a silent adapter returns the fallback at the deadline 2ms
+ ✓ src/explain.test.ts > E9 F4: a rejected adapter reply falls back to the original reason 1ms
+ ✓ src/explain.test.ts > F1 F2: a 121-minute request explains the duration limit 0ms
+ ✓ src/explain.test.ts > F2: contradictory, invented or malformed replies give the same safe fallback 0ms
+ ✓ src/explain.test.ts > F3: malformed times, an unknown reason and a mismatched status stay outside the adapter 0ms
+ ✓ src/explain.test.ts > F3: 24:00 remains a valid end of day for an explanation 0ms
+ ✓ src/explain.test.ts > V1 F2: an adapter edit cannot change the time allowed in the explanation 0ms
+ ✓ src/contract.test.ts > T1-T8 from README 3.5 > T1 2ms
+ ✓ src/contract.test.ts > T1-T8 from README 3.5 > T2 0ms
+ ✓ src/contract.test.ts > T1-T8 from README 3.5 > T3 0ms
+ ✓ src/contract.test.ts > T1-T8 from README 3.5 > T4 0ms
+ ✓ src/contract.test.ts > T1-T8 from README 3.5 > T5 0ms
+ ✓ src/contract.test.ts > T1-T8 from README 3.5 > T6 0ms
+ ✓ src/contract.test.ts > T1-T8 from README 3.5 > T7 0ms
+ ✓ src/contract.test.ts > T1-T8 from README 3.5 > T8: after T1-T7 the bookings are still exactly B1 and B2 1ms
+ ✓ src/contract.test.ts > rule order and boundaries (README 3.3) > rule 1 before rule 2: a past start with duration 0 is invalid_time 0ms
+ ✓ src/contract.test.ts > rule order and boundaries (README 3.3) > rule 2 before rule 3: a past start with 121 minutes is past_time 0ms
+ ✓ src/contract.test.ts > rule order and boundaries (README 3.3) > rule 3 before rule 4: 121 minutes in a blocked room is too_long 0ms
+ ✓ src/contract.test.ts > rule order and boundaries (README 3.3) > rule 4 before rule 5: an overlap in a blocked room is room_blocked 0ms
+ ✓ src/contract.test.ts > rule order and boundaries (README 3.3) > the start equal to now is past_time 0ms
+ ✓ src/contract.test.ts > rule order and boundaries (README 3.3) > exactly 120 minutes is allowed, and touching B1 at 11:00 is not an overlap 0ms
+ ✓ src/contract.test.ts > rule order and boundaries (README 3.3) > an overlap with B2 names B2 0ms
+ ✓ src/contract.test.ts > rule order and boundaries (README 3.3) > an end exactly at 24:00 is allowed; one minute later is invalid_time 0ms
+ ✓ src/contract.test.ts > hostile and malformed input (security review, Part 7) > duration "abc" is invalid_time with the duration sentence 0ms
+ ✓ src/contract.test.ts > hostile and malformed input (security review, Part 7) > duration "-5" is invalid_time with the duration sentence 0ms
+ ✓ src/contract.test.ts > hostile and malformed input (security review, Part 7) > duration "<img src=x onerror=alert(1)>" is invalid_time with the duration sentence 0ms
+ ✓ src/contract.test.ts > hostile and malformed input (security review, Part 7) > duration "1.5" is invalid_time with the duration sentence 0ms
+ ✓ src/contract.test.ts > hostile and malformed input (security review, Part 7) > duration "" is invalid_time with the duration sentence 0ms
+ ✓ src/contract.test.ts > hostile and malformed input (security review, Part 7) > duration "   " is invalid_time with the duration sentence 0ms
+ ✓ src/contract.test.ts > hostile and malformed input (security review, Part 7) > duration "1e2" is invalid_time with the duration sentence 0ms
+ ✓ src/contract.test.ts > hostile and malformed input (security review, Part 7) > duration "99999999999999999999" is invalid_time with the duration sentence 0ms
+ ✓ src/contract.test.ts > hostile and malformed input (security review, Part 7) > start "" is invalid_time with the time sentence 0ms
+ ✓ src/contract.test.ts > hostile and malformed input (security review, Part 7) > start "9:00" is invalid_time with the time sentence 0ms
+ ✓ src/contract.test.ts > hostile and malformed input (security review, Part 7) > start "24:00" is invalid_time with the time sentence 0ms
+ ✓ src/contract.test.ts > hostile and malformed input (security review, Part 7) > start "<b>11:30</b>" is invalid_time with the time sentence 0ms
+ ✓ src/contract.test.ts > hostile and malformed input (security review, Part 7) > the page shows a hostile duration as plain text feedback, and no element is injected 40ms
+ ✓ src/explain-ui.test.ts > V2 F5: an old pending reply cannot block or replace the current explanation 52ms
+ ✓ src/booking.test.ts > canBook > T01 AC4: touching after is allowed 2ms
+ ✓ src/booking.test.ts > canBook > T02 AC1: starting at the current time is rejected 0ms
+ ✓ src/booking.test.ts > canBook > T03 AC1: zero duration is rejected 0ms
+ ✓ src/booking.test.ts > canBook > T04 AC1: a reversed interval is rejected 0ms
+ ✓ src/booking.test.ts > canBook > T05 AC1: an end after 1440 is rejected 0ms
+ ✓ src/booking.test.ts > canBook > T06 AC2: exactly 120 minutes is allowed 0ms
+ ✓ src/booking.test.ts > canBook > T07 AC2: 121 minutes is rejected 0ms
+ ✓ src/booking.test.ts > canBook > T08 AC4: touching before is allowed 0ms
+ ✓ src/booking.test.ts > canBook > T09 AC4: partial overlap is rejected 1ms
+ ✓ src/booking.test.ts > canBook > T10 AC4: an interval containing a booking is rejected 0ms
+ ✓ src/booking.test.ts > canBook > T11 AC4: an interval inside a booking is rejected 0ms
+ ✓ src/booking.test.ts > canBook > T12 AC4: an identical interval is rejected 0ms
+ ✓ src/booking.test.ts > canBook > T13 AC3: a blocked room is rejected 0ms
+ ✓ src/booking.test.ts > canBook > T14 AC4: an empty booking list has no overlap 0ms
+ ✓ src/booking.test.ts > canBook > AC5: an available check does not change existing bookings 1ms
+ ✓ src/booking.test.ts > canBook > X1 AC1 AC2: an interval may end exactly at 1440 0ms
+ ✓ src/booking.test.ts > canBook > X2 AC1: a one-minute interval after now is allowed 0ms
+ ✓ src/booking.test.ts > canBook > BUG-A AC4: the exact gap between two bookings is available 0ms
+ ✓ src/booking.test.ts > canBook > BUG-B AC5: a separate afternoon slot leaves bookings unchanged 0ms
+ ✓ src/booking.test.ts > R2 AC6: editing form inputs must not keep stale Available feedback 48ms

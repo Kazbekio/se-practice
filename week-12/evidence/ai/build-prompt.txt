@@ -1,0 +1,1 @@
+Act as a software engineering assistant. Implement the Smart Campus availability contract in my local Smart Campus project (React 18 + TypeScript, Vite 5, Vitest) in week-12/app. Keep all six acceptance criteria unchanged. Use fictional data only. Separate deterministic booking rules from presentation. Explain limitations and provide tests. Do not invent successful test results.

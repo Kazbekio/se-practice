@@ -1,0 +1,49 @@
+# Claim checks, 2026-12-06 22:11:52 +0500, own machine only
+
+$ curl -H "Host: attacker.example:1880" http://127.0.0.1:1880/flows   (S2)
+HTTP 200
+
+$ ss -ltnp | grep -E ":1880|:5173"   (S2)
+LISTEN 0      511                                 127.0.0.1:1880       0.0.0.0:*   
+LISTEN 0      511                                 127.0.0.1:5173       0.0.0.0:*   
+
+$ curl -sI (CSP header?)   (S3)
+dashboard: 0
+code dev server: 0
+
+$ ps -o user= -p <node-red pid>   (S1)
+nqmvl
+
+$ GET /nodes: exec and function node types enabled?   (S1)
+[('node-red/function', True), ('node-red/exec', True)]
+
+$ npm ls @flowfuse/node-red-dashboard (in the Node-RED install folder)   (S5)
+nodered-week12@1.0.0 ~/nodered-week12
+├── @flowfuse/node-red-dashboard@1.38.0
+└── node-red@4.1.18
+
+
+$ nodes in lowcode/flows.json that set flow.bookings   (C9)
+['bookings B1, B2 (fixed data)']
+
+$ app/src/availability.ts: each booking frozen?   (C9)
+12:export const FIXED_BOOKINGS: readonly NamedBooking[] = Object.freeze([
+13:  Object.freeze({ id: 'B1', start: 600, end: 660 }),
+14:  Object.freeze({ id: 'B2', start: 840, end: 900 }),
+32:    expect(Object.isFrozen(FIXED_BOOKINGS) && FIXED_BOOKINGS.every(Object.isFrozen)).toBe(true);
+
+$ app/src/validation.ts: the whole-number check   (C3)
+25:const WHOLE_NUMBER = /^[0-9]+$/;
+44:  const duration = WHOLE_NUMBER.test(text) ? Number(text) : Number.NaN;
+
+$ CI workflow or git hook in the repository?   (M3)
+ls: cannot access '../.github': No such file or directory
+ls: cannot access '../.husky': No such file or directory
+ls: cannot access '../.git/hooks/pre-commit': No such file or directory
+
+$ npm audit --json in app/: advisories behind vite and esbuild   (S4)
+esbuild moderate [(1102341, 'https://github.com/advisories/GHSA-67mh-4wv8-2f99', 'esbuild enables any website to send any requests to the development server and read the response')]
+vite high [(1116229, 'https://github.com/advisories/GHSA-4w7w-66w2-5vf9', 'Vite Vulnerable to Path Traversal in Optimized Deps `.map` Handling'), (1120784, 'https://github.com/advisories/GHSA-v6wh-96g9-6wx3', 'launch-editor: NTLMv2 hash disclosure via UNC path handling on Windows'), (1242622, 'https://github.com/advisories/GHSA-698v-4r3x-3vcv', 'launch-editor: escapeCmdArgs() omits % escaping on Windows'), (1242651, 'https://github.com/advisories/GHSA-r825-w8mm-5pxw', 'launch-editor: Editor CLI flag misinterpretation causing arbitrary command execution for some editors'), (1242658, 'https://github.com/advisories/GHSA-587h-7wmj-h5pm', 'launch-editor: `fs.existsSync()` existence check can be bypassed on Windows'), (1242724, 'https://github.com/advisories/GHSA-9jrq-w75r-8gcw', 'Vite: Cross origin script execution through Vite custom middleware'), (1242730, 'https://github.com/advisories/GHSA-rq7h-c2jc-7f22', 'Vite: Files outside `server.fs.allow` could be served when project paths match system paths on non-Windows machine'), (1243432, 'https://github.com/advisories/GHSA-fx2h-pf6j-xcff', 'vite: `server.fs.deny` bypass on Windows alternate paths'), 'esbuild']
+
+$ grep server vite.config.ts
+0

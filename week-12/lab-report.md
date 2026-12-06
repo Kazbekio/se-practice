@@ -228,6 +228,10 @@ The real results after the change are below and in `evidence/`. The first run wi
 | `app/src/contract.test.ts` | New: T1–T8, the rule order, the boundaries, the hostile inputs, a UI test that no `<img>` is injected. | accept | Each expected value is copied from README §3.5. Every test ran in the real suite (64 passed). |
 | `app/AGENTS.md` | Three lines about the Week 12 files. | accept | It keeps the project instructions true for the next agent. No rule in it changed. |
 
+Two details differ from the plan written in §3.3 before the build. The result panel uses `aria-live="polite"`
+instead of `role="status"`, because the Week 11 V2 test reads the first `role="status"` element (the explanation).
+The page has no room select any more, because the contract has one room.
+
 No booking rule outside README §3.3 was proposed, so there was no `reject`. `package.json` and
 `package-lock.json` are unchanged: no dependency was added. The same Claude Code session wrote and reviewed
 these changes. There was no separate reviewer, and I did not read every line before acceptance (see
@@ -350,14 +354,18 @@ dashboard page in Chromium. What is not real or not complete:
 
 | ID | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| T1 | 11:30, 60 min | Available · `available` | Available · `isAvailable true` · `available` · "Room A-101 is available 11:30-12:30." | PASS | Available · `isAvailable true` · `available` · "Room A-101 is available 11:30-12:30." | PASS |
-| T2 | 10:30, 60 min | Unavailable · `overlap` | Unavailable · `isAvailable false` · `overlap` · "Overlaps the booking B1 10:00-11:00." | PASS | Unavailable · `isAvailable false` · `overlap` · "Overlaps the booking B1 10:00-11:00." | PASS |
-| T3 | 11:30, 60 min, blocked = yes | Unavailable · `room_blocked` | Unavailable · `isAvailable false` · `room_blocked` · "Room A-101 is blocked." | PASS | Unavailable · `isAvailable false` · `room_blocked` · "Room A-101 is blocked." | PASS |
-| T4 | 11:30, 0 min | validation error · `invalid_time` | Unavailable · `isAvailable false` · `invalid_time` · "Enter the duration as a whole number of minutes, from 1 to 120." | PASS | Unavailable · `isAvailable false` · `invalid_time` · "Enter the duration as a whole number of minutes, from 1 to 120." | PASS |
-| T5 | 11:30, 121 min | validation error · `too_long` | Unavailable · `isAvailable false` · `too_long` · "A booking can last at most 120 minutes." | PASS | Unavailable · `isAvailable false` · `too_long` · "A booking can last at most 120 minutes." | PASS |
-| T6 | 08:00, 30 min | validation error · `past_time` | Unavailable · `isAvailable false` · `past_time` · "Choose a start time later than the current time (09:00)." | PASS | Unavailable · `isAvailable false` · `past_time` · "Choose a start time later than the current time (09:00)." | PASS |
-| T7 | 13:00, 60 min (ends when B2 starts) | Available · `available` | Available · `isAvailable true` · `available` · "Room A-101 is available 13:00-14:00." | PASS | Available · `isAvailable true` · `available` · "Room A-101 is available 13:00-14:00." | PASS |
+| T1 | 11:30, 60 min | Available · `available` | Available · `isAvailable true` · `available` · "Room A-101 is available 11:30-12:30." | PASS | `isAvailable true` · `available` · "Room A-101 is available 11:30-12:30." | PASS |
+| T2 | 10:30, 60 min | Unavailable · `overlap` | Unavailable · `isAvailable false` · `overlap` · "Overlaps the booking B1 10:00-11:00." | PASS | `isAvailable false` · `overlap` · "Overlaps the booking B1 10:00-11:00." | PASS |
+| T3 | 11:30, 60 min, blocked = yes | Unavailable · `room_blocked` | Unavailable · `isAvailable false` · `room_blocked` · "Room A-101 is blocked." | PASS | `isAvailable false` · `room_blocked` · "Room A-101 is blocked." | PASS |
+| T4 | 11:30, 0 min | validation error · `invalid_time` | Unavailable · `isAvailable false` · `invalid_time` · "Enter the duration as a whole number of minutes, from 1 to 120." | PASS | `isAvailable false` · `invalid_time` · "Enter the duration as a whole number of minutes, from 1 to 120." | PASS |
+| T5 | 11:30, 121 min | validation error · `too_long` | Unavailable · `isAvailable false` · `too_long` · "A booking can last at most 120 minutes." | PASS | `isAvailable false` · `too_long` · "A booking can last at most 120 minutes." | PASS |
+| T6 | 08:00, 30 min | validation error · `past_time` | Unavailable · `isAvailable false` · `past_time` · "Choose a start time later than the current time (09:00)." | PASS | `isAvailable false` · `past_time` · "Choose a start time later than the current time (09:00)." | PASS |
+| T7 | 13:00, 60 min (ends when B2 starts) | Available · `available` | Available · `isAvailable true` · `available` · "Room A-101 is available 13:00-14:00." | PASS | `isAvailable true` · `available` · "Room A-101 is available 13:00-14:00." | PASS |
 | T8 | run T1–T7, then look at the bookings | still exactly B1 and B2 · `unchanged` | **Existing bookings** before T1: B1 10:00–11:00, B2 14:00–15:00; after T7: the same two rows · `unchanged`. The Vitest case T8 also passed: `FIXED_BOOKINGS` is frozen and equal to B1, B2 after T1–T7. | PASS | **Existing bookings** table before T1 and after T7: B1 10:00 11:00, B2 14:00 15:00. Flow context `bookings` read through the Admin API after T7: the same two objects, `array[2]` · `unchanged`. No request rows. | PASS |
+
+Correction after §9.3 (claim C8): the low-code page has no Available / Unavailable text, so its cells now show
+only the three widget values. The code page does show the word (`.result`, field `shown` in `code-ui-run.json`).
+§9.3 also has 13 extra edge and mixed-rule cases, run on both builds.
 
 How the cases were run: the same Playwright 1.59.0 script logic on both builds. It typed the four inputs into
 the live page in Chromium (1280 × 900), clicked **Check availability**, and read the three outputs from the page.
@@ -404,16 +412,20 @@ Week 11's working rules; the low-code build started from an empty builder.
 | | Code-based | Low-code |
 | --- | --- | --- |
 | Acceptance tests passed (`N/8`, as in §6) | 8/8 | 8/8 |
-| Unresolved defects (a number) | 0 | 1 |
+| Unresolved defects (a number) | 0 | 2 |
 
-The low-code defect is the form start values: the fields open empty in a new browser (§5.3). The security findings
+The low-code defects: (1) the form start values: the fields open empty in a new browser (§5.3); (2) every open
+dashboard shows the last result of any user. A browser that never submitted showed another browser's T7 and T2
+results, and a newly opened browser showed the last result on load. This was found while checking claim C6 in
+§9.3 (`evidence/claims-run.json`, `evidence/claims-run-browserB.png`). Dashboard 2.0 has client-constraint settings
+that may fix this; they were not tried. The security findings
 of §8 (dev-server advisories, the open Node-RED editor, the `innerHTML` widget) are counted there, not here.
 
 ### 7.3 Review, export and version control
 
 | | Code-based | Low-code |
 | --- | --- | --- |
-| How a change is reviewed | `git diff` of small TypeScript files in the pull request: a rule change is one line in `booking.ts`, and Vitest (64 tests) runs on every change | Only through the export: the deployed flow is one 27-node `flows.json`. Each rule is a JSONata string inside JSON, next to node ids and x/y positions, so a diff is noisy. The editor shows only the nodes changed since the last deploy. |
+| How a change is reviewed | `git diff` of small TypeScript files in the pull request: a rule change is one line in `booking.ts`, and Vitest (64 tests) runs when it is started (`npx vitest run`); the repository has no CI or Git hook (claim M3) | Only through the export: the deployed flow is one 27-node `flows.json`. Each rule is a JSONata string inside JSON, next to node ids and x/y positions, so a diff is noisy. The editor shows only the nodes changed since the last deploy. |
 | How it is exported | It is the source itself; `npm run build` makes a static `dist/` that any web server can serve | Editor menu → Export → All flows (or `GET /flows`) gives `flows.json`. It imports only into Node-RED with a compatible `@flowfuse/node-red-dashboard`. |
 | How it is version-controlled | Git: every change is a commit on `week-12` (`app/`) | Not by the builder in this setup: Node-RED Projects (Git inside the editor) is off by default. The export was committed to Git by hand (`lowcode/flows.json`), so a change made after the last export would be lost from history. |
 
@@ -423,7 +435,7 @@ of §8 (dev-server advisories, the open Node-RED editor, the `innerHTML` widget)
 
 | Statement | Kind |
 | --- | --- |
-| Build and repair time (implementation + debugging) was 3 minutes for the code build and 4 minutes for the low-code build (§7.1). | measured |
+| Build and repair time (implementation + debugging) was 212 s for the code build and 223 s for the low-code build, an 11 s difference. Rounded per phase, §7.1 shows it as 3 against 4 minutes (claim K1). | measured |
 | Testing took 1 minute on the code build and 2 minutes on the low-code build; the dashboard needed a script change to wait for each server reply. | measured |
 | `npm audit` found 2 advisories in the code build, both in development packages (0 in production), and 48 in the builder install (27 moderate, 20 high, 1 critical). | measured |
 | The visual flow shows the rule order more clearly than the code: the five switch nodes form a staircase in README order. | impression |
@@ -437,11 +449,11 @@ of §8 (dev-server advisories, the open Node-RED editor, the `innerHTML` widget)
 
 | Area | What I inspected or tried | Code-based | Low-code | Evidence |
 | --- | --- | --- | --- | --- |
-| Input validation and output handling | Typed `abc`, `-5` and `<img src=x onerror=alert(1)>` as the duration on both live pages. Searched `app/src` for `innerHTML`, `dangerouslySetInnerHTML` and `eval(`. Read how the Dashboard `ui-text` widget renders its value. | ok | issue | Both builds returned `invalid_time` with the duration sentence for all three (`evidence/code-ui-run.json`, `evidence/lowcode-ui-run.json` → `hostile`). Code: React renders the message as text and there are no matches in `app/src`; the Vitest case "no element is injected" passed. Low-code: the input is rejected too, but `ui-text` writes its value with `innerHTML` (`evidence/security-checks.txt`) and has no plain-text option. It is safe now only because no raw input reaches a message. One later change to a message, for example echoing the duration, would make an XSS hole. |
-| Permissions and public sharing | Who can open or change each build: listening addresses (`ss -ltn`), and Admin API calls with no credentials. | ok | issue | Code: the dev server listens on 127.0.0.1:5173 only. Nothing is deployed and there is no share link. The source is in my public GitHub repo with fictional data only. Low-code: the editor and Admin API have **no login**. `GET /flows` and `GET /settings` return HTTP 200 with no token, and `/auth/login` returns `{}` (no `adminAuth`). Anyone who reaches port 1880 can read and replace the flow. Only `uiHost: 127.0.0.1` limits this, and there is no share link (`evidence/security-checks.txt`). |
+| Input validation and output handling | Typed `abc`, `-5` and `<img src=x onerror=alert(1)>` as the duration on both live pages. Searched `app/src` for `innerHTML`, `dangerouslySetInnerHTML` and `eval(`. Read how the Dashboard `ui-text` widget renders its value. | ok | issue | Both builds returned `invalid_time` with the duration sentence for all three (`evidence/code-ui-run.json`, `evidence/lowcode-ui-run.json` → `hostile`). Code: React renders the message as text and there are no matches in `app/src`; the Vitest case "no element is injected" passed. Low-code: the input is rejected too, but `ui-text` writes its value with `innerHTML` (`evidence/security-checks.txt`) and has no plain-text option. The messages repeat the start and the current time the student typed (corrected after claim S3 in §9.3), but only after the anchored `HH:MM` check of rule 1. With the time picker removed, `<img src=x onerror=alert(1)>` as start and `09:00<img …>` as now gave `invalid_time` on both builds, with no `<img>` and no dialog (`evidence/claims-run.json`). A later change that echoes an unchecked value, for example the duration, would make an XSS hole. Neither server sends a CSP header. |
+| Permissions and public sharing | Who can open or change each build: listening addresses (`ss -ltn`), and Admin API calls with no credentials. | ok | issue | Code: the dev server listens on 127.0.0.1:5173 only. Nothing is deployed and there is no share link. The source is in my public GitHub repo with fictional data only. This `ok` holds only while the dev server stays local: its known advisories (SCA row) let a website read dev-server responses while it runs. Low-code: the editor and Admin API have **no login**. `GET /flows` and `GET /settings` return HTTP 200 with no token, and `/auth/login` returns `{}` (no `adminAuth`). Anyone who reaches port 1880 can read and replace the flow. Because the `exec` node is enabled and Node-RED runs as my user, that person could also deploy an `exec` node and run commands as me (each step shown except the last; not executed). The server does not check the Host header (`Host: attacker.example` gets HTTP 200), so a web page might reach it through DNS rebinding. Only `uiHost: 127.0.0.1` limits this, and there is no share link. Also, every open dashboard shows the last result of any user (claim C6). Evidence: `evidence/security-checks.txt`, `evidence/claims-checks.txt`, `evidence/claims-run.json`. |
 | Secrets | Searched `app/` and `lowcode/` for key-like strings; checked the flow for credentials; looked at every screenshot. | ok | ok | No matches (`evidence/security-checks.txt`, checker A2). The code build has no API key: the Week 11 explanation uses a local mock adapter. The flow has no credential nodes and no `flows_cred.json`. `credentialSecret` is `false` because there is nothing to encrypt. The screenshots show only fictional data. |
 | Connector access | Listed what each build connects to. | n/a | ok | Code: n/a because there is no connector. B1 and B2 are a frozen constant in `availability.ts`, and the page makes no network request for a check. Low-code: the flow uses only inject, change, switch and Dashboard nodes (`evidence/security-checks.txt`). It has no HTTP, database or MQTT node. The data is flow context in memory, and the page talks only to the same Node-RED server over its WebSocket. |
-| Dependency and platform updates (SCA) | `npm audit` on `app/` (all and `--omit=dev`) and on the Node-RED install; checked the latest versions with `npm view`. | issue | issue | Code: 2 advisories, esbuild (moderate) and vite (high), both in the dev server only; production dependencies have 0 (`evidence/code-npm-audit.txt`, `code-npm-audit-prod.txt`). The fix needs vite 8, a breaking change, so it was not applied without approval (`AGENTS.md`). I patch it through `package.json`. Low-code: 48 advisories (27 moderate, 20 high, 1 critical in `cross-spawn`), all under `node-red` 4.1.18 (`evidence/lowcode-npm-audit.txt`); 5.0.10 is the latest release. Because I self-host it, I patch the builder; on a cloud plan the vendor would. |
+| Dependency and platform updates (SCA) | `npm audit` on `app/` (all and `--omit=dev`) and on the Node-RED install; checked the latest versions with `npm view`. | issue | issue | Code: 2 advisories, esbuild (moderate) and vite (high), both in the dev server only; production dependencies have 0 (`evidence/code-npm-audit.txt`, `code-npm-audit-prod.txt`). The vite group includes path traversal in `.map` handling and files outside `server.fs.allow` being served (`evidence/claims-checks.txt`), and the T1–T8 run used this dev server. The fix needs vite 8, a breaking change, so it was not applied without approval (`AGENTS.md`). Patching it through `package.json` is my job, and it is **not done yet**. Low-code: 48 advisories (27 moderate, 20 high, 1 critical in `cross-spawn`), all under `node-red` 4.1.18 (`evidence/lowcode-npm-audit.txt`); 5.0.10 is the latest release. Because I self-host it, I patch the builder; on a cloud plan the vendor would. |
 | Safe manual runtime checks (DAST) | The three hostile durations above, typed into **my own** running builds on 127.0.0.1 with Playwright, watching for a browser dialog and for an injected `<img>`. | ok | ok | Code: no dialog, 0 `<img>` elements, `invalid_time` each time. Low-code: no dialog, 0 `<img>` in the text widgets, `invalid_time` each time (`evidence/lowcode-hostile-input.png`). No third-party server was scanned: not nodejs.org, not npm, not GitHub, not FlowFuse. |
 
 **Only my own builds and my own account were tested:** yes
@@ -460,25 +472,139 @@ implementation + debugging from §7.1, in minutes.
 
 | Criterion | Code-based | Low-code | Evidence |
 | --- | --- | --- | --- |
-| Functional tests | | | |
-| Build and repair time | | | |
-| Customization | | | |
-| Security controls | | | |
-| Versioning / portability | | | |
-| Ongoing cost | | | |
+| Functional tests | 8/8 | 8/8 | §6: the same eight cases on both live pages (`evidence/code-ui-run.json`, `evidence/lowcode-ui-run.json`). The code build also runs T1–T8 in Vitest (64/64 passed). |
+| Build and repair time | 3 min (212 s) | 4 min (223 s) | §7.1: implementation + debugging, 2 + 1 for code and 3 + 1 for low-code, from timestamps. In seconds the gap is only 11 s. These are AI-agent minutes, and the code build reused Week 11's rules. |
+| Customization | Full: any layout, text and behaviour. The `reasonCode` font was fixed with one CSS rule, and the output is plain React text. | Limited to the widget options: the form start values could not be made to appear, and `ui-text` has no plain-text mode. | §4.4 (`index.css` modify), §5.3 (two rows), `evidence/security-checks.txt` |
+| Security controls | 1 `issue` of 6 rows: dev-server advisories (production 0) | 3 `issue` of 6 rows: `innerHTML` text widget; no editor/Admin API login (with `exec` enabled); results shown to every open browser; 48 builder advisories | §8, `evidence/security-checks.txt`, `evidence/code-npm-audit*.txt`, `evidence/lowcode-npm-audit.txt` |
+| Versioning / portability | Git line-by-line history of small files; `npm run build` gives static files for any web server | One 27-node JSON export, committed by hand (Projects off); it runs only in Node-RED with Dashboard 2.0 | §7.3, `lowcode/flows.json`, `lowcode/README.md` |
+| Ongoing cost | 0 licence cost; static hosting; upkeep = dependency updates in `package.json` (vite 8 is waiting) | 0 licence cost (Apache-2.0, self-hosted), but a Node.js server must run all the time, and I must patch it (node-red 4.1.18 → 5.0.10 is waiting). A hosted Node-RED plan was not used or priced. | §5.1, §8 SCA row, `npm view` results in §8 |
 
 ### 9.2 The comparison prompt and the answer
 
 What you sent, exactly (the deck's prompt, then what you attached or pasted):
 
 ```text
-(paste here)
+You are acting as a plain AI chat for a student's lab. Do not use any tools and do not read any files; answer only from the message below. After your answer, add one last line: `Model: <the exact model ID from your system prompt>`.
+
+----- USER MESSAGE START -----
+Compare these code-based and low-code implementations against the same requirements and test evidence. Assess correctness, maintainability, portability, cost, and security. Identify unsupported assumptions. For each risk, provide the observable evidence needed to verify it. Do not treat a platform as secure merely because it is low-code.
+
+[Attached: lab-report.md sections 3, 6, 7 and 8, as they were at 22:00 - full text in evidence/ai/compare-attachments.md]
+----- USER MESSAGE END -----
 ```
 
-The answer, unedited:
+Where it was sent: a new Claude subagent started from this Claude Code session, with a fresh context (no history
+of this session). The first line (the frame) was added by Claude Code, so that the agent answers like a chat and
+names its model. The deck's prompt is unchanged. The whole message, attachments included, is
+`evidence/ai/compare-sent.txt`. The agent made 0 tool calls and reported `Model: claude-opus-5-5`.
+
+The answer, unedited. Every line is indented by two spaces only so that its own `## 1.`, `## 2.` headings are
+not read as headings of this report. The raw file is `evidence/ai/compare-answer.txt`.
 
 ```text
-(paste here)
+  ## Overall
+
+  On the eight shared cases (T1–T8) the two builds behave the same, and the evidence for that is strong. The expected values were fixed before either build, both ran the same script logic, the runs were saved as JSON, and the observed outputs match the expected ones. Outside those eight cases the evidence is uneven. In several places the report concludes more than its evidence shows:
+
+  - **Correctness:** the builds are equal on T1–T8, but only the code build has evidence beyond them (64 Vitest cases). Neither build is tested at the edges of its rules. The low-code build was tested with only one browser open at a time, and with several users its results may be shown to all of them.
+  - **Maintainability:** the code build is better here, and what the two artifacts look like supports this. The claim that "Vitest runs on every change" is not backed by any evidence.
+  - **Portability:** the code build is more portable on paper (a static `dist/`), but it was only ever tested on the Vite dev server. The low-code flow runs only on Node-RED with a compatible dashboard, and the report doesn't show those versions pinned anywhere.
+  - **Cost:** mostly not measured. Agent minutes are not cost, and the minute differences are within rounding.
+  - **Security:** the low-code build has the larger and more serious exposure. Its admin API has no login, which means anyone who can reach it can run code on the computer. Its output widget renders HTML, and the messages already repeat times the user typed. The code build's `ok` ratings depend on a dev server with two open advisories, and that dev server is currently the only way the build runs.
+
+  ## 1. Correctness
+
+  | ID | Risk (build) | Observable evidence that would verify it |
+  | --- | --- | --- |
+  | C1 | Rule edges untested (both) | Run on both live pages: start 09:00 with now 09:00 (expect `past_time`, because the test is strict `>`); 11:30 with 1 and with 120 min (`available`); 23:00/60 (`available`, message ends 24:00); 23:30/31 (`invalid_time`, 24:00 sentence); 09:30/30 ending at B1's start and 11:00/30 starting at B1's end (`available`); 09:30/120, which covers all of B1 (`overlap`). Any difference between the builds, or from README §3.3, is a defect. |
+  | C2 | Inputs that break two rules at once untested (both) | 08:00/30 blocked gives `past_time`. 10:00/121 gives `too_long`, not `overlap`. 10:30/60 blocked gives `room_blocked`, not `overlap`. 23:30/121 gives `invalid_time`, because rule 1 checks the 24:00 limit before rule 3. Confirm with the README that this last one is intended: a student who types 121 late in the day gets the 24:00 sentence, not "too long". |
+  | C3 | The two builds may read the duration differently | The code's "whole number" check is not shown. The flow uses the regex `^[0-9]+$`. If the code uses `Number()` plus `isInteger`, it accepts `60.0`, `+60`, ` 60`, `6e1` and `0x3C`, and the flow rejects them. Evidence: send those inputs, plus `060`, full-width `６０` and a 25-digit number, to both builds and compare the reason codes. Quote the code's check line. |
+  | C4 | Messages may contain fixed text instead of the inputs (both) | Every test used now = 09:00, so "(09:00)" might be typed into the message rather than taken from the input. Evidence: now 10:00 and start 09:30 must say "(10:00)". Also check that 23:00/60 shows "23:00-24:00". |
+  | C5 | "Validation error" is shown as "Unavailable" (both) | T4–T6 expect a validation error. Both pages show "Unavailable · isAvailable false" and were marked PASS on the reason code alone. Evidence: the README §3.5 wording, or the instructor's answer, on what a validation error should look like. If it should look different from "room not available", T4–T6 only partly pass on both builds. This also affects SC6 (understandable feedback). |
+  | C6 | Low-code results may be shown to other users | Open two Playwright browser contexts on the dashboard. Run T2 in A and check whether B's widgets change to `overlap`. Then open a fresh third context and see whether it shows A's last result. In `flows.json`, look at the `ui-base` node's `acceptsClientConfig` (is `ui-text` listed?) and `includeClientData`. As far as I know, Dashboard 2 sends a widget update to every connected client unless these are set. Also log the WebSocket frames for one case: if the three widgets get three separate messages, they can briefly disagree with each other. |
+  | C7 | The known defect (empty start values) may hide more | Open a fresh browser profile and screenshot the page on load. Click **Check availability** without typing anything. Then fill in only start and duration, leaving the switch untouched. This shows what a student actually sees first, and whether an untouched switch counts as "not blocked". |
+  | C8 | The saved test runs may not match what was committed | Code: `code-ui-run.json` (21:47:46) falls inside the font-fix window (21:47:10–21:47:59). Rerun the tests on commit `a281414` and compare. Low-code: the run was at 21:53, the export at 21:54:11–21:54:32, with editor work in between. Compare a sorted `GET /flows` (or its v2 `rev`) with `lowcode/flows.json`, then import the committed file and rerun T1–T8. Also check the raw JSON to see whether the low-code observed column's "Available" word came from the page or was added by the script: §3.2 describes only three widgets. |
+  | C9 | T8 proves little (both) | Neither build can write bookings at all, so "unchanged" is guaranteed by design. Code: `Object.freeze` only freezes the top level; check `Object.isFrozen(FIXED_BOOKINGS[0])`. Low-code: search `flows.json` for any other node that writes `flow.bookings`. Also see S1: anyone with editor access can change the bookings. |
+
+  ## 2. Maintainability
+
+  What the artifacts look like supports the report's view that the code build is easier to maintain. The low-code weaknesses (noisy JSON diffs, a manual export, no unit tests) are real and come from how the builder works, not from opinion. The "visual staircase" point is correctly labelled an impression.
+
+  | ID | Risk | Evidence |
+  | --- | --- | --- |
+  | M1 | The committed low-code flow can drift from the deployed one (manual export, Projects off) | The C8 comparison now, plus a repeatable check later: a hook or CI step that compares `GET /flows` with the repo, or Projects turned on. |
+  | M2 | "One line vs noisy JSON" is only an impression | Make the same change in both builds (for example, max 120 to 90). Record the `git diff --stat` for each, the time to review it, and whether a test fails without updating the tests. Also confirm the low-code Playwright script is committed and runs with one command. |
+  | M3 | "Vitest runs on every change" may not be automatic | A CI workflow file and a run linked to the PR, or a pre-commit hook. If neither exists, reword it to "runs when invoked". |
+
+  ## 3. Portability
+
+  | ID | Risk | Evidence |
+  | --- | --- | --- |
+  | P1 | The code build was tested only on the dev server | Run `npm run build`, serve `dist/` with a different static server, and rerun T1–T8 and the hostile inputs. Save a HAR file showing no requests to other servers. |
+  | P2 | The low-code flow depends on Node-RED and dashboard versions that aren't shown pinned | A committed `package.json` and lockfile for Node-RED and for the userDir that holds `@flowfuse/node-red-dashboard`. Import `lowcode/flows.json` into clean installs of 4.1.18 and 5.0.10 and rerun T1–T8. Check whether `settings.js` (with `uiHost`) is committed (see S2). Moving the rules to another platform would mean rewriting the JSONata, while the TypeScript rules could be reused on a server. |
+  | P3 | Only Chromium was tested (both) | Run the same script in Playwright's Firefox and WebKit, paying attention to the `type="time"` fields. |
+
+  ## 4. Cost
+
+  Cost is the weakest part of the report. The only data is agent minutes:
+
+  - In seconds, build plus repair was 212 s for the code build and 223 s for the low-code build, an 11 s difference.
+  - The totals are 418 s and 469 s.
+  - The "3 vs 4 minutes" in §7.4 comes from rounding each phase separately.
+
+  The effort comparison is also uneven in other ways:
+
+  - It is one run, by an AI agent, working on both builds at once.
+  - The code build started from Week 11's rules, and its setup time includes writing report §1–§2.
+  - The low-code flow was probably written as JSON (70 s for 27 nodes), not built by hand in the visual editor.
+
+  | ID | Risk | Evidence |
+  | --- | --- | --- |
+  | K1 | The effort claim is overstated | Report the seconds, not minutes rounded per phase. Add the agent log showing how the flow was made (`POST /flows` or a file write, versus the editor). If it was written as JSON, the low-code minutes don't measure a visual builder. |
+  | K2 | Running cost is not measured | Memory (RSS) of the Node-RED process when idle, against no server at all for a static site. `du -sh` of `dist/`, `app/node_modules` and the Node-RED install. What it takes to host each: a static host versus an always-on Node process with login and TLS. The licence fields of `node-red` and the dashboard package. |
+  | K3 | Patching cost is not measured | In a branch, upgrade to vite 8 and to Node-RED 5. Record the time to get T1–T8 green again and the advisory counts afterwards. |
+
+  ## 5. Security
+
+  The report does not treat the low-code build as secure just because it is low-code, which is right. But it understates how serious the low-code findings are. It also gives the code build `ok` on conditions it hasn't verified.
+
+  | ID | Risk | Evidence |
+  | --- | --- | --- |
+  | S1 | The admin API with no login lets anyone run code on the computer (low-code), not only "replace the flow" | You already have the HTTP 200 responses with no token. Add: which OS user runs Node-RED (`ps -o user= -p <pid>`), and `GET /nodes` showing exec and function nodes are available. Whoever can call `POST /flows` can run commands as that user, including reaching its SSH keys and GitHub tokens. To show it fixed: after setting `adminAuth`, `GET /flows` with no token must return 401. |
+  | S2 | Listening only on 127.0.0.1 is not full protection (low-code) | `ss -ltnp \| grep 1880` must show only 127.0.0.1 (no 0.0.0.0 and no `[::]`). Run `curl -H 'Host: attacker.example:1880' http://127.0.0.1:1880/flows`: a 200 means Node-RED doesn't check the Host header, so a web page could reach the editor through DNS rebinding. Check whether other accounts exist on the machine. Check whether `settings.js` is in the repo: Node-RED listens on all interfaces by default. |
+  | S3 | The HTML-rendering widget already shows user input (low-code) | The report says "no raw input reaches a message". The messages themselves contradict this: "available 11:30-12:30" and "(09:00)" repeat **start** and **now**. Evidence: (a) the render line in the installed dashboard package, with file and version; (b) the expressions that build those two messages (raw strings, or rebuilt from minutes?) and whether the HH:MM check is anchored; (c) on your own instance, skip the time picker (remove `type` in devtools, or replay a changed WebSocket frame) and send now = `09:00<img src=x onerror=alert(1)>` and start = `<img src=x onerror=alert(1)>`, watching for a dialog or an injected `<img>`. Also run `curl -sI` to see whether any CSP header is sent. If C6 is also true, an injection reaches every connected viewer. |
+  | S4 | "Dev only" advisories are a live exposure (code) | The advisory IDs in `code-npm-audit.txt` and what each needs to be exploited, `npm ls vite esbuild`, and the `server.host` and `server.fs` settings in the vite config. The well-known esbuild moderate advisory lets any website read dev-server responses (confirm the ID). If the vite advisory is a file-access bypass, a page visited while the dev server runs could read local files. "0 in production" only matters once `dist/` is what gets served. |
+  | S5 | The low-code dependency audit may be incomplete | Run `npm ls @flowfuse/node-red-dashboard` to find where it is installed, then run `npm audit` there (the userDir). Find the advisory ID behind the cross-spawn "critical" and check whether untrusted input can reach it. |
+  | S6 | "On a cloud plan the vendor would patch" | The provider's shared-responsibility documentation. Usually only the runtime moves to the vendor. The flow logic, the choice of widget (S3), the login settings (S1) and any added nodes stay with you. |
+  | S7 | Secrets kept safe only by a public-repo habit (low-code) | `git ls-files lowcode/` shows no `flows_cred.json`, `.config.*.json` or `.sessions.json`. If a credential node is ever added, `credentialSecret: false` stores the credentials unencrypted. |
+
+  ## Unsupported assumptions
+
+  1. 8/8 on both builds means equally correct. This ignores the edge cases (C1–C3) and that only the code build has unit tests.
+  2. A "validation error" is the same as "Unavailable" plus a reason code (C5).
+  3. The low-code build has one user at a time (C6).
+  4. No raw input reaches a message. The messages repeat start and now (S3).
+  5. Listening only on 127.0.0.1 means nobody else can reach the editor (S2).
+  6. "Dev-only" advisories mean no exposure, even though the dev server is the only way the build runs (S4, P1).
+  7. The committed artifacts are the ones that were tested (C8).
+  8. A one-minute difference means a difference in effort, and minutes measure cost (K1, K2).
+  9. "Frozen" means immutable, and "unchanged" means a lot when there is no way to write (C9).
+  10. Vitest runs automatically (M3).
+  11. Auditing the Node-RED install covers the dashboard too (S5).
+  12. A cloud plan moves security work to the vendor (S6).
+  13. It is acceptable for **now** and **Room blocked** to come from the user. That is fine for the lab, but SC1 and SC4 then only hold as display logic: anyone can untick **Room blocked**. Evidence for real use: where these values would come from on a server.
+
+  ## Changes I'd make to the report
+
+  - **§7.4:** replace "3 vs 4 minutes" with the seconds (212 s vs 223 s) and state the head start and the interleaved work.
+  - **§7.2:** show the open security findings next to the defects: code 0 defects + 1 open dependency finding; low-code 1 defect + 3 security findings.
+  - **§8, low-code permissions:** state the impact as running code as the Node-RED user.
+  - **§8, low-code input handling:** correct the reasoning to cover the repeated time values, and add the hostile test on the time fields (S3).
+  - **§8, code permissions:** add a condition to `ok`: it holds only while the dev server is local and the advisories can't be exploited in this setup.
+  - **Add a cost row** (K2, K3).
+  - **§8, dependency row:** reword "I patch it through `package.json`" so it doesn't read as if the fix was applied.
+
+  Model: claude-opus-5-5
 ```
 
 ### 9.3 Its claims, checked
@@ -487,15 +613,37 @@ The answer, unedited:
 
 | Claim (from the answer) | What I checked | Label |
 | --- | --- | --- |
-| | | |
-| | | |
-| | | |
+| C6: "with several users its results may be shown to all of them" (low-code) | Two separate browser contexts on the dashboard. Browser B never submitted but showed A's T7 result and then A's T2 result; a newly opened browser C showed A's last result on load. In the code build, B and C showed nothing (`evidence/claims-run.json` → `multiUser`, `evidence/claims-run-browserB.png`). Now counted as low-code defect 2 (§7.2). | confirmed |
+| S3: "the messages already repeat times the user typed" (my §8 said no raw input reaches a message) | The available and past_time messages use `payload.start` and `payload.now` (§5.2), so my sentence was wrong; §8 is corrected. These values reach a message only after the anchored `HH:MM` check of rule 1. With the time picker removed, hostile `start` and `now` text gave `invalid_time`, no `<img>` and no dialog on both builds. Neither server sends a CSP header (`evidence/claims-checks.txt`). | confirmed |
+| C8: whether the low-code observed column's "Available" word "came from the page or was added by the script" | The low-code page has no Available / Unavailable text. The word came from the formatter that filled §6 from `isAvailable`. §6 now shows only the three widget values for low-code. | confirmed |
+| K1: "build plus repair was 212 s for the code build and 223 s for the low-code build, an 11 s difference" | Recomputed from §7.1: 148 + 64 = 212 s and 150 + 73 = 223 s. The 3 against 4 minutes comes from rounding each phase. §7.4 and §9.4 now give the seconds. | confirmed |
+| M3: "Vitest runs on every change" is not backed by evidence | The repository has no `.github` workflow, no `.husky` and no pre-commit hook (`evidence/claims-checks.txt`). Vitest runs only when started. §7.3 is reworded. | confirmed |
+| S4: the "dev only" advisories are a live exposure (code) | `npm audit --json`: esbuild GHSA-67mh-4wv8-2f99 (any website can read dev-server responses) and vite advisories, including path traversal in `.map` handling and files outside `server.fs.allow` being served. The T1–T8 run used this dev server, and `vite.config.ts` sets no `server` options. §8 now gives the code `ok` only on that condition. | confirmed |
+| The low-code build was not tested beyond T1–T8 (C1, C2) | True: only the code build had boundary tests (Vitest). I ran 13 edge and mixed-rule cases on both live pages: start = now, 1 and 120 min, end at 24:00 and 24:01, touching B1 on both sides, covering B1, past + blocked, 121 over B1, overlap + blocked, 121 late, now 10:00 (C4). 13/13 matched README §3.3 on both builds (`evidence/claims-run.json` → `edges`). | confirmed |
+| S1: the open Admin API "lets anyone run code on the computer" | `POST /flows` without a token was accepted (every deploy in this lab, HTTP 204). `GET /nodes` shows `node-red/exec` and `node-red/function` enabled, and Node-RED runs as my user. I did not deploy an `exec` node to prove the last step. | plausible |
+| S2: Node-RED may not check the Host header, so DNS rebinding could reach the editor | `curl -H "Host: attacker.example:1880" http://127.0.0.1:1880/flows` returned HTTP 200, and `ss` shows only 127.0.0.1. A rebinding attack itself was not tried. | plausible |
+| C3: "the two builds may read the duration differently" | The code uses the same `^[0-9]+$` test after trim (`validation.ts` line 25), not `Number()` + `isInteger`. Eight inputs (`60.0`, `+60`, ` 60`, `6e1`, `0x3C`, `060`, `６０`, 25 digits) gave the same reason codes on both builds. Only the 25-digit message differs (duration sentence against the 24:00 sentence), because the code also rejects unsafe integers. | unsupported |
+| C9: "`Object.freeze` only freezes the top level" | Each booking object is frozen too (`availability.ts` lines 13–14), and the Vitest T8 case checks `every(Object.isFrozen)`. In the flow, only "bookings B1, B2 (fixed data)" writes `flow.bookings` (`evidence/claims-checks.txt`). | unsupported |
+| C8: "the saved test runs may not match what was committed" | Code: the browser run at 21:47:46 came after the CSS fix (no logic change), and that code is in `a281414`. Low-code: the run at 21:53:31 used the flow deployed at 21:53:24; the Node-RED log has no later deploy, and the export equals that JSON (sorted diff before the commit). | unsupported |
+| S5: "the low-code dependency audit may be incomplete" | `npm ls` shows `@flowfuse/node-red-dashboard` 1.38.0 in the same install folder as `node-red`, where `npm audit` ran (`evidence/claims-checks.txt`). | unsupported |
+
+All checks above ran on 127.0.0.1 on my computer, at 22:09–22:12. The other risks in the answer (C5, C7, P1–P3, K2,
+K3, S6, S7) were not tested, so they stay open. They are not counted in this table.
 
 ### 9.4 My recommendation
 
-**Recommended:** code-based / low-code
+**Recommended:** code-based
 
 <!-- At least 40 words, citing your own numbers from §6, §7 and §8. Write below this line -->
+
+Both builds passed 8/8 cases (§6) and the 13 extra edge cases in §9.3, so correctness on one screen does not
+decide. Build and repair time was almost the same: 212 s against 223 s (§7.1), measured on an AI agent, so I give
+it no weight. The differences are in upkeep and security. The code build has 0 unresolved defects against 2, and
+1 security `issue` row against 3 (§8). In the code build a rule is one reviewable line in `booking.ts`, and 64
+Vitest tests run with one command. The low-code flow is a JSON export committed by hand. It shows one student's
+result to every open browser, its text widget renders HTML, and its editor has no login while the `exec` node is
+enabled. For this fixed contract, the code build is cheaper to keep correct and secure. Low-code could suit a
+one-person demo on one computer, after those issues are fixed.
 
 ### 9.5 Checks I am keeping as FAIL or ERROR
 
@@ -518,3 +666,12 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      took 34 minutes against 6." -->
 
 <!-- Write your reflection below this line -->
+
+I followed how Claude Code built the same contract twice, and I studied both results. I now understand why
+deterministic rules matter: the same eight inputs gave the same reason codes in both builds, so any difference
+would be a real defect, not luck. T7 is the case I understand best. 13:00 for 60 minutes ends exactly when B2
+starts, and the strict `<` and `>` comparison keeps it available. The AI was not perfect. Its first low-code test
+script read the page too early and failed, and the form start values it configured never appeared, so that stays
+as one defect. The comparison answer helped too: it said the dashboard may show one student's result to everyone, and a test
+with two browsers confirmed it. Low-code does not remove security work. I can explain my recommendation with
+these numbers.

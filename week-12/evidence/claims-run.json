@@ -1,0 +1,501 @@
+{
+  "ranAt": "Sun Dec 06 2026 22:09:03 GMT+0500 (Kazakhstan Time)",
+  "edges": {
+    "code": {
+      "C1 start = now": {
+        "input": {
+          "now": "09:00",
+          "start": "09:00",
+          "duration": "30"
+        },
+        "expected": "past_time",
+        "isAvailable": "false",
+        "reasonCode": "past_time",
+        "message": "Choose a start time later than the current time (09:00).",
+        "imgElements": 0,
+        "match": true
+      },
+      "C1 1 min": {
+        "input": {
+          "start": "11:30",
+          "duration": "1"
+        },
+        "expected": "available",
+        "isAvailable": "true",
+        "reasonCode": "available",
+        "message": "Room A-101 is available 11:30-11:31.",
+        "imgElements": 0,
+        "match": true
+      },
+      "C1 120 min": {
+        "input": {
+          "start": "11:30",
+          "duration": "120"
+        },
+        "expected": "available",
+        "isAvailable": "true",
+        "reasonCode": "available",
+        "message": "Room A-101 is available 11:30-13:30.",
+        "imgElements": 0,
+        "match": true
+      },
+      "C1 ends 24:00": {
+        "input": {
+          "start": "23:00",
+          "duration": "60"
+        },
+        "expected": "available",
+        "isAvailable": "true",
+        "reasonCode": "available",
+        "message": "Room A-101 is available 23:00-24:00.",
+        "imgElements": 0,
+        "match": true
+      },
+      "C1 ends 24:01": {
+        "input": {
+          "start": "23:30",
+          "duration": "31"
+        },
+        "expected": "invalid_time",
+        "isAvailable": "false",
+        "reasonCode": "invalid_time",
+        "message": "The booking must end by 24:00. Choose an earlier start or a shorter duration.",
+        "imgElements": 0,
+        "match": true
+      },
+      "C1 ends at B1 start": {
+        "input": {
+          "start": "09:30",
+          "duration": "30"
+        },
+        "expected": "available",
+        "isAvailable": "true",
+        "reasonCode": "available",
+        "message": "Room A-101 is available 09:30-10:00.",
+        "imgElements": 0,
+        "match": true
+      },
+      "C1 starts at B1 end": {
+        "input": {
+          "start": "11:00",
+          "duration": "30"
+        },
+        "expected": "available",
+        "isAvailable": "true",
+        "reasonCode": "available",
+        "message": "Room A-101 is available 11:00-11:30.",
+        "imgElements": 0,
+        "match": true
+      },
+      "C1 covers B1": {
+        "input": {
+          "start": "09:30",
+          "duration": "120"
+        },
+        "expected": "overlap",
+        "isAvailable": "false",
+        "reasonCode": "overlap",
+        "message": "Overlaps the booking B1 10:00-11:00.",
+        "imgElements": 0,
+        "match": true
+      },
+      "C2 past + blocked": {
+        "input": {
+          "start": "08:00",
+          "duration": "30",
+          "blocked": true
+        },
+        "expected": "past_time",
+        "isAvailable": "false",
+        "reasonCode": "past_time",
+        "message": "Choose a start time later than the current time (09:00).",
+        "imgElements": 0,
+        "match": true
+      },
+      "C2 121 over B1": {
+        "input": {
+          "start": "10:00",
+          "duration": "121"
+        },
+        "expected": "too_long",
+        "isAvailable": "false",
+        "reasonCode": "too_long",
+        "message": "A booking can last at most 120 minutes.",
+        "imgElements": 0,
+        "match": true
+      },
+      "C2 overlap + blocked": {
+        "input": {
+          "start": "10:30",
+          "duration": "60",
+          "blocked": true
+        },
+        "expected": "room_blocked",
+        "isAvailable": "false",
+        "reasonCode": "room_blocked",
+        "message": "Room A-101 is blocked.",
+        "imgElements": 0,
+        "match": true
+      },
+      "C2 121 late": {
+        "input": {
+          "start": "23:30",
+          "duration": "121"
+        },
+        "expected": "invalid_time",
+        "isAvailable": "false",
+        "reasonCode": "invalid_time",
+        "message": "The booking must end by 24:00. Choose an earlier start or a shorter duration.",
+        "imgElements": 0,
+        "match": true
+      },
+      "C4 now 10:00": {
+        "input": {
+          "now": "10:00",
+          "start": "09:30",
+          "duration": "30"
+        },
+        "expected": "past_time",
+        "isAvailable": "false",
+        "reasonCode": "past_time",
+        "message": "Choose a start time later than the current time (10:00).",
+        "imgElements": 0,
+        "match": true
+      }
+    },
+    "lowcode": {
+      "C1 start = now": {
+        "input": {
+          "now": "09:00",
+          "start": "09:00",
+          "duration": "30"
+        },
+        "expected": "past_time",
+        "isAvailable": "false",
+        "reasonCode": "past_time",
+        "message": "Choose a start time later than the current time (09:00).",
+        "imgElements": 0,
+        "match": true
+      },
+      "C1 1 min": {
+        "input": {
+          "start": "11:30",
+          "duration": "1"
+        },
+        "expected": "available",
+        "isAvailable": "true",
+        "reasonCode": "available",
+        "message": "Room A-101 is available 11:30-11:31.",
+        "imgElements": 0,
+        "match": true
+      },
+      "C1 120 min": {
+        "input": {
+          "start": "11:30",
+          "duration": "120"
+        },
+        "expected": "available",
+        "isAvailable": "true",
+        "reasonCode": "available",
+        "message": "Room A-101 is available 11:30-13:30.",
+        "imgElements": 0,
+        "match": true
+      },
+      "C1 ends 24:00": {
+        "input": {
+          "start": "23:00",
+          "duration": "60"
+        },
+        "expected": "available",
+        "isAvailable": "true",
+        "reasonCode": "available",
+        "message": "Room A-101 is available 23:00-24:00.",
+        "imgElements": 0,
+        "match": true
+      },
+      "C1 ends 24:01": {
+        "input": {
+          "start": "23:30",
+          "duration": "31"
+        },
+        "expected": "invalid_time",
+        "isAvailable": "false",
+        "reasonCode": "invalid_time",
+        "message": "The booking must end by 24:00. Choose an earlier start or a shorter duration.",
+        "imgElements": 0,
+        "match": true
+      },
+      "C1 ends at B1 start": {
+        "input": {
+          "start": "09:30",
+          "duration": "30"
+        },
+        "expected": "available",
+        "isAvailable": "true",
+        "reasonCode": "available",
+        "message": "Room A-101 is available 09:30-10:00.",
+        "imgElements": 0,
+        "match": true
+      },
+      "C1 starts at B1 end": {
+        "input": {
+          "start": "11:00",
+          "duration": "30"
+        },
+        "expected": "available",
+        "isAvailable": "true",
+        "reasonCode": "available",
+        "message": "Room A-101 is available 11:00-11:30.",
+        "imgElements": 0,
+        "match": true
+      },
+      "C1 covers B1": {
+        "input": {
+          "start": "09:30",
+          "duration": "120"
+        },
+        "expected": "overlap",
+        "isAvailable": "false",
+        "reasonCode": "overlap",
+        "message": "Overlaps the booking B1 10:00-11:00.",
+        "imgElements": 0,
+        "match": true
+      },
+      "C2 past + blocked": {
+        "input": {
+          "start": "08:00",
+          "duration": "30",
+          "blocked": true
+        },
+        "expected": "past_time",
+        "isAvailable": "false",
+        "reasonCode": "past_time",
+        "message": "Choose a start time later than the current time (09:00).",
+        "imgElements": 0,
+        "match": true
+      },
+      "C2 121 over B1": {
+        "input": {
+          "start": "10:00",
+          "duration": "121"
+        },
+        "expected": "too_long",
+        "isAvailable": "false",
+        "reasonCode": "too_long",
+        "message": "A booking can last at most 120 minutes.",
+        "imgElements": 0,
+        "match": true
+      },
+      "C2 overlap + blocked": {
+        "input": {
+          "start": "10:30",
+          "duration": "60",
+          "blocked": true
+        },
+        "expected": "room_blocked",
+        "isAvailable": "false",
+        "reasonCode": "room_blocked",
+        "message": "Room A-101 is blocked.",
+        "imgElements": 0,
+        "match": true
+      },
+      "C2 121 late": {
+        "input": {
+          "start": "23:30",
+          "duration": "121"
+        },
+        "expected": "invalid_time",
+        "isAvailable": "false",
+        "reasonCode": "invalid_time",
+        "message": "The booking must end by 24:00. Choose an earlier start or a shorter duration.",
+        "imgElements": 0,
+        "match": true
+      },
+      "C4 now 10:00": {
+        "input": {
+          "now": "10:00",
+          "start": "09:30",
+          "duration": "30"
+        },
+        "expected": "past_time",
+        "isAvailable": "false",
+        "reasonCode": "past_time",
+        "message": "Choose a start time later than the current time (10:00).",
+        "imgElements": 0,
+        "match": true
+      }
+    }
+  },
+  "durations": {
+    "code": {
+      "\"60.0\"": {
+        "isAvailable": "false",
+        "reasonCode": "invalid_time",
+        "message": "Enter the duration as a whole number of minutes, from 1 to 120.",
+        "imgElements": 0
+      },
+      "\"+60\"": {
+        "isAvailable": "false",
+        "reasonCode": "invalid_time",
+        "message": "Enter the duration as a whole number of minutes, from 1 to 120.",
+        "imgElements": 0
+      },
+      "\" 60\"": {
+        "isAvailable": "true",
+        "reasonCode": "available",
+        "message": "Room A-101 is available 11:30-12:30.",
+        "imgElements": 0
+      },
+      "\"6e1\"": {
+        "isAvailable": "false",
+        "reasonCode": "invalid_time",
+        "message": "Enter the duration as a whole number of minutes, from 1 to 120.",
+        "imgElements": 0
+      },
+      "\"0x3C\"": {
+        "isAvailable": "false",
+        "reasonCode": "invalid_time",
+        "message": "Enter the duration as a whole number of minutes, from 1 to 120.",
+        "imgElements": 0
+      },
+      "\"060\"": {
+        "isAvailable": "true",
+        "reasonCode": "available",
+        "message": "Room A-101 is available 11:30-12:30.",
+        "imgElements": 0
+      },
+      "\"６０\"": {
+        "isAvailable": "false",
+        "reasonCode": "invalid_time",
+        "message": "Enter the duration as a whole number of minutes, from 1 to 120.",
+        "imgElements": 0
+      },
+      "\"1234567890123456789012345\"": {
+        "isAvailable": "false",
+        "reasonCode": "invalid_time",
+        "message": "Enter the duration as a whole number of minutes, from 1 to 120.",
+        "imgElements": 0
+      }
+    },
+    "lowcode": {
+      "\"60.0\"": {
+        "isAvailable": "false",
+        "reasonCode": "invalid_time",
+        "message": "Enter the duration as a whole number of minutes, from 1 to 120.",
+        "imgElements": 0
+      },
+      "\"+60\"": {
+        "isAvailable": "false",
+        "reasonCode": "invalid_time",
+        "message": "Enter the duration as a whole number of minutes, from 1 to 120.",
+        "imgElements": 0
+      },
+      "\" 60\"": {
+        "isAvailable": "true",
+        "reasonCode": "available",
+        "message": "Room A-101 is available 11:30-12:30.",
+        "imgElements": 0
+      },
+      "\"6e1\"": {
+        "isAvailable": "false",
+        "reasonCode": "invalid_time",
+        "message": "Enter the duration as a whole number of minutes, from 1 to 120.",
+        "imgElements": 0
+      },
+      "\"0x3C\"": {
+        "isAvailable": "false",
+        "reasonCode": "invalid_time",
+        "message": "Enter the duration as a whole number of minutes, from 1 to 120.",
+        "imgElements": 0
+      },
+      "\"060\"": {
+        "isAvailable": "true",
+        "reasonCode": "available",
+        "message": "Room A-101 is available 11:30-12:30.",
+        "imgElements": 0
+      },
+      "\"６０\"": {
+        "isAvailable": "false",
+        "reasonCode": "invalid_time",
+        "message": "Enter the duration as a whole number of minutes, from 1 to 120.",
+        "imgElements": 0
+      },
+      "\"1234567890123456789012345\"": {
+        "isAvailable": "false",
+        "reasonCode": "invalid_time",
+        "message": "The booking must end by 24:00. Choose an earlier start or a shorter duration.",
+        "imgElements": 0
+      }
+    }
+  },
+  "hostileTimes": {
+    "code": {
+      "typesNow": [
+        "text",
+        "text",
+        "text",
+        "checkbox",
+        "checkbox"
+      ],
+      "start": {
+        "isAvailable": "false",
+        "reasonCode": "invalid_time",
+        "message": "Enter the start and the current time as HH:MM.",
+        "imgElements": 0
+      },
+      "now": {
+        "isAvailable": "false",
+        "reasonCode": "invalid_time",
+        "message": "Enter the start and the current time as HH:MM.",
+        "imgElements": 0
+      }
+    },
+    "lowcode": {
+      "typesNow": [
+        "text",
+        "text",
+        "text",
+        "checkbox"
+      ],
+      "start": {
+        "isAvailable": "false",
+        "reasonCode": "invalid_time",
+        "message": "Enter the start and the current time as HH:MM.",
+        "imgElements": 0
+      },
+      "now": {
+        "isAvailable": "false",
+        "reasonCode": "invalid_time",
+        "message": "Enter the start and the current time as HH:MM.",
+        "imgElements": 0
+      }
+    }
+  },
+  "multiUser": {
+    "code": {
+      "browserA_lastCase": "T2 (10:30, 60 min)",
+      "browserB_neverSubmitted_before": null,
+      "browserB_neverSubmitted_after": null,
+      "browserC_freshOnLoad": null
+    },
+    "lowcode": {
+      "browserA_lastCase": "T2 (10:30, 60 min)",
+      "browserB_neverSubmitted_before": {
+        "isAvailable": "true",
+        "reasonCode": "available",
+        "message": "Room A-101 is available 13:00-14:00."
+      },
+      "browserB_neverSubmitted_after": {
+        "isAvailable": "false",
+        "reasonCode": "overlap",
+        "message": "Overlaps the booking B1 10:00-11:00."
+      },
+      "browserC_freshOnLoad": {
+        "isAvailable": "false",
+        "reasonCode": "overlap",
+        "message": "Overlaps the booking B1 10:00-11:00."
+      }
+    }
+  },
+  "dialogs": []
+}

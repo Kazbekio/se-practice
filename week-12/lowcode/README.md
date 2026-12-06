@@ -38,8 +38,12 @@ visual editor. The expressions are listed in `../lab-report.md` §5.2.
 ## Limits
 
 - The editor and the Admin API have **no login** (no `adminAuth`). Anyone who can reach port 1880 can change the
-  flow. Here it listens on 127.0.0.1 only. A shared or deployed copy needs `adminAuth` and HTTPS first.
-- The Dashboard text widget renders its value as HTML (`innerHTML`). The flow therefore never puts a raw input into
-  a message: the messages are fixed sentences plus times that already passed the `HH:MM` check.
+  flow, and with the `exec` node enabled they could run commands as the user who runs Node-RED. The Host header
+  is not checked. Here it listens on 127.0.0.1 only. A shared or deployed copy needs `adminAuth` and HTTPS first.
+- Every open dashboard shows the last result of any user. A second browser that never submitted showed the
+  first browser's results (`../evidence/claims-run.json`). Dashboard 2.0 client constraints may fix this; not tried.
+- The Dashboard text widget renders its value as HTML (`innerHTML`). The messages are fixed sentences plus the
+  start and current time the student typed, and those reach a message only after the anchored `HH:MM` check of
+  rule 1. Hostile text in those fields gave `invalid_time` (`../evidence/claims-run.json`).
 - The form's start values (09:00, 11:30, 60) do not appear when a new browser opens the page. The tester types the
   four fields for each case.

@@ -1,0 +1,15 @@
+$ /usr/bin/python3 -m unittest -v test_booking.BookingTests.test_R1_non_integer_times_rejected   (after the fix)
+test_R1_non_integer_times_rejected (test_booking.BookingTests.test_R1_non_integer_times_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+[exit 0]
+$ /usr/bin/python3 -m unittest   (whole suite after the R1 fix)
+....................
+----------------------------------------------------------------------
+Ran 20 tests in 0.000s
+
+OK
+[exit 0]

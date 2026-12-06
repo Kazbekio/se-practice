@@ -79,3 +79,17 @@ class BookingTests(unittest.TestCase):
         existing = [(900, 960), (600, 660)]
         can_book(780, 840, 540, False, existing)
         self.assertEqual(existing, [(900, 960), (600, 660)])
+
+    def test_R1_non_integer_times_rejected(self):
+        # R1: times must be integer minutes; anything else returns False, never an error
+        cases = [
+            (600.5, 660, 540),   # float start
+            (600, 660.0, 540),   # float end
+            (True, 60, 0),       # a bool is not a time
+            ("600", 660, 540),   # string start
+            (None, 660, 540),    # missing start
+            (600, 660, "540"),   # string now
+        ]
+        for start, end, now in cases:
+            with self.subTest(start=start, end=end, now=now):
+                self.assertIs(can_book(start, end, now, False, []), False)

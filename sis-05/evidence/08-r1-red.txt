@@ -1,0 +1,78 @@
+$ git diff --stat -- booking.py   (empty = booking.py not fixed yet)
+$ /usr/bin/python3 -m unittest -v test_booking.BookingTests.test_R1_non_integer_times_rejected
+test_R1_non_integer_times_rejected (test_booking.BookingTests.test_R1_non_integer_times_rejected) ... 
+  test_R1_non_integer_times_rejected (test_booking.BookingTests.test_R1_non_integer_times_rejected) (start=600.5, end=660, now=540) ... FAIL
+  test_R1_non_integer_times_rejected (test_booking.BookingTests.test_R1_non_integer_times_rejected) (start=600, end=660.0, now=540) ... FAIL
+  test_R1_non_integer_times_rejected (test_booking.BookingTests.test_R1_non_integer_times_rejected) (start=True, end=60, now=0) ... FAIL
+  test_R1_non_integer_times_rejected (test_booking.BookingTests.test_R1_non_integer_times_rejected) (start='600', end=660, now=540) ... ERROR
+  test_R1_non_integer_times_rejected (test_booking.BookingTests.test_R1_non_integer_times_rejected) (start=None, end=660, now=540) ... ERROR
+  test_R1_non_integer_times_rejected (test_booking.BookingTests.test_R1_non_integer_times_rejected) (start=600, end=660, now='540') ... ERROR
+
+======================================================================
+ERROR: test_R1_non_integer_times_rejected (test_booking.BookingTests.test_R1_non_integer_times_rejected) (start='600', end=660, now=540)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/nqmvl/se-practice/sis-05/project/test_booking.py", line 95, in test_R1_non_integer_times_rejected
+    self.assertIs(can_book(start, end, now, False, []), False)
+                  ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/nqmvl/se-practice/sis-05/project/booking.py", line 7, in can_book
+    if not (0 <= start < end <= 1440 and start > now):
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: '<=' not supported between instances of 'int' and 'str'
+
+======================================================================
+ERROR: test_R1_non_integer_times_rejected (test_booking.BookingTests.test_R1_non_integer_times_rejected) (start=None, end=660, now=540)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/nqmvl/se-practice/sis-05/project/test_booking.py", line 95, in test_R1_non_integer_times_rejected
+    self.assertIs(can_book(start, end, now, False, []), False)
+                  ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/nqmvl/se-practice/sis-05/project/booking.py", line 7, in can_book
+    if not (0 <= start < end <= 1440 and start > now):
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: '<=' not supported between instances of 'int' and 'NoneType'
+
+======================================================================
+ERROR: test_R1_non_integer_times_rejected (test_booking.BookingTests.test_R1_non_integer_times_rejected) (start=600, end=660, now='540')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/nqmvl/se-practice/sis-05/project/test_booking.py", line 95, in test_R1_non_integer_times_rejected
+    self.assertIs(can_book(start, end, now, False, []), False)
+                  ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/nqmvl/se-practice/sis-05/project/booking.py", line 7, in can_book
+    if not (0 <= start < end <= 1440 and start > now):
+                                         ^^^^^^^^^^^
+TypeError: '>' not supported between instances of 'int' and 'str'
+
+======================================================================
+FAIL: test_R1_non_integer_times_rejected (test_booking.BookingTests.test_R1_non_integer_times_rejected) (start=600.5, end=660, now=540)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/nqmvl/se-practice/sis-05/project/test_booking.py", line 95, in test_R1_non_integer_times_rejected
+    self.assertIs(can_book(start, end, now, False, []), False)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not False
+
+======================================================================
+FAIL: test_R1_non_integer_times_rejected (test_booking.BookingTests.test_R1_non_integer_times_rejected) (start=600, end=660.0, now=540)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/nqmvl/se-practice/sis-05/project/test_booking.py", line 95, in test_R1_non_integer_times_rejected
+    self.assertIs(can_book(start, end, now, False, []), False)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not False
+
+======================================================================
+FAIL: test_R1_non_integer_times_rejected (test_booking.BookingTests.test_R1_non_integer_times_rejected) (start=True, end=60, now=0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/nqmvl/se-practice/sis-05/project/test_booking.py", line 95, in test_R1_non_integer_times_rejected
+    self.assertIs(can_book(start, end, now, False, []), False)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not False
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=3, errors=3)
+[exit 1]

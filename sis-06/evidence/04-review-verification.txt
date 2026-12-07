@@ -1,0 +1,82 @@
+# Verification of the review findings, 2026-12-07 18:53 +0500, Node v22.22.1, from sis-06/code at 04ab6a7
+
+## F1  R4 with look-alike names (escapes written explicitly)
+$ node --input-type=module -e "...Aigerim booked; then Aigerim+U+00A0, +TAB, +U+200B; NFC vs NFD; two U+200B; U+202E"
+"Aigerim " Booked
+"Aigerim\t" Booked
+"Aigerim​" Booked
+NFC booked, NFD asks: Booked | same on screen: true
+two U+200B as a name: {"ok":true,"name":"​​"}
+U+202E in a name: {"ok":true,"name":"Ali‮va"}
+
+## F2  R2 counts UTF-16 code units
+$ node --input-type=module -e "validateName(one emoji), validateName(40 emoji)"
+true false 2
+
+## F3  the cases cannot see the rule order: mutants in a scratch copy
+$ (mutant A: R5 checked before R4 in a copy of logic.js) node run-cases.mjs | diff with the original output
+no difference: all ten lines identical
+$ (mutant B: R1 moved after R3 in a copy of logic.js) node run-cases.mjs | diff with the original output
+no difference: all ten lines identical
+$ (mutant B) the same mutant on a request that breaks R1 and R2 at once: SC, name "A", seats "9"
+mutant: Enter a name of 2 to 40 characters.
+real code: Booking is closed.
+
+## F4  the runner has no expected values and always exits 0
+$ (mutant C: message R3 changed to "Choose 1 to 4 seat." in a copy of render.js) node run-cases.mjs; echo exit=$?
+T4  S0  name="Madina" seats="0" -> Rejected | Choose 1 to 4 seat. | seats left 20 -> 20 of 20 | bookings 0 -> 0
+T5  S0  name="Madina" seats="5" -> Rejected | Choose 1 to 4 seat. | seats left 20 -> 20 of 20 | bookings 0 -> 0
+T6  S0  name="Madina" seats="2.5" -> Rejected | Choose 1 to 4 seat. | seats left 20 -> 20 of 20 | bookings 0 -> 0
+exit=0
+$ grep -cE "exitCode|assert|expected" run-cases.mjs
+0
+$ ls ../evidence | grep -E "browser"   # the browser part of section 5 IS recorded
+browser-cases.py
+code-browser-run.json
+code-browser-server.log
+
+## F5  limits and capacity written in several places
+$ grep -nE "2 to 40|1 to 4|CAPACITY = 20|capacity 20|20 of 20|NAME_MAX = |SEATS_MAX = " *.js *.mjs index.html
+run-cases.mjs:10:const CAPACITY = 20;
+index.html:15:    <p class="event">Board Games Evening · a fictional sample event · capacity 20</p>
+index.html:16:    <p id="counter" class="counter">Seats left: 20 of 20</p>
+index.html:21:      <label for="seats">Seats (1 to 4)</label>
+validate.js:6:export const NAME_MAX = 40;
+validate.js:8:export const SEATS_MAX = 4;
+validate.js:27:// R3: after removing spaces at both ends, digits only (0-9), with a value from 1 to 4.
+main.js:6:const CAPACITY = 20;
+render.js:8:  name: () => 'Enter a name of 2 to 40 characters.',
+render.js:9:  seats: () => 'Choose 1 to 4 seats.',
+
+## F6  missing #status: the booking is stored, the page is not updated
+$ node --input-type=module -e "(fake page without #status) import main.js, submit Aigerim 2"
+TypeError: Cannot set properties of null (setting 'textContent')
+counter after: Seats left: 20 of 20
+TypeError: Cannot set properties of null (setting 'textContent')
+
+## F7  createEvent takes any type for its settings
+$ node --input-type=module -e "requestSeats(createEvent(20,\"no\"),...), requestSeats(createEvent(undefined,true),...)"
+Booked {"status":"Booked","name":"Madina","seats":4,"seatsLeft":null}
+
+## F8  an unknown reason code crashes messageFor
+$ node --input-type=module -e "messageFor({status:\"Rejected\",reason:\"duplicat\"})"
+TypeError: ERRORS[result.reason] is not a function
+
+## Other claims in the answer
+$ git log -1 --format=%h -- .   # "clean at commit 2ebea92": the last commit that changed code/
+2ebea92
+$ curl -sI (served by python3 -m http.server on 127.0.0.1:8766) main.js and index.html
+HTTP/1.0 200 OK
+Content-type: text/javascript
+HTTP/1.0 200 OK
+(no X-Frame-Options or Content-Security-Policy header above means none is sent)
+
+## F6b  (added after F6) Note: the third line of F6 came from my own extra check, which was wrong: main.js keeps
+##      the elements it found at import, so setting els.status later changes nothing. A better check: after the
+##      failed submit, fire the organizer checkbox's change event; it redraws the counter from the stored state.
+submit: TypeError: Cannot set properties of null (setting 'textContent')
+counter after the failed submit: Seats left: 20 of 20
+counter after a redraw: Seats left: 18 of 20 (the booking was stored but never shown)
+
+## F7b  the message the user would read with an undefined capacity (JSON shows NaN as null)
+NaN | Booked 4 seats for Madina. Seats left: NaN.

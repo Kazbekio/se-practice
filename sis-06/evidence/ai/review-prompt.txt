@@ -1,0 +1,24 @@
+You are reviewing a small JavaScript feature for a university assignment. This is a READ-ONLY review:
+do not modify, create, delete or move any file, and do not run any command that changes files or git
+state. You may read files and run read-only commands, for example `cd sis-06/code && node run-cases.mjs`
+or `node -e` one-liners that import the modules.
+
+Scope: the code-based implementation in /home/nqmvl/se-practice/sis-06/code/ (validate.js, logic.js,
+render.js, main.js, index.html, style.css, run-cases.mjs, README.md). The contract it must follow is
+section 2.3 of /home/nqmvl/se-practice/sis-06/report.md, and the test cases are section 5 of the same
+file (read only those two sections of the report).
+
+Review the code in these five areas:
+1. correctness: does it follow the contract (rules R1-R5, their order, the exact messages, the space
+   rules for names and seats)?
+2. security: XSS and injection, the Content-Security-Policy, the local server command, anything that
+   user input can reach.
+3. maintainability: structure, duplication, naming, values that are written in more than one place.
+4. testing: what the runner and the cases check, and what they do not check.
+5. failure handling: unexpected input types, missing page elements, errors at runtime.
+
+For each finding give: a number, the area, the file and line, what is wrong, why it matters, how I can
+check it myself (a command, an input or a test), and how confident you are. Do not invent problems: if
+an area has no real issue, say so. Give at least five candidate findings and at most ten, most
+important first. Describe fixes in words only; do not write them into any file. End your answer with
+one line: "Model: <your exact model id>".

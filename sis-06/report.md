@@ -213,16 +213,162 @@ How you made sure the assistant made no automatic changes, and what it was given
 
 <!-- Write below this line -->
 
+The review ran in a separate Claude Code subagent of type `Plan`, started from the main session with
+a fresh context at 18:47 on 7 December 2026. A `Plan` subagent has no Edit or Write tools, and the
+prompt below forbids any command that changes files or git state. It was given only paths:
+`sis-06/code/` and sections 2.3 and 5 of `report.md`, not the rest of the report. Before and after
+the review I saved `git status`, the HEAD commit and the SHA-256 of every file in `code/`
+(`evidence/03-review-before.txt`, `evidence/03-review-after.txt`). The eight hashes are identical,
+and `git status` lists only my own new evidence files, so the review changed nothing. Claude Code
+(main session) wrote this prompt, not me; see `AI_USAGE.md`. The answer was saved unedited in
+`evidence/ai/review-answer.txt`; the only change is that the two spaces the tool put in front of
+every line were removed.
+
 What you sent, exactly:
 
 ```text
-(paste here)
+You are reviewing a small JavaScript feature for a university assignment. This is a READ-ONLY review:
+do not modify, create, delete or move any file, and do not run any command that changes files or git
+state. You may read files and run read-only commands, for example `cd sis-06/code && node run-cases.mjs`
+or `node -e` one-liners that import the modules.
+
+Scope: the code-based implementation in /home/nqmvl/se-practice/sis-06/code/ (validate.js, logic.js,
+render.js, main.js, index.html, style.css, run-cases.mjs, README.md). The contract it must follow is
+section 2.3 of /home/nqmvl/se-practice/sis-06/report.md, and the test cases are section 5 of the same
+file (read only those two sections of the report).
+
+Review the code in these five areas:
+1. correctness: does it follow the contract (rules R1-R5, their order, the exact messages, the space
+   rules for names and seats)?
+2. security: XSS and injection, the Content-Security-Policy, the local server command, anything that
+   user input can reach.
+3. maintainability: structure, duplication, naming, values that are written in more than one place.
+4. testing: what the runner and the cases check, and what they do not check.
+5. failure handling: unexpected input types, missing page elements, errors at runtime.
+
+For each finding give: a number, the area, the file and line, what is wrong, why it matters, how I can
+check it myself (a command, an input or a test), and how confident you are. Do not invent problems: if
+an area has no real issue, say so. Give at least five candidate findings and at most ten, most
+important first. Describe fixes in words only; do not write them into any file. End your answer with
+one line: "Model: <your exact model id>".
 ```
 
 The answer, pasted unedited:
 
 ```text
-(paste here)
+The rules work as the contract says: R1-R5 run in the right order, and all five error texts and the success text match section 2.3 exactly. I found no XSS path. The real problems are Unicode edge cases the contract leaves open, a test runner that can't catch a wrong rule order, and silent failure when the page breaks.
+
+I changed nothing. `node run-cases.mjs` (Node v22.22.1) prints ten lines that all match the Expected column of section 5, and exits with 0. The git working tree for sis-06/code is clean at commit 2ebea92. Run every command below from /home/nqmvl/se-practice/sis-06/code.
+
+Eight findings, most important first:
+
+**1. Correctness / security: the one-booking-per-name rule (R4) can be bypassed with characters that look like nothing**
+- **Where:** validate.js:11-16 (`normalizeName` splits only on the ordinary space U+0020) and logic.js:20-22 (`sameName` only lowercases).
+- **What is wrong:** A no-break space (U+00A0), a tab or a zero-width space (U+200B) is not treated as a space, so it survives the space rules.
+  - With Aigerim booked, "Aigerim" followed by any of these gets Booked.
+  - A decomposed accent also counts as a new name: with "Aigérim" booked, "Aigérim" gets Booked.
+  - "​​" is a valid 2-character name that shows as blank.
+  - Bidi controls such as U+202E are accepted and change how a name is drawn in the list.
+- **Why it matters:** R4 exists to allow one booking per person. A no-break space arrives easily by copy-paste (or Option+Space on macOS), so this can happen by accident. The bookings list then shows two rows that look almost the same, so the organizer can't tell. The code follows the contract's literal words ("spaces", "any characters"), so this is a gap in section 2.3 as much as in the code.
+- **Fix:** In the space rules, treat every Unicode white-space character as a space. Apply NFC normalization before measuring and comparing names. Reject or strip control and format characters (Unicode categories Cc/Cf). Write the decision into section 2.3 and add a new case ID for it (section 5 says T1-T10 were written before the build).
+- **How to check:**
+  - `node --input-type=module -e "import {createEvent,requestSeats} from './logic.js'; const e=requestSeats(createEvent(20,true),'Aigerim','2').event; for (const n of ['Aigerim ','Aigerim\t','Aigerim​']) console.log(JSON.stringify(n), requestSeats(e,n,'1').result.status)"` prints Booked three times.
+  - For the accent: `node --input-type=module -e "import {createEvent,requestSeats} from './logic.js'; const e=requestSeats(createEvent(20,true),'Aigérim','2').event; console.log(requestSeats(e,'Aigérim','1').result.status)"` prints Booked.
+  - In the browser: book Aigerim with 2 seats, then paste "Aigerim" plus a no-break space. It is Booked and the list shows two near-identical rows.
+- **Confidence:** high that it behaves this way; medium that you should call it a defect, because the contract text allows it.
+
+**2. Correctness: R2 counts UTF-16 code units, not characters**
+- **Where:** validate.js:21 (`name.length`).
+- **What is wrong:** A name made of one emoji (1 character) passes R2. A name of 40 emoji (40 characters) fails. A decomposed "é" counts as 2.
+- **Why it matters:** Section 2.3 says 2-40 characters. The practical impact is low, because Latin and Cyrillic letters are one code unit each, so the T-cases and realistic names are fine.
+- **Fix:** Count code points after NFC (spread the string into an array), or count what the user sees with `Intl.Segmenter`. Say which one in section 2.3.
+- **How to check:** `node --input-type=module -e "import {validateName} from './validate.js'; console.log(validateName('\u{1F600}').ok, validateName('\u{1F600}'.repeat(40)).ok)"` prints `true false`; the contract expects `false true`.
+- **Confidence:** high on the behaviour; severity low.
+
+**3. Testing: the suite cannot catch a wrong rule order, and skips inputs the contract lists**
+- **Where:** run-cases.mjs:30-41 (the same cases as section 5, T1-T10).
+- **What is wrong:** Each case breaks at most one rule: T1-T3 break none, T4-T6 only R3, T7 only R2, T8 only R4, T9 only R5, T10 only R1. So any reordering of the five checks in logic.js:29-42 prints the same ten lines, even though "checked in this order" is part of the contract. Other untested contract items:
+  - the seats examples `-1`, `+2`, `4abc` and the empty value, and seats with spaces around them (" 2 ");
+  - the R2 limits (1 vs 2 and 40 vs 41 characters); T7 only covers a name of spaces;
+  - spaces inside a name being collapsed in the success message ("  Ai   gerim  " gives "Ai gerim");
+  - "only booked requests count" for R4.
+- **Why it matters:** A regression in any of these would still produce the same output. I checked by hand that the current code handles all of them correctly, so this is a coverage gap, not a bug.
+- **Fix:** Add cases where several rules fail, each with the expected winner:
+  - SC, name "A", seats "9" gives R1;
+  - S0, "A", "9" gives R2;
+  - S1, "aigerim", "7" gives R3;
+  - S17, "guest 1", "4" gives R4.
+  Also add 40- and 41-character names, the seats values above, and a padded name with inner spaces.
+- **How to check:** Read the CASES table. Or, in a scratch copy of the folder, swap the R4 and R5 lines (or move R1 to the end) in logic.js and run the runner: the output does not change.
+- **Confidence:** high.
+
+**4. Testing: the runner checks nothing, and the page code is never run**
+- **Where:** run-cases.mjs:43-53 and 12-19.
+- **What is wrong:**
+  - It only prints what happened. The expected values exist only in report.md, and the exit code is always 0.
+  - `withBookings` (line 16) throws away the result of the setup bookings, so a broken S16 or S17 only shows if you notice the "seats left before" number.
+  - From render.js it imports only `messageFor`. `showResult`, `showEvent`, `counterText` and main.js are never run, so the "browser" part of the observed column in section 5 rests on manual checks with no recorded output.
+- **Why it matters:** The contract fixes the messages exactly, yet a one-character change to a message still exits with 0 and has to be caught by eye. The README says the runner gives no verdicts on purpose, which is fair for an assignment, but it means the runner is a printout, not a test.
+- **Fix:** Put the expected status, message and seats left into each case. Print PASS or FAIL per line, and set `process.exitCode = 1` on any mismatch. Check that the setup states have the intended seats left (S16 = 4, S17 = 3), and that a rejected request returns the identical state object. Optionally test `counterText` and `showResult` with a small fake element object.
+- **How to check:** `node run-cases.mjs; echo "exit=$?"` gives exit=0. `grep -cE "Booked 2 seats for Aigerim|showResult|showEvent|exitCode|assert" run-cases.mjs` gives 0.
+- **Confidence:** high.
+
+**5. Maintainability: limits and capacity are written in several places**
+- **Where:** The messages in render.js:8-9 hard-code "2 to 40" and "1 to 4", although validate.js:5-8 already exports `NAME_MIN`, `NAME_MAX`, `SEATS_MIN` and `SEATS_MAX`. The label at index.html:21 says "Seats (1 to 4)". The capacity 20 appears in main.js:6, run-cases.mjs:10, index.html:15 ("capacity 20"), index.html:16 (the static "Seats left: 20 of 20") and the README.
+- **Why it matters:** The contract fixes the messages exactly, so they must stay in step with the checks. If you set `SEATS_MAX = 6`, the check accepts 5 but the message still says "Choose 1 to 4 seats." and the label still says "(1 to 4)". If the capacity in main.js changes, the page keeps saying "capacity 20" and the runner tests a different event than the page.
+- **Fix:** Build the R2 and R3 messages from the validate.js constants. Keep the event settings (capacity and whether booking starts open) in one small module that main.js and run-cases.mjs both import. Let main.js write the label and event text, or leave only neutral placeholders in the HTML.
+- **How to check:** `grep -nE "2 to 40|1 to 4|CAPACITY = 20|capacity 20|20 of 20" *.js *.mjs index.html`
+- **Confidence:** high that the duplication exists; impact medium (no bug today).
+
+**6. Failure handling: a missing element or a failed script leaves the page silently broken, and can split the stored state from what is shown**
+- **Where:** main.js:8-19 (no checks that the elements exist), main.js:25-27 (the new state is stored before it is shown), index.html:7 (`form-action 'none'`) with no fallback text.
+- **What is wrong:**
+  - If #booking-form, #booking-open, #counter or #bookings is missing, main.js throws on load (lines 19-22) and never attaches its listeners. The page still shows the static form and "Seats left: 20 of 20". "Book seats" does nothing visible, because `form-action 'none'` blocks the browser's own submit, and no error appears.
+  - Opening index.html as file:// gives the same silent result (the README warns about this).
+  - If #name or #seats is missing, the submit handler throws before anything changes.
+  - If #status or #message is missing, line 25 has already stored the booking when `showResult` throws, so `showEvent` never runs. The counter and list stay stale and no message appears.
+- **Why it matters:** The contract promises a status and a message after every request. Here the user gets neither and no hint why. It is unlikely today because index.html is fixed, but it is the first thing to break when the HTML is edited or the page is served the wrong way.
+- **Fix:** Check every element once at start-up, and if one is missing show a visible error plus a `console.error` naming the id. Start the status as something like "Loading..." that main.js replaces, or add a `noscript` message, so a dead script is visible. In the submit handler, show the result inside try/catch with a generic error message, or show it before (or together with) storing the new state.
+- **How to check:**
+  - `node --input-type=module -e "const el=()=>({dataset:{},addEventListener(t,f){this[t]=f},replaceChildren(){},checked:true,value:''}); const els={'booking-form':el(),name:el(),seats:el(),'booking-open':el(),message:el(),counter:el(),bookings:el()}; globalThis.document={getElementById:id=>els[id]??null,createElement:el}; await import('./main.js'); els.name.value='Aigerim'; els.seats.value='2'; try{els['booking-form'].submit({preventDefault(){}})}catch(e){console.log(String(e))} console.log(els.counter.textContent)"`. It uses a fake page with no #status, prints a TypeError and then "Seats left: 20 of 20", although line 25 has already stored the booking.
+  - In the browser: open code/index.html as file:// and click "Book seats". Nothing happens, and the console shows the module was blocked.
+- **Confidence:** high on the behaviour; severity low-medium.
+
+**7. Failure handling: `createEvent` accepts any type for its settings, unlike `setBookingOpen`**
+- **Where:** logic.js:7-9 compared with logic.js:16-17; the effect shows at logic.js:11-13 and 42.
+- **What is wrong:** `setBookingOpen` converts its value with `open === true`, but `createEvent` stores whatever it gets.
+  - `createEvent(20, 'no')` counts as open, because the text 'no' counts as true, so requests get Booked.
+  - `createEvent(undefined, true)` gives seats left = NaN. `seats > NaN` is always false, so R5 never rejects, and the message reads "Seats left: NaN.".
+  - run-cases builds SC with `setBookingOpen(..., false)`, not `createEvent(CAPACITY, false)`, so this path is never run.
+- **Why it matters:** Section 2.3 defines booking open as yes/no and capacity as a whole number. The page can't reach this today (the checkbox gives true/false and CAPACITY is a constant), so severity is low. But a 'yes'/'no' value from the low-code side, or a settings typo, would quietly switch off R1 or R5 this way.
+- **Fix:** Validate in `createEvent`: capacity must be a whole number of 0 or more, and open must be true/false (or 'yes'/'no', converted explicitly). Throw a clear error otherwise, and convert the same way in both functions.
+- **How to check:** `node --input-type=module -e "import {createEvent,requestSeats} from './logic.js'; console.log(requestSeats(createEvent(20,'no'),'Madina','2').result.status, requestSeats(createEvent(undefined,true),'Madina','4').result)"` prints `Booked { status: 'Booked', ..., seatsLeft: NaN }`.
+- **Confidence:** high on the behaviour; severity low.
+
+**8. Maintainability / failure handling: reason codes are loose strings in three files, and an unknown one crashes `messageFor`**
+- **Where:** validate.js:22, 31, 35; logic.js:30, 39, 42; render.js:6-12 and 22.
+- **What is wrong:** 'closed', 'name', 'seats', 'duplicate' and 'capacity' are typed separately in each file, with no shared list. render.js:22 calls `ERRORS[result.reason]` without checking it exists, so a typo such as 'duplicat' throws "ERRORS[result.reason] is not a function" inside the submit handler. A rejected request changes nothing, so the state stays correct, but the user sees no message (as in finding 6). The reason 'capacity' (not enough seats left) also shares a name with `event.capacity` (total seats), which reads confusingly at logic.js:42.
+- **Fix:** Export one frozen REASONS object from a single module and use it everywhere. Add a fallback branch in `messageFor`. Rename the reason to something like 'notEnoughSeats'.
+- **How to check:** `node --input-type=module -e "import {messageFor} from './render.js'; messageFor({status:'Rejected',reason:'duplicat'})"` throws the TypeError.
+- **Confidence:** high; severity low (no bug with today's values).
+
+**Areas I checked that have no real issue**
+- **Rules R1-R5:** The order matches section 2.3. With several rules failing at once:
+  - closed, bad name and bad seats gives "Booking is closed.";
+  - bad name and bad seats gives R2;
+  - duplicate and bad seats gives R3;
+  - duplicate and not enough seats gives R4.
+
+  All five error texts and the success text match exactly, including "1 seat". The name is shown after the space rules with its letters as typed. A rejected request returns the same state object, and a name rejected earlier can still book.
+
+  R3 rejects 2.5, -1, +2, 4abc, the empty value, 1e0, 0x2 and full-width digits, and accepts " 2 ". It also accepts "02" and "0002" as 2, which fits "digits only, value 1 to 4"; if you don't want that, say so in the contract.
+- **XSS and injection:** No innerHTML, insertAdjacentHTML, document.write or eval anywhere, and no code that handles URLs. User text reaches the page only through `textContent`, and list items are built with `createElement` plus `textContent`. `dataset.status` and the `ERRORS` lookup key come from fixed internal values, not from user input.
+- **Content-Security-Policy (index.html:6-7):** It is strict and appears before the stylesheet and script. There is no 'unsafe-inline', and it sets `object-src 'none'`, `base-uri 'none'` and `form-action 'none'`. One limit, for information only: a CSP in a meta tag can't set `frame-ancestors`, and Python's server sends no security headers, so another site could embed the page in a frame. Nothing on it is worth that.
+- **Local server:** `python3 -m http.server 8000 --bind 127.0.0.1`, started from sis-06/code, listens only on this machine and serves only that folder. On Python 3.14.4 it serves .js as text/javascript, so the module loads. It doesn't check which host name a request uses (a DNS-rebinding page could read the files), but they are the public source with no secrets.
+- **Unexpected input types:** `String(raw ?? '')` handles undefined, null, numbers and objects, and nothing in validate.js throws.
+- **Structure:** The split into validate, logic, render and main is clean, and the logic has no side effects. There is no repeated logic beyond findings 5 and 8.
+
+Model: claude-opus-5-5
 ```
 
 ### 6.2 The findings, investigated
@@ -231,13 +377,21 @@ At least **five**. **Area:** `correctness`, `security`, `maintainability`, `test
 `failure handling`. **Label:** `confirmed`, `plausible` or `unsupported`. A confirmed finding's
 evidence names a file in `code/` or a test case (T1…).
 
+Every check below is saved with its real output in `evidence/04-review-verification.txt` (sections
+F1–F8; the invisible characters are written there as escapes such as `\u00a0`).
+
 | # | Finding (short) | Area | What I opened or ran | Label | Evidence or why not |
 | --- | --- | --- | --- | --- | --- |
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | | | | | |
+| 1 | R4 (one booking per name) can be passed with look-alike names: a no-break space, a tab, a zero-width space or a decomposed accent | correctness | the reviewer's checks with explicit escapes (F1) | confirmed | `code/validate.js:11-16` splits only on U+0020 and `code/logic.js:20-22` compares only lower case: with `Aigerim` booked, `Aigerim` plus U+00A0, a tab or U+200B is `Booked`; an NFD `Aigérim` after an NFC `Aigérim` is `Booked`; two U+200B pass as a name. The code follows the contract's literal words ("spaces", "any characters"), so the gap is in §2.3 as well |
+| 2 | R2 counts UTF-16 code units, not characters | correctness | `validateName` with 1 and 40 emoji (F2) | confirmed | `code/validate.js:21` (`name.length`): one emoji passes (length 2) and 40 emoji fail. Latin and Cyrillic names, and T1–T10, are not affected |
+| 3 | The cases cannot catch a wrong rule order | testing | two mutants in a scratch copy of the code: R5 before R4, and R1 after R3 (F3) | confirmed | `code/run-cases.mjs:30-41`: both mutants print the same ten lines as the real code, because no case breaks two rules at once. A request that breaks R1 and R2 (closed, `A`, `9`) shows the difference: the mutant says `Enter a name of 2 to 40 characters.` |
+| 4 | The runner checks nothing and always exits 0 | testing | a mutant with the R3 message changed to `Choose 1 to 4 seat.`, then `grep` (F4) | confirmed | `code/run-cases.mjs:43-53` printed the wrong message for T4–T6 and `exit=0`; the file contains no expected values |
+| 5 | Limits and capacity are written in several places | maintainability | `grep` for the values (F5) | confirmed | `code/render.js:8-9` writes `2 to 40` and `1 to 4` by hand next to the constants in `code/validate.js:5-8`; the capacity 20 is in `code/main.js:6`, `code/run-cases.mjs:10` and `code/index.html:15-16` |
+| 6 | A missing page element breaks the page without any message, and a booking can be stored but not shown | failure handling | a fake page without `#status`, then a redraw through the organizer checkbox (F6, F6b) | confirmed | `code/main.js:25-27` stores the new state before `showResult` throws: the counter stayed `Seats left: 20 of 20`, and after a redraw it showed `18 of 20`. Only reachable if `index.html` is changed or broken |
+| 7 | `createEvent` accepts any type: `'no'` counts as open, and a missing capacity gives NaN | failure handling | the reviewer's command and the message the user would read (F7, F7b) | confirmed | `code/logic.js:7-9`: `createEvent(20, 'no')` books a request (R1 switched off); `createEvent(undefined, true)` books 4 seats and says `Seats left: NaN.` (R5 switched off). The page cannot reach it today, because `code/main.js` passes a constant and a checkbox value |
+| 8 | Reason codes are loose strings in three files, and an unknown code crashes `messageFor` | maintainability | `messageFor` with the code `duplicat` (F8) | confirmed | `code/render.js:22` throws `TypeError: ERRORS[result.reason] is not a function`; no wrong code exists in the code today |
+| 9 | "The browser part of the observed column in section 5 rests on manual checks with no recorded output" (a claim inside its finding 4) | testing | listed `evidence/` and opened the browser run | unsupported | the browser run is recorded by a script: `evidence/browser-cases.py`, `evidence/code-browser-run.json` (all ten cases) and the two screenshots. The reviewer was told to read only §2.3 and §5, so it could not see §3.3 |
+| 10 | Another site could show the page in a frame, and a DNS-rebinding page could read the files (its notes on the local server) | security | `curl -sI` against `python3 -m http.server` on 127.0.0.1 (end of the verification file) | plausible | no `X-Frame-Options` or `Content-Security-Policy` header is sent (seen), but I did not build a framing or DNS-rebinding page to prove an attack. The served files are the public source with no secrets |
 
 ### 6.3 The first fix
 

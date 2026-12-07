@@ -1,0 +1,94 @@
+diff --git a/sis-06/code/README.md b/sis-06/code/README.md
+index ea709f6..f3515dd 100644
+--- a/sis-06/code/README.md
++++ b/sis-06/code/README.md
+@@ -21,8 +21,9 @@ cd sis-06/code
+ node run-cases.mjs
+ ```
+ 
+-`run-cases.mjs` prints the observed result of every case (status, message, seats left before and after).
+-It does not decide PASS or FAIL: the verdicts are in `report.md` §5.
++`run-cases.mjs` prints the observed result of every case (status, message, seats left before and after) and
++compares it with the expected result of `report.md` §5. It ends with `N of 10 cases match the expected result`
++and exits with 1 when any case differs. The verdicts for the report are still written in `report.md` §5.
+ 
+ ## Files
+ 
+diff --git a/sis-06/code/run-cases.mjs b/sis-06/code/run-cases.mjs
+index e9079e1..342193a 100644
+--- a/sis-06/code/run-cases.mjs
++++ b/sis-06/code/run-cases.mjs
+@@ -1,6 +1,6 @@
+ // Runs the test cases T1-T10 of report.md section 5 through the real validate.js, logic.js and
+-// render.js, and prints what happens. It prints observed results only: the verdicts are written in
+-// report.md by comparing each line with the "Expected" column.
++// render.js, prints what happens, and compares it with the "Expected" column of section 5 (status,
++// message, seats left after). It exits with 1 when any case or starting state differs.
+ //
+ //   cd sis-06/code && node run-cases.mjs
+ 
+@@ -27,28 +27,51 @@ const STATES = {
+   SC: () => setBookingOpen(createEvent(CAPACITY, true), false),
+ };
+ 
++// The seats left that each starting state must have, as section 5 defines them.
++const STATE_SEATS_LEFT = { S0: 20, S1: 18, S16: 4, S17: 3, SC: 20 };
++
++// id, starting state, name, seats, then the expected status, message and seats left after.
+ const CASES = [
+-  ['T1', 'S0', 'Aigerim', '2'],
+-  ['T2', 'S0', 'Daniyar', '1'],
+-  ['T3', 'S16', 'Madina', '4'],
+-  ['T4', 'S0', 'Madina', '0'],
+-  ['T5', 'S0', 'Madina', '5'],
+-  ['T6', 'S0', 'Madina', '2.5'],
+-  ['T7', 'S0', '   ', '2'],
+-  ['T8', 'S1', '  aigerim  ', '1'],
+-  ['T9', 'S17', 'Daniyar', '4'],
+-  ['T10', 'SC', 'Madina', '2'],
++  ['T1', 'S0', 'Aigerim', '2', 'Booked', 'Booked 2 seats for Aigerim. Seats left: 18.', 18],
++  ['T2', 'S0', 'Daniyar', '1', 'Booked', 'Booked 1 seat for Daniyar. Seats left: 19.', 19],
++  ['T3', 'S16', 'Madina', '4', 'Booked', 'Booked 4 seats for Madina. Seats left: 0.', 0],
++  ['T4', 'S0', 'Madina', '0', 'Rejected', 'Choose 1 to 4 seats.', 20],
++  ['T5', 'S0', 'Madina', '5', 'Rejected', 'Choose 1 to 4 seats.', 20],
++  ['T6', 'S0', 'Madina', '2.5', 'Rejected', 'Choose 1 to 4 seats.', 20],
++  ['T7', 'S0', '   ', '2', 'Rejected', 'Enter a name of 2 to 40 characters.', 20],
++  ['T8', 'S1', '  aigerim  ', '1', 'Rejected', 'This name already has a booking.', 18],
++  ['T9', 'S17', 'Daniyar', '4', 'Rejected', 'Not enough seats: 3 left.', 3],
++  ['T10', 'SC', 'Madina', '2', 'Rejected', 'Booking is closed.', 20],
+ ];
+ 
+ console.log(`EventSeats test cases - Node ${process.version}`);
+-for (const [id, stateName, name, seats] of CASES) {
++let stateDifferences = 0;
++let caseDifferences = 0;
++for (const [stateName, wanted] of Object.entries(STATE_SEATS_LEFT)) {
++  const got = seatsLeft(STATES[stateName]());
++  if (got !== wanted) {
++    stateDifferences += 1;
++    console.log(`state ${stateName}: seats left ${got}, expected ${wanted} - DIFFERENT`);
++  }
++}
++for (const [id, stateName, name, seats, wantStatus, wantMessage, wantLeft] of CASES) {
+   const before = STATES[stateName]();
+   const outcome = requestSeats(before, name, seats);
+   const after = outcome.event;
++  const message = messageFor(outcome.result);
++  const problems = [];
++  if (outcome.result.status !== wantStatus) problems.push(`status, expected ${wantStatus}`);
++  if (message !== wantMessage) problems.push(`message, expected "${wantMessage}"`);
++  if (seatsLeft(after) !== wantLeft) problems.push(`seats left, expected ${wantLeft}`);
++  if (wantStatus === 'Rejected' && after !== before) problems.push('a rejected request changed the state');
++  if (problems.length > 0) caseDifferences += 1;
+   console.log(
+     `${id.padEnd(3)} ${stateName.padEnd(3)} name=${JSON.stringify(name)} seats=${JSON.stringify(seats)}` +
+-      ` -> ${outcome.result.status} | ${messageFor(outcome.result)}` +
++      ` -> ${outcome.result.status} | ${message}` +
+       ` | seats left ${seatsLeft(before)} -> ${seatsLeft(after)} of ${after.capacity}` +
+-      ` | bookings ${before.bookings.length} -> ${after.bookings.length}`,
++      ` | bookings ${before.bookings.length} -> ${after.bookings.length}` +
++      ` | ${problems.length === 0 ? 'matches expected' : 'DIFFERENT: ' + problems.join('; ')}`,
+   );
+ }
++console.log(`${CASES.length - caseDifferences} of ${CASES.length} cases match the expected result`);
++process.exitCode = caseDifferences + stateDifferences === 0 ? 0 : 1;

@@ -21,8 +21,9 @@ cd sis-06/code
 node run-cases.mjs
 ```
 
-`run-cases.mjs` prints the observed result of every case (status, message, seats left before and after).
-It does not decide PASS or FAIL: the verdicts are in `report.md` §5.
+`run-cases.mjs` prints the observed result of every case (status, message, seats left before and after) and
+compares it with the expected result of `report.md` §5. It ends with `N of 10 cases match the expected result`
+and exits with 1 when any case differs. The verdicts for the report are still written in `report.md` §5.
 
 ## Files
 

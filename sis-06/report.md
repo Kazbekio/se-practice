@@ -162,16 +162,23 @@ At least eight cases, T1–T8, written **before** either version was built. **Ca
 `boundary`, `invalid`, `repeated`, `error`, every one at least once. **Verdict:** `PASS`, `FAIL`,
 `SIMULATED` or `NOT RUN`. A simulated result is never `PASS`.
 
+Starting states, the same in both versions (capacity 20): **S0** booking open, no bookings (20 left).
+**S1** booking open, `Aigerim` has 2 seats (18 left). **S16** booking open, `Guest 1` to `Guest 4` have
+4 seats each (4 left). **S17** S16 plus `Guest 5` with 1 seat (3 left). **SC** booking open is `no`, no
+bookings (20 left). Every case starts from its own state, so one result cannot change another.
+
 | ID | Category | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | | | | | | | |
-| T2 | | | | | | | |
-| T3 | | | | | | | |
-| T4 | | | | | | | |
-| T5 | | | | | | | |
-| T6 | | | | | | | |
-| T7 | | | | | | | |
-| T8 | | | | | | | |
+| T1 | normal | S0; name `Aigerim`, seats `2` | `Booked`, `Booked 2 seats for Aigerim. Seats left: 18.`, counter 18 of 20 | | | | |
+| T2 | boundary | S0; name `Daniyar`, seats `1` (the first allowed value) | `Booked`, `Booked 1 seat for Daniyar. Seats left: 19.`, counter 19 of 20 | | | | |
+| T3 | boundary | S16; name `Madina`, seats `4` (the last allowed value, and the last 4 seats) | `Booked`, `Booked 4 seats for Madina. Seats left: 0.`, counter 0 of 20 | | | | |
+| T4 | boundary | S0; name `Madina`, seats `0` (one below the first allowed value) | `Rejected`, `Choose 1 to 4 seats.`, counter stays 20 | | | | |
+| T5 | boundary | S0; name `Madina`, seats `5` (one above the last allowed value) | `Rejected`, `Choose 1 to 4 seats.`, counter stays 20 | | | | |
+| T6 | invalid | S0; name `Madina`, seats `2.5` | `Rejected`, `Choose 1 to 4 seats.`, counter stays 20 | | | | |
+| T7 | invalid | S0; name of three spaces only, seats `2` | `Rejected`, `Enter a name of 2 to 40 characters.`, counter stays 20 | | | | |
+| T8 | repeated | S1; name `aigerim` with two spaces at each end, seats `1` (a second booking by the same person) | `Rejected`, `This name already has a booking.`, counter stays 18 | | | | |
+| T9 | error | S17; name `Daniyar`, seats `4` | `Rejected`, `Not enough seats: 3 left.`, counter stays 3 | | | | |
+| T10 | error | SC; name `Madina`, seats `2` | `Rejected`, `Booking is closed.`, counter stays 20 | | | | |
 
 ---
 

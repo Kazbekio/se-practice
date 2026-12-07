@@ -1,7 +1,7 @@
 # SIS #06 — Report
 
-**Name:**
-**Group:**
+**Name:** Shynbulat Kazbek
+**Group:** Monday 16:00 - 19:00
 **Date:**
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
@@ -13,14 +13,14 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| Application (name, and what it does in one line) | |
-| The feature (one line) | |
-| Starting version (`new`, or the commit hash of the unchanged starting version) | |
-| Code-based stack (language, framework) | |
-| Low-code platform and plan | |
-| Assistant (tool) | |
-| Exact model (with its version, or `not displayed`) | |
-| Environment (OS, browser, editor, runtime versions) | |
+| Application (name, and what it does in one line) | `EventSeats`: books seats for a fictional student event that has a limited number of seats (sample data only) |
+| The feature (one line) | Reserve 1–4 seats under one name for an event with limited capacity; one booking per name; a clear error and no change when there are not enough seats or booking is closed |
+| Starting version (`new`, or the commit hash of the unchanged starting version) | `new` |
+| Code-based stack (language, framework) | HTML and JavaScript (ES modules), no framework and no third-party dependencies; the page is served with Python `http.server`, the test cases run with Node.js |
+| Low-code platform and plan | Google Sheets with formulas only (a `Requests` sheet is the input screen; no Google Forms, no Apps Script), free Google account |
+| Assistant (tool) | Claude Code (VS Code extension) |
+| Exact model (with its version, or `not displayed`) | claude-opus-5-5 (Claude Opus 5.5) |
+| Environment (OS, browser, editor, runtime versions) | Ubuntu 26.04.1 LTS; Yandex Browser 26.10.0.1860; VS Code 1.149.0; Node.js v22.22.1 (Ubuntu package `nodejs`); Python 3.14.4 (`python3`) |
 
 ---
 

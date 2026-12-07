@@ -9,3 +9,6 @@ Mon Dec  7 06:38:09 PM +05 2026  phase C start: code-based setup
 Mon Dec  7 06:39:03 PM +05 2026  phase C: code-based setup end, implementation start
 Mon Dec  7 06:39:36 PM +05 2026  phase C: code-based implementation end, first run
 Mon Dec  7 06:41:12 PM +05 2026  phase C: code-based testing end (node runner + Yandex Browser run; debugging = the /favicon.ico 404 check)
+Mon Dec  7 06:42:09 PM +05 2026  phase C end; phase D (low-code) blocked: Google Sheets needs the user's Google account
+Mon Dec  7 06:45:12 PM +05 2026  phase D start: low-code setup (workbook design and generator)
+Mon Dec  7 06:46:30 PM +05 2026  phase D: low-code implementation end (workbook generated); waiting for the user's Google Sheets run

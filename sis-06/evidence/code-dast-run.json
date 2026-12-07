@@ -1,0 +1,108 @@
+{
+  "rows": [
+    {
+      "name": "<script>alert(1)</script>",
+      "seats": "1",
+      "status": "Booked",
+      "message": "Booked 1 seat for <script>alert(1)</script>. Seats left: 19.",
+      "counter": "Seats left: 19 of 20",
+      "last_list_item": "<script>alert(1)</script>: 1 seat",
+      "elements_inside_result_and_list": 0,
+      "dialogs_so_far": 0
+    },
+    {
+      "name": "<img src=x onerror=alert(1)>",
+      "seats": "1",
+      "status": "Booked",
+      "message": "Booked 1 seat for <img src=x onerror=alert(1)>. Seats left: 19.",
+      "counter": "Seats left: 19 of 20",
+      "last_list_item": "<img src=x onerror=alert(1)>: 1 seat",
+      "elements_inside_result_and_list": 0,
+      "dialogs_so_far": 0
+    },
+    {
+      "name": "A x 10000",
+      "seats": "1",
+      "status": "Rejected",
+      "message": "Enter a name of 2 to 40 characters.",
+      "counter": "Seats left: 20 of 20",
+      "last_list_item": null,
+      "elements_inside_result_and_list": 0,
+      "dialogs_so_far": 0
+    },
+    {
+      "name": "Dana",
+      "seats": "-1",
+      "status": "Rejected",
+      "message": "Choose 1 to 4 seats.",
+      "counter": "Seats left: 20 of 20",
+      "last_list_item": null,
+      "elements_inside_result_and_list": 0,
+      "dialogs_so_far": 0
+    },
+    {
+      "name": "Dana",
+      "seats": "2.5",
+      "status": "Rejected",
+      "message": "Choose 1 to 4 seats.",
+      "counter": "Seats left: 20 of 20",
+      "last_list_item": null,
+      "elements_inside_result_and_list": 0,
+      "dialogs_so_far": 0
+    },
+    {
+      "name": "Dana",
+      "seats": "",
+      "status": "Rejected",
+      "message": "Choose 1 to 4 seats.",
+      "counter": "Seats left: 20 of 20",
+      "last_list_item": null,
+      "elements_inside_result_and_list": 0,
+      "dialogs_so_far": 0
+    },
+    {
+      "name": "Dana",
+      "seats": "4abc",
+      "status": "Rejected",
+      "message": "Choose 1 to 4 seats.",
+      "counter": "Seats left: 20 of 20",
+      "last_list_item": null,
+      "elements_inside_result_and_list": 0,
+      "dialogs_so_far": 0
+    },
+    {
+      "name": "Dana",
+      "seats": "99999999999999999999",
+      "status": "Rejected",
+      "message": "Choose 1 to 4 seats.",
+      "counter": "Seats left: 20 of 20",
+      "last_list_item": null,
+      "elements_inside_result_and_list": 0,
+      "dialogs_so_far": 0
+    },
+    {
+      "name": "=1+1",
+      "seats": "1",
+      "status": "Booked",
+      "message": "Booked 1 seat for =1+1. Seats left: 19.",
+      "counter": "Seats left: 19 of 20",
+      "last_list_item": "=1+1: 1 seat",
+      "elements_inside_result_and_list": 0,
+      "dialogs_so_far": 0
+    },
+    {
+      "name": "Dana",
+      "seats": " 2 ",
+      "status": "Booked",
+      "message": "Booked 2 seats for Dana. Seats left: 18.",
+      "counter": "Seats left: 18 of 20",
+      "last_list_item": "Dana: 2 seats",
+      "elements_inside_result_and_list": 0,
+      "dialogs_so_far": 0
+    }
+  ],
+  "hosts": [
+    "127.0.0.1:8767"
+  ],
+  "dialogs": []
+}

@@ -1,0 +1,27 @@
+# SAST with ESLint, 2026-12-07 18:57 +0500, commit 8b9f1d0
+# docker run --rm -v sis-06/code:/src:ro node:24-bookworm-slim: npm i eslint@9 @eslint/js@9 globals eslint-plugin-no-unsanitized in /tmp/lint, then:
+$ npx eslint --config /tmp/lint/eslint.config.mjs /src   # rules: eslint:recommended, no-unsanitized/recommended, no-eval, no-implied-eval, no-new-func, no-script-url
+node v24.23.0, eslint v9.39.5, no-unsanitized 4.1.5
+eslint exit=0
+
+# control 1: which files ESLint linted (from --debug), and control 2: a canary file outside code/ that must fail
+$ npx eslint --debug . 2>&1 | grep "Linting code for"
+Linting code for /src/logic.js
+Linting code for /src/main.js
+Linting code for /src/render.js
+Linting code for /src/run-cases.mjs
+Linting code for /src/validate.js
+$ cat /tmp/canary/canary.js
+export function show(el, name, code) {
+  el.innerHTML = name;
+  return eval(code);
+}
+$ npx eslint /tmp/canary/canary.js
+
+/tmp/canary/canary.js
+  2:3   error  Unsafe assignment to innerHTML (Variable 'name' declared as function parameter, which is considered unsafe. 'FunctionDeclaration' at 1:7)  no-unsanitized/property
+  3:10  error  eval can be harmful                                                                                                                        no-eval
+
+✖ 2 problems (2 errors, 0 warnings)
+
+eslint exit=1

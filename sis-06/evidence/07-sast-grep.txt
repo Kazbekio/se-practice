@@ -1,0 +1,22 @@
+# SAST by pattern, 2026-12-07 18:57 +0500, commit 8b9f1d0
+$ grep -nE "innerHTML|outerHTML|insertAdjacentHTML|eval\(|new Function|document\.write|setTimeout\(\s*[\"']|setInterval\(\s*[\"']|javascript:|on[a-z]+=" code/*.js code/*.mjs code/*.html
+code/render.js:2:// and the page updates. Text is always set with textContent, never innerHTML, so a name such as
+code/index.html:5:  <meta name="viewport" content="width=device-width, initial-scale=1">
+code/index.html:7:        content="default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+grep exit=0 (1 = no match)
+
+$ grep -nE "textContent|createElement|dataset" code/*.js
+code/render.js:2:// and the page updates. Text is always set with textContent, never innerHTML, so a name such as
+code/render.js:30:  view.status.textContent = result.status;
+code/render.js:31:  view.status.dataset.status = result.status.toLowerCase();
+code/render.js:32:  view.message.textContent = messageFor(result);
+code/render.js:36:  view.counter.textContent = counterText(left, event.capacity);
+code/render.js:39:    const item = document.createElement('li');
+code/render.js:40:    item.textContent = `${booking.name}: ${booking.seats} ${seatWord(booking.seats)}`;
+
+$ grep -n "Content-Security-Policy" -A1 code/index.html
+6:  <meta http-equiv="Content-Security-Policy"
+7-        content="default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+
+$ grep -nE "<script|<style|style=" code/index.html   # inline script or style would need unsafe-inline
+10:  <script type="module" src="main.js"></script>

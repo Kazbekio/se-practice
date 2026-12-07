@@ -1,0 +1,31 @@
+# SCA (dependency review), 2026-12-07 18:58 +0500, commit 8b9f1d0
+$ ls -la code/
+total 40
+drwxr-xr-x 2 nqmvl nqmvl 4096 Dec  7 18:56 .
+drwxr-xr-x 6 nqmvl nqmvl 4096 Dec  7 18:56 ..
+-rw-rw-r-- 1 nqmvl nqmvl 2064 Dec  7 18:55 README.md
+-rw-rw-r-- 1 nqmvl nqmvl 1389 Dec  7 18:38 index.html
+-rw-rw-r-- 1 nqmvl nqmvl 2264 Dec  7 18:56 logic.js
+-rw-rw-r-- 1 nqmvl nqmvl 1176 Dec  7 18:39 main.js
+-rw-rw-r-- 1 nqmvl nqmvl 1602 Dec  7 18:39 render.js
+-rw-rw-r-- 1 nqmvl nqmvl 3859 Dec  7 18:55 run-cases.mjs
+-rw-rw-r-- 1 nqmvl nqmvl  859 Dec  7 18:38 style.css
+-rw-rw-r-- 1 nqmvl nqmvl 1291 Dec  7 18:39 validate.js
+
+$ find . -name package.json -o -name package-lock.json -o -name yarn.lock -o -name pnpm-lock.yaml -o -name node_modules -o -name requirements.txt -o -name pyproject.toml   # from sis-06/
+(nothing printed = none found)
+
+$ grep -hnE "^import|require\(|import\(" code/*.js code/*.mjs
+code/main.js:3:import { createEvent, requestSeats, seatsLeft, setBookingOpen } from './logic.js';
+code/main.js:4:import { showEvent, showResult } from './render.js';
+code/run-cases.mjs:7:import { createEvent, requestSeats, seatsLeft, setBookingOpen } from './logic.js';
+code/run-cases.mjs:8:import { messageFor } from './render.js';
+code/logic.js:5:import { validateName, validateSeats } from './validate.js';
+
+$ grep -nE "<script|<link|https?://" code/index.html
+9:  <link rel="stylesheet" href="style.css">
+10:  <script type="module" src="main.js"></script>
+
+$ npm audit
+/bin/bash: line 1: npm: command not found
+(npm is not installed here, and there is no package.json to audit)

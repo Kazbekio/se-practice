@@ -16,3 +16,5 @@ Mon Dec  7 06:54:13 PM +05 2026  phase E: review answer received (18:52) and eve
 Mon Dec  7 06:55:12 PM +05 2026  phase F start: fix finding 4 (runner checks expected values)
 Mon Dec  7 06:55:56 PM +05 2026  phase F: fix 1 committed; fix finding 7 (createEvent checks its settings) start
 Mon Dec  7 06:56:22 PM +05 2026  phase F: fix 1 reported; fix finding 7 (createEvent checks its settings) start
+Mon Dec  7 06:56:54 PM +05 2026  phase F end (two fixes); phase G start: security checks on the code-based version
+Mon Dec  7 06:58:35 PM +05 2026  phase G: code-based security checks done (SAST grep + ESLint, DAST, SCA, secrets); low-code security waits for the Sheets run

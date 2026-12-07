@@ -395,20 +395,146 @@ F1–F8; the invisible characters are written there as escapes such as `\u00a0`)
 
 ### 6.3 The first fix
 
-**Finding:** #?
+**Finding:** #4
 
 **What I changed, and why:**
+
+`code/run-cases.mjs` only printed results, so a wrong message or a wrong count still ended with exit 0
+(finding 4, mutant C). Now every case carries its expected status, message and seats left from §5,
+each line ends with `matches expected` or `DIFFERENT: ...`, the starting states S0–SC are checked for
+their seats left, a rejected request must return the same state object, and the script exits with 1
+on any difference. `code/README.md` says so. The §5 verdicts are still written in this report. This
+does not fix finding 3: the cases still break one rule each, so a wrong rule order is not caught.
+Commit `770c5da`.
 
 The diff (`git diff`), or `not feasible` and why:
 
 ```text
-(paste here)
+$ git diff -U1 3e23688 770c5da -- sis-06/code
+diff --git a/sis-06/code/README.md b/sis-06/code/README.md
+index ea709f6..f3515dd 100644
+--- a/sis-06/code/README.md
++++ b/sis-06/code/README.md
+@@ -23,4 +23,5 @@ node run-cases.mjs
+ 
+-`run-cases.mjs` prints the observed result of every case (status, message, seats left before and after).
+-It does not decide PASS or FAIL: the verdicts are in `report.md` §5.
++`run-cases.mjs` prints the observed result of every case (status, message, seats left before and after) and
++compares it with the expected result of `report.md` §5. It ends with `N of 10 cases match the expected result`
++and exits with 1 when any case differs. The verdicts for the report are still written in `report.md` §5.
+ 
+diff --git a/sis-06/code/run-cases.mjs b/sis-06/code/run-cases.mjs
+index e9079e1..342193a 100644
+--- a/sis-06/code/run-cases.mjs
++++ b/sis-06/code/run-cases.mjs
+@@ -1,4 +1,4 @@
+ // Runs the test cases T1-T10 of report.md section 5 through the real validate.js, logic.js and
+-// render.js, and prints what happens. It prints observed results only: the verdicts are written in
+-// report.md by comparing each line with the "Expected" column.
++// render.js, prints what happens, and compares it with the "Expected" column of section 5 (status,
++// message, seats left after). It exits with 1 when any case or starting state differs.
+ //
+@@ -29,13 +29,17 @@ const STATES = {
+ 
++// The seats left that each starting state must have, as section 5 defines them.
++const STATE_SEATS_LEFT = { S0: 20, S1: 18, S16: 4, S17: 3, SC: 20 };
++
++// id, starting state, name, seats, then the expected status, message and seats left after.
+ const CASES = [
+-  ['T1', 'S0', 'Aigerim', '2'],
+-  ['T2', 'S0', 'Daniyar', '1'],
+-  ['T3', 'S16', 'Madina', '4'],
+-  ['T4', 'S0', 'Madina', '0'],
+-  ['T5', 'S0', 'Madina', '5'],
+-  ['T6', 'S0', 'Madina', '2.5'],
+-  ['T7', 'S0', '   ', '2'],
+-  ['T8', 'S1', '  aigerim  ', '1'],
+-  ['T9', 'S17', 'Daniyar', '4'],
+-  ['T10', 'SC', 'Madina', '2'],
++  ['T1', 'S0', 'Aigerim', '2', 'Booked', 'Booked 2 seats for Aigerim. Seats left: 18.', 18],
++  ['T2', 'S0', 'Daniyar', '1', 'Booked', 'Booked 1 seat for Daniyar. Seats left: 19.', 19],
++  ['T3', 'S16', 'Madina', '4', 'Booked', 'Booked 4 seats for Madina. Seats left: 0.', 0],
++  ['T4', 'S0', 'Madina', '0', 'Rejected', 'Choose 1 to 4 seats.', 20],
++  ['T5', 'S0', 'Madina', '5', 'Rejected', 'Choose 1 to 4 seats.', 20],
++  ['T6', 'S0', 'Madina', '2.5', 'Rejected', 'Choose 1 to 4 seats.', 20],
++  ['T7', 'S0', '   ', '2', 'Rejected', 'Enter a name of 2 to 40 characters.', 20],
++  ['T8', 'S1', '  aigerim  ', '1', 'Rejected', 'This name already has a booking.', 18],
++  ['T9', 'S17', 'Daniyar', '4', 'Rejected', 'Not enough seats: 3 left.', 3],
++  ['T10', 'SC', 'Madina', '2', 'Rejected', 'Booking is closed.', 20],
+ ];
+@@ -43,3 +47,12 @@ const CASES = [
+ console.log(`EventSeats test cases - Node ${process.version}`);
+-for (const [id, stateName, name, seats] of CASES) {
++let stateDifferences = 0;
++let caseDifferences = 0;
++for (const [stateName, wanted] of Object.entries(STATE_SEATS_LEFT)) {
++  const got = seatsLeft(STATES[stateName]());
++  if (got !== wanted) {
++    stateDifferences += 1;
++    console.log(`state ${stateName}: seats left ${got}, expected ${wanted} - DIFFERENT`);
++  }
++}
++for (const [id, stateName, name, seats, wantStatus, wantMessage, wantLeft] of CASES) {
+   const before = STATES[stateName]();
+@@ -47,8 +60,18 @@ for (const [id, stateName, name, seats] of CASES) {
+   const after = outcome.event;
++  const message = messageFor(outcome.result);
++  const problems = [];
++  if (outcome.result.status !== wantStatus) problems.push(`status, expected ${wantStatus}`);
++  if (message !== wantMessage) problems.push(`message, expected "${wantMessage}"`);
++  if (seatsLeft(after) !== wantLeft) problems.push(`seats left, expected ${wantLeft}`);
++  if (wantStatus === 'Rejected' && after !== before) problems.push('a rejected request changed the state');
++  if (problems.length > 0) caseDifferences += 1;
+   console.log(
+     `${id.padEnd(3)} ${stateName.padEnd(3)} name=${JSON.stringify(name)} seats=${JSON.stringify(seats)}` +
+-      ` -> ${outcome.result.status} | ${messageFor(outcome.result)}` +
++      ` -> ${outcome.result.status} | ${message}` +
+       ` | seats left ${seatsLeft(before)} -> ${seatsLeft(after)} of ${after.capacity}` +
+-      ` | bookings ${before.bookings.length} -> ${after.bookings.length}`,
++      ` | bookings ${before.bookings.length} -> ${after.bookings.length}` +
++      ` | ${problems.length === 0 ? 'matches expected' : 'DIFFERENT: ' + problems.join('; ')}`,
+   );
+ }
++console.log(`${CASES.length - caseDifferences} of ${CASES.length} cases match the expected result`);
++process.exitCode = caseDifferences + stateDifferences === 0 ? 0 : 1;
 ```
+
+(`-U1` shows one line of context, so that the code fence inside `code/README.md` does not break this
+block. The same change with the normal three lines of context, taken with `git diff` before the
+commit, is `evidence/05-fix1.diff`.)
 
 The re-test (the real output, or the T-cases run again and their results):
 
 ```text
-(paste here)
+$ cd sis-06/code && node run-cases.mjs; echo exit=$?    # 2026-12-07 18:55 +0500, after fix 1
+EventSeats test cases - Node v22.22.1
+T1  S0  name="Aigerim" seats="2" -> Booked | Booked 2 seats for Aigerim. Seats left: 18. | seats left 20 -> 18 of 20 | bookings 0 -> 1 | matches expected
+T2  S0  name="Daniyar" seats="1" -> Booked | Booked 1 seat for Daniyar. Seats left: 19. | seats left 20 -> 19 of 20 | bookings 0 -> 1 | matches expected
+T3  S16 name="Madina" seats="4" -> Booked | Booked 4 seats for Madina. Seats left: 0. | seats left 4 -> 0 of 20 | bookings 4 -> 5 | matches expected
+T4  S0  name="Madina" seats="0" -> Rejected | Choose 1 to 4 seats. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | matches expected
+T5  S0  name="Madina" seats="5" -> Rejected | Choose 1 to 4 seats. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | matches expected
+T6  S0  name="Madina" seats="2.5" -> Rejected | Choose 1 to 4 seats. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | matches expected
+T7  S0  name="   " seats="2" -> Rejected | Enter a name of 2 to 40 characters. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | matches expected
+T8  S1  name="  aigerim  " seats="1" -> Rejected | This name already has a booking. | seats left 18 -> 18 of 20 | bookings 1 -> 1 | matches expected
+T9  S17 name="Daniyar" seats="4" -> Rejected | Not enough seats: 3 left. | seats left 3 -> 3 of 20 | bookings 5 -> 5 | matches expected
+T10 SC  name="Madina" seats="2" -> Rejected | Booking is closed. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | matches expected
+10 of 10 cases match the expected result
+exit=0
+
+$ (mutant C from finding 4: R3 message changed to "Choose 1 to 4 seat." in a scratch copy) node run-cases.mjs; echo exit=$?
+EventSeats test cases - Node v22.22.1
+T1  S0  name="Aigerim" seats="2" -> Booked | Booked 2 seats for Aigerim. Seats left: 18. | seats left 20 -> 18 of 20 | bookings 0 -> 1 | matches expected
+T2  S0  name="Daniyar" seats="1" -> Booked | Booked 1 seat for Daniyar. Seats left: 19. | seats left 20 -> 19 of 20 | bookings 0 -> 1 | matches expected
+T3  S16 name="Madina" seats="4" -> Booked | Booked 4 seats for Madina. Seats left: 0. | seats left 4 -> 0 of 20 | bookings 4 -> 5 | matches expected
+T4  S0  name="Madina" seats="0" -> Rejected | Choose 1 to 4 seat. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | DIFFERENT: message, expected "Choose 1 to 4 seats."
+T5  S0  name="Madina" seats="5" -> Rejected | Choose 1 to 4 seat. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | DIFFERENT: message, expected "Choose 1 to 4 seats."
+T6  S0  name="Madina" seats="2.5" -> Rejected | Choose 1 to 4 seat. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | DIFFERENT: message, expected "Choose 1 to 4 seats."
+T7  S0  name="   " seats="2" -> Rejected | Enter a name of 2 to 40 characters. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | matches expected
+T8  S1  name="  aigerim  " seats="1" -> Rejected | This name already has a booking. | seats left 18 -> 18 of 20 | bookings 1 -> 1 | matches expected
+T9  S17 name="Daniyar" seats="4" -> Rejected | Not enough seats: 3 left. | seats left 3 -> 3 of 20 | bookings 5 -> 5 | matches expected
+T10 SC  name="Madina" seats="2" -> Rejected | Booking is closed. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | matches expected
+7 of 10 cases match the expected result
+exit=1
 ```
 
 ### 6.4 The second fix

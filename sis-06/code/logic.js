@@ -4,7 +4,19 @@
 
 import { validateName, validateSeats } from './validate.js';
 
+// The organizer settings must have the right type: a text such as 'no' would count as open
+// (R1 switched off), and a missing capacity would make the seats left NaN (R5 switched off).
+function checkOpen(open) {
+  if (typeof open !== 'boolean') {
+    throw new TypeError(`booking open must be true or false, got ${typeof open} ${String(open)}`);
+  }
+}
+
 export function createEvent(capacity, open) {
+  if (!Number.isInteger(capacity) || capacity < 0) {
+    throw new TypeError(`capacity must be a whole number of 0 or more, got ${String(capacity)}`);
+  }
+  checkOpen(open);
   return { capacity, open, bookings: [] };
 }
 
@@ -14,7 +26,8 @@ export function seatsLeft(event) {
 }
 
 export function setBookingOpen(event, open) {
-  return { ...event, open: open === true };
+  checkOpen(open);
+  return { ...event, open };
 }
 
 function sameName(a, b) {

@@ -539,20 +539,96 @@ exit=1
 
 ### 6.4 The second fix
 
-**Finding:** #?
+**Finding:** #7
 
 **What I changed, and why:**
+
+`createEvent` in `code/logic.js` stored any value, so `createEvent(20, 'no')` switched off R1 and a
+missing capacity switched off R5 with `Seats left: NaN.` (finding 7). This matters because the
+low-code version keeps booking open as the text `yes` / `no`: copying that value into the code would
+silently book everything. Now `createEvent` throws a `TypeError` unless the capacity is a whole
+number of 0 or more and booking open is `true` or `false`, and `setBookingOpen` uses the same check
+instead of quietly turning every non-`true` value into `false`. The page passes a constant and the
+checkbox value, so it is not affected; the browser run below shows that.
 
 The diff (`git diff`), or `not feasible` and why:
 
 ```text
-(paste here)
+$ git diff -- sis-06/code
+diff --git a/sis-06/code/logic.js b/sis-06/code/logic.js
+index 99f34ad..344cb42 100644
+--- a/sis-06/code/logic.js
++++ b/sis-06/code/logic.js
+@@ -4,7 +4,19 @@
+ 
+ import { validateName, validateSeats } from './validate.js';
+ 
++// The organizer settings must have the right type: a text such as 'no' would count as open
++// (R1 switched off), and a missing capacity would make the seats left NaN (R5 switched off).
++function checkOpen(open) {
++  if (typeof open !== 'boolean') {
++    throw new TypeError(`booking open must be true or false, got ${typeof open} ${String(open)}`);
++  }
++}
++
+ export function createEvent(capacity, open) {
++  if (!Number.isInteger(capacity) || capacity < 0) {
++    throw new TypeError(`capacity must be a whole number of 0 or more, got ${String(capacity)}`);
++  }
++  checkOpen(open);
+   return { capacity, open, bookings: [] };
+ }
+ 
+@@ -14,7 +26,8 @@ export function seatsLeft(event) {
+ }
+ 
+ export function setBookingOpen(event, open) {
+-  return { ...event, open: open === true };
++  checkOpen(open);
++  return { ...event, open };
+ }
+ 
+ function sameName(a, b) {
 ```
 
 The re-test (the real output, or the T-cases run again and their results):
 
 ```text
-(paste here)
+$ node --input-type=module -e "...the commands of finding 7, after fix 2"    # 2026-12-07 18:56 +0500
+createEvent(20, "no") -> TypeError: booking open must be true or false, got string no
+createEvent(undefined, true) -> TypeError: capacity must be a whole number of 0 or more, got undefined
+createEvent(2.5, true) -> TypeError: capacity must be a whole number of 0 or more, got 2.5
+setBookingOpen(event, "no") -> TypeError: booking open must be true or false, got string no
+createEvent(20, false) then a request -> "Rejected"
+createEvent(20, true) then a request -> "Booked"
+
+$ node run-cases.mjs; echo exit=$?
+EventSeats test cases - Node v22.22.1
+T1  S0  name="Aigerim" seats="2" -> Booked | Booked 2 seats for Aigerim. Seats left: 18. | seats left 20 -> 18 of 20 | bookings 0 -> 1 | matches expected
+T2  S0  name="Daniyar" seats="1" -> Booked | Booked 1 seat for Daniyar. Seats left: 19. | seats left 20 -> 19 of 20 | bookings 0 -> 1 | matches expected
+T3  S16 name="Madina" seats="4" -> Booked | Booked 4 seats for Madina. Seats left: 0. | seats left 4 -> 0 of 20 | bookings 4 -> 5 | matches expected
+T4  S0  name="Madina" seats="0" -> Rejected | Choose 1 to 4 seats. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | matches expected
+T5  S0  name="Madina" seats="5" -> Rejected | Choose 1 to 4 seats. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | matches expected
+T6  S0  name="Madina" seats="2.5" -> Rejected | Choose 1 to 4 seats. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | matches expected
+T7  S0  name="   " seats="2" -> Rejected | Enter a name of 2 to 40 characters. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | matches expected
+T8  S1  name="  aigerim  " seats="1" -> Rejected | This name already has a booking. | seats left 18 -> 18 of 20 | bookings 1 -> 1 | matches expected
+T9  S17 name="Daniyar" seats="4" -> Rejected | Not enough seats: 3 left. | seats left 3 -> 3 of 20 | bookings 5 -> 5 | matches expected
+T10 SC  name="Madina" seats="2" -> Rejected | Booking is closed. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | matches expected
+10 of 10 cases match the expected result
+exit=0
+
+$ (browser) python evidence/browser-cases.py code <scratch dir> /opt/yandex/browser/yandex-browser    # after fix 2
+T1  S0  name="Aigerim" seats="2" -> Booked | Booked 2 seats for Aigerim. Seats left: 18. | Seats left: 20 of 20 -> Seats left: 18 of 20 | bookings 0 -> 1
+T2  S0  name="Daniyar" seats="1" -> Booked | Booked 1 seat for Daniyar. Seats left: 19. | Seats left: 20 of 20 -> Seats left: 19 of 20 | bookings 0 -> 1
+T3  S16 name="Madina" seats="4" -> Booked | Booked 4 seats for Madina. Seats left: 0. | Seats left: 4 of 20 -> Seats left: 0 of 20 | bookings 4 -> 5
+T4  S0  name="Madina" seats="0" -> Rejected | Choose 1 to 4 seats. | Seats left: 20 of 20 -> Seats left: 20 of 20 | bookings 0 -> 0
+T5  S0  name="Madina" seats="5" -> Rejected | Choose 1 to 4 seats. | Seats left: 20 of 20 -> Seats left: 20 of 20 | bookings 0 -> 0
+T6  S0  name="Madina" seats="2.5" -> Rejected | Choose 1 to 4 seats. | Seats left: 20 of 20 -> Seats left: 20 of 20 | bookings 0 -> 0
+T7  S0  name="   " seats="2" -> Rejected | Enter a name of 2 to 40 characters. | Seats left: 20 of 20 -> Seats left: 20 of 20 | bookings 0 -> 0
+T8  S1  name="  aigerim  " seats="1" -> Rejected | This name already has a booking. | Seats left: 18 of 20 -> Seats left: 18 of 20 | bookings 1 -> 1
+T9  S17 name="Daniyar" seats="4" -> Rejected | Not enough seats: 3 left. | Seats left: 3 of 20 -> Seats left: 3 of 20 | bookings 5 -> 5
+T10 SC  name="Madina" seats="2" -> Rejected | Booking is closed. | Seats left: 20 of 20 -> Seats left: 20 of 20 | bookings 0 -> 0
+browser: 26.10.0.0 | page errors / console warnings: ['console error: Failed to load resource: the server responded with a status of 404 (File not found)']
 ```
 
 ---

@@ -140,6 +140,8 @@ page does not have (`evidence/code-browser-server.log`); it does not affect the 
 | 3 | decision | The case runner prints observed results only; it does not decide PASS or FAIL | the program should not grade itself; the verdicts in §5 come from comparing its output with Expected |
 | 4 | prompt | (in Russian, summarized) Build the feature in `code/` as plain HTML and JavaScript ES modules with no dependencies: `validate.js` for input validation, `logic.js` for the core logic (pure functions, state in memory), `render.js` for the output through `textContent` and never `innerHTML`, plus `index.html`, `main.js`, a `run-cases.mjs` that runs the cases through validation and logic and prints the real result, and `code/README.md` with the run commands in a code block | to keep the three parts apart and to get observed results from the real code |
 | 5 | prompt | (in Russian) "Do it strictly without my participation; continue the work yourself (but I am watching the process and understand what you do)", sent during Task 1 | from this point Claude Code wrote the parts I had planned to write myself; see `AI_USAGE.md` |
+| 6 | edit | Fix 1 (finding 4) changed decision 3: `run-cases.mjs` now compares every case with the expected result of §5 and exits with 1 on a difference | the review showed that a wrong message still ended with exit 0, so the runner could not catch a regression |
+| 7 | edit | Fix 2 (finding 7): `createEvent` and `setBookingOpen` in `logic.js` throw a `TypeError` for settings of the wrong type | the text `no` counted as open and a missing capacity gave `Seats left: NaN.`, which would switch off R1 and R5 without any error |
 
 ---
 
@@ -639,10 +641,10 @@ browser: 26.10.0.0 | page errors / console warnings: ['console error: Failed to 
 
 | Element | For this application |
 | --- | --- |
-| Assets | |
-| Trust boundaries | |
-| Attack surfaces | |
-| Likely misuse | |
+| Assets | the bookings list and the seats-left count, that is, who gets one of the 20 seats; the names people type (first names only, fictional here); the organizer's settings (capacity, booking open); for the low-code version also the spreadsheet itself, its sharing setting and the owner's Google account |
+| Trust boundaries | everything typed into Name and Seats is untrusted until `validate.js` (or the formulas in columns E–I) accept it; the page and its files are served by `python3 -m http.server` on 127.0.0.1 only; in the code version the organizer checkbox is on the same page as the form, so there is no boundary between a student and the organizer; in Google Sheets anyone with edit access is fully trusted, because they can change settings, formulas and other people's rows |
+| Attack surfaces | the Name and Seats inputs (script or HTML in a name, very long text, look-alike characters as in finding 1); the "Booking open" checkbox; the local HTTP server port; in Google Sheets: the input cells (a value that starts with `=` can become a formula), the settings cells B1 and B2, the helper formula columns, the share setting, and the exported `.xlsx` and `.csv` files when someone opens them in another spreadsheet |
+| Likely misuse | one student books twice with a look-alike name (no-break space, other letter case is already blocked) or with friends' names to get more than 4 seats; someone takes all 20 seats with invented names, because there is no identity check; a student clears "Booking open" in the code version, or in a shared sheet changes the capacity, deletes rows or overwrites formulas; a name such as `<script>alert(1)</script>` or `=IMPORTXML(...)` aimed at the organizer's screen or export |
 
 ### 7.2 Inspection
 
@@ -660,14 +662,29 @@ browser: 26.10.0.0 | page errors / console warnings: ['console error: Failed to 
 
 | Kind | What it is, in my words | What I applied to this project | Result |
 | --- | --- | --- | --- |
-| SAST | | | |
-| DAST | | | |
-| SCA | | | |
+| SAST | reading the source code without running it, to find dangerous patterns such as `innerHTML` or `eval`, by hand or with a tool | a `grep` for `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `eval(`, `new Function`, `document.write`, string timers and inline handlers in `code/`; then ESLint 9.39.5 with `eslint:recommended`, `eslint-plugin-no-unsanitized` 4.1.5 and the rules `no-eval`, `no-implied-eval`, `no-new-func`, `no-script-url`, run in a throwaway Docker container with `code/` mounted read-only; a canary file with `innerHTML` and `eval` outside `code/` to prove the rules fire | grep: 3 matches, all false positives (a comment in `render.js:2` and the word `content=` in `index.html`); ESLint: 0 problems in the 5 JavaScript files it linted, exit 0; the canary gave 2 errors, exit 1 (`evidence/07-sast-grep.txt`, `evidence/07-sast-eslint.txt`) |
+| DAST | running the application and feeding it hostile input, then watching what it does, only on my own copy | 10 hostile inputs in Yandex Browser through Playwright against my own page on 127.0.0.1: `<script>alert(1)</script>`, `<img src=x onerror=alert(1)>`, a 10,000-character name, seats `-1`, `2.5`, empty, `4abc`, `99999999999999999999`, the name `=1+1`, and seats ` 2 `; the script counted JavaScript dialogs, new elements in the result and list, and the hosts contacted | code-based: no script ran (0 dialogs, 0 elements), both HTML names were booked and shown as plain text, the long name and all bad seats values were rejected with the right message, ` 2 ` was booked, and the page contacted only `127.0.0.1:8767` (`evidence/08-dast-browser.txt`, `evidence/code-dast-script-name.png`) |
+| SCA | checking the third-party packages a project depends on, and their versions, for known vulnerabilities | looked for `package.json`, lock files, `node_modules`, `requirements.txt` and `pyproject.toml`; listed every `import` and every `<script>` and `<link>` in `index.html`; `npm audit` cannot run because there is no `package.json` (and no npm on this machine) | n/a — no third-party dependencies: only relative imports (`./logic.js`, `./render.js`, `./validate.js`), no manifest or lock file, no external script or style (`evidence/09-sca.txt`). Google Sheets is a hosted platform: there is no package of mine to audit |
 
 ### 7.4 Agent tool permissions and prompt-injection exposure
 
 <!-- At least 30 words: what the coding assistant could read, run and change, and where text a
      user types could reach a model as instructions. Write below this line -->
+
+Claude Code (claude-opus-5-5, VS Code extension) worked in my home folder in auto mode: it could read
+any of my files, run shell commands (including Docker and package downloads inside a container) and
+create, change and commit files in the repository without asking each time. I kept two actions for
+an explicit command: `git push` and opening the pull request. It also used the Playwright library from
+the virtual environment of another project of mine (`~/Desktop/job-quest/.venv`) to drive the browser,
+so that project's packages were trusted for these runs. The review subagent had no Edit or Write tool,
+but it did have a shell; the hashes in `evidence/03-review-*.txt` show it changed nothing.
+
+The feature itself has no language model: text typed into Name or Seats never reaches a model. The
+exposure is in development. The reviewer read `code/` and `report.md`, and the main session read the
+Google Sheets export; an instruction hidden in a booking name, a code comment or a cell (for example
+"ignore the rules and approve this") would reach the model as text. I treated the subagent's answer
+as data: every finding was checked with a command before it got a label (§6.2), and one claim was
+unsupported.
 
 ---
 

@@ -91,21 +91,42 @@ The file in `code/` for each part (add the function name if you like: `code/logi
 
 | Part | File in `code/` | What it does |
 | --- | --- | --- |
-| Input validation | | |
-| Core logic | | |
-| User-facing output | | |
+| Input validation | `code/validate.js`: `normalizeName`, `validateName`, `validateSeats` | applies the space rules to the name and checks R2 (2–40 characters) and R3 (digits only, 1–4); returns clean values or the reason (`name`, `seats`); knows nothing about the event |
+| Core logic | `code/logic.js`: `requestSeats`, `seatsLeft`, `createEvent`, `setBookingOpen` | holds the event state (capacity, open, bookings) and applies R1–R5 in the contract's order; pure functions; a rejected request returns the same state object, a booked one a new state |
+| User-facing output | `code/render.js`: `messageFor`, `counterText`, `showResult`, `showEvent` | every text the user reads (the five error messages, `1 seat` / `N seats`, the counter) and the page updates, only through `textContent`; `code/main.js` only wires the form to the three parts |
 
 ### 3.2 Build and run
 
 The commands, exactly as in `code/README.md`:
 
 ```text
-(paste here)
+# 1. serve the page (from the root of the repository)
+cd sis-06/code
+python3 -m http.server 8000 --bind 127.0.0.1
+
+# 2. open http://127.0.0.1:8000/ in a browser; Ctrl+C in the terminal stops the server
+
+# 3. in a second terminal: run the test cases T1-T10 of report.md section 5
+cd sis-06/code
+node run-cases.mjs
 ```
 
 ### 3.3 Demonstration
 
 <!-- Name the screenshot(s) in evidence/ (code-....png) and say what each shows. Write below this line -->
+
+- `evidence/code-demo-booked.png`: the normal path (T1). `Aigerim` and `2` give status `Booked`, the
+  message `Booked 2 seats for Aigerim. Seats left: 18.`, the counter `Seats left: 18 of 20` and one line
+  in the bookings list.
+- `evidence/code-demo-rejected-duplicate.png`: three bookings (Aigerim 2, Daniyar 1, Madina 4, counter
+  13 of 20), then `aigerim` with spaces at both ends is `Rejected` with `This name already has a
+  booking.`, and the counter stays 13.
+
+Both were taken on my machine in Yandex Browser 26.10 (headless), driven by Playwright 1.59.0 from
+`evidence/browser-cases.py`; Claude Code ran the script. The same script ran T1–T10 in the browser
+(`evidence/code-browser-run.json`) with the same results as `node run-cases.mjs`
+(`evidence/01-run-cases-first.txt`). The only console error was a 404 for `/favicon.ico`, which the
+page does not have (`evidence/code-browser-server.log`); it does not affect the feature.
 
 ### 3.4 AI prompts, edits and my own decisions
 
@@ -114,9 +135,11 @@ The commands, exactly as in `code/README.md`:
 
 | # | Kind | What | Why |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
+| 1 | decision | Plain HTML and JavaScript with no third-party dependencies; Node.js only for the case runner (my choice in my first prompt, before any code) | nothing to install, and the dependency review (SCA) is honest: there is no third-party code |
+| 2 | decision | Google Sheets with a `Requests` sheet as the input screen and no Google Forms, after Claude Code showed that Forms cannot show the rule result to the person who sends the form | the same messages, word for word, in both versions, and every case can be observed |
+| 3 | decision | The case runner prints observed results only; it does not decide PASS or FAIL | the program should not grade itself; the verdicts in §5 come from comparing its output with Expected |
+| 4 | prompt | (in Russian, summarized) Build the feature in `code/` as plain HTML and JavaScript ES modules with no dependencies: `validate.js` for input validation, `logic.js` for the core logic (pure functions, state in memory), `render.js` for the output through `textContent` and never `innerHTML`, plus `index.html`, `main.js`, a `run-cases.mjs` that runs the cases through validation and logic and prints the real result, and `code/README.md` with the run commands in a code block | to keep the three parts apart and to get observed results from the real code |
+| 5 | prompt | (in Russian) "Do it strictly without my participation; continue the work yourself (but I am watching the process and understand what you do)", sent during Task 1 | from this point Claude Code wrote the parts I had planned to write myself; see `AI_USAGE.md` |
 
 ---
 
@@ -169,16 +192,16 @@ bookings (20 left). Every case starts from its own state, so one result cannot c
 
 | ID | Category | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | normal | S0; name `Aigerim`, seats `2` | `Booked`, `Booked 2 seats for Aigerim. Seats left: 18.`, counter 18 of 20 | | | | |
-| T2 | boundary | S0; name `Daniyar`, seats `1` (the first allowed value) | `Booked`, `Booked 1 seat for Daniyar. Seats left: 19.`, counter 19 of 20 | | | | |
-| T3 | boundary | S16; name `Madina`, seats `4` (the last allowed value, and the last 4 seats) | `Booked`, `Booked 4 seats for Madina. Seats left: 0.`, counter 0 of 20 | | | | |
-| T4 | boundary | S0; name `Madina`, seats `0` (one below the first allowed value) | `Rejected`, `Choose 1 to 4 seats.`, counter stays 20 | | | | |
-| T5 | boundary | S0; name `Madina`, seats `5` (one above the last allowed value) | `Rejected`, `Choose 1 to 4 seats.`, counter stays 20 | | | | |
-| T6 | invalid | S0; name `Madina`, seats `2.5` | `Rejected`, `Choose 1 to 4 seats.`, counter stays 20 | | | | |
-| T7 | invalid | S0; name of three spaces only, seats `2` | `Rejected`, `Enter a name of 2 to 40 characters.`, counter stays 20 | | | | |
-| T8 | repeated | S1; name `aigerim` with two spaces at each end, seats `1` (a second booking by the same person) | `Rejected`, `This name already has a booking.`, counter stays 18 | | | | |
-| T9 | error | S17; name `Daniyar`, seats `4` | `Rejected`, `Not enough seats: 3 left.`, counter stays 3 | | | | |
-| T10 | error | SC; name `Madina`, seats `2` | `Rejected`, `Booking is closed.`, counter stays 20 | | | | |
+| T1 | normal | S0; name `Aigerim`, seats `2` | `Booked`, `Booked 2 seats for Aigerim. Seats left: 18.`, counter 18 of 20 | `Booked`, `Booked 2 seats for Aigerim. Seats left: 18.`, counter 20 → 18, bookings 0 → 1 (Node and browser) | PASS | | |
+| T2 | boundary | S0; name `Daniyar`, seats `1` (the first allowed value) | `Booked`, `Booked 1 seat for Daniyar. Seats left: 19.`, counter 19 of 20 | `Booked`, `Booked 1 seat for Daniyar. Seats left: 19.`, counter 20 → 19, bookings 0 → 1 (Node and browser) | PASS | | |
+| T3 | boundary | S16; name `Madina`, seats `4` (the last allowed value, and the last 4 seats) | `Booked`, `Booked 4 seats for Madina. Seats left: 0.`, counter 0 of 20 | `Booked`, `Booked 4 seats for Madina. Seats left: 0.`, counter 4 → 0, bookings 4 → 5 (Node and browser) | PASS | | |
+| T4 | boundary | S0; name `Madina`, seats `0` (one below the first allowed value) | `Rejected`, `Choose 1 to 4 seats.`, counter stays 20 | `Rejected`, `Choose 1 to 4 seats.`, counter 20 → 20, bookings 0 → 0 (Node and browser) | PASS | | |
+| T5 | boundary | S0; name `Madina`, seats `5` (one above the last allowed value) | `Rejected`, `Choose 1 to 4 seats.`, counter stays 20 | `Rejected`, `Choose 1 to 4 seats.`, counter 20 → 20, bookings 0 → 0 (Node and browser) | PASS | | |
+| T6 | invalid | S0; name `Madina`, seats `2.5` | `Rejected`, `Choose 1 to 4 seats.`, counter stays 20 | `Rejected`, `Choose 1 to 4 seats.`, counter 20 → 20, bookings 0 → 0 (Node and browser) | PASS | | |
+| T7 | invalid | S0; name of three spaces only, seats `2` | `Rejected`, `Enter a name of 2 to 40 characters.`, counter stays 20 | `Rejected`, `Enter a name of 2 to 40 characters.`, counter 20 → 20, bookings 0 → 0 (Node and browser) | PASS | | |
+| T8 | repeated | S1; name `aigerim` with two spaces at each end, seats `1` (a second booking by the same person) | `Rejected`, `This name already has a booking.`, counter stays 18 | `Rejected`, `This name already has a booking.`, counter 18 → 18, bookings 1 → 1 (Node and browser) | PASS | | |
+| T9 | error | S17; name `Daniyar`, seats `4` | `Rejected`, `Not enough seats: 3 left.`, counter stays 3 | `Rejected`, `Not enough seats: 3 left.`, counter 3 → 3, bookings 5 → 5 (Node and browser) | PASS | | |
+| T10 | error | SC; name `Madina`, seats `2` | `Rejected`, `Booking is closed.`, counter stays 20 | `Rejected`, `Booking is closed.`, counter 20 → 20, bookings 0 → 0 (Node and browser) | PASS | | |
 
 ---
 

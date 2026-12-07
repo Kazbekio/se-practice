@@ -31,6 +31,23 @@ grader find your answers by them. You can add rows to any table, but never remov
 <!-- 150-250 words: who uses it, what problem it solves, what the feature does, what is in scope
      and what is out of scope. Write below this line -->
 
+EventSeats is for students of a university club who want to come to a club event, for example a
+board games evening with 20 seats. The organizer is the club leader, who opens and closes booking.
+Today people book in a group chat: they write "+2", and the organizer counts the seats by hand. This
+often goes wrong. More people come than there are seats, the same person books twice with a slightly
+different spelling, and nobody can see how many seats are still free.
+
+The feature is one booking form. A student types a name and asks for 1 to 4 seats, for themselves
+and a few friends. The app checks five rules in a fixed order: booking is open, the name has 2 to 40
+characters, the seats value is a whole number from 1 to 4, the name has no booking yet, and there are
+enough seats left. If all rules pass, the student sees "Booked" and the seats left. If one rule
+fails, the student sees one clear message, and nothing changes.
+
+In scope: one event with a fixed capacity, the five rules, their five messages, the seats-left
+counter, and the same rules in a code version and in a Google Sheets version. Out of scope: login and
+accounts, payments, cancelling or changing a booking, several events, a waiting list, e-mails, and
+keeping the code version's bookings after a page reload. All names are fictional sample data.
+
 ### 2.2 Acceptance criteria
 
 Four to six, AC1–AC6. **Kind:** `normal`, `invalid input` or `failure`. At least one `invalid input`
@@ -38,27 +55,31 @@ and one `failure`.
 
 | ID | Observable criterion | Kind | How I check it |
 | --- | --- | --- | --- |
-| AC1 | | | |
-| AC2 | | | |
-| AC3 | | | |
-| AC4 | | | |
+| AC1 | On an open event with 20 seats left, the name `Aigerim` and `2` seats show status `Booked`, the message `Booked 2 seats for Aigerim. Seats left: 18.` and the counter `Seats left: 18 of 20`; the booking appears in the list. One seat is written `1 seat` | normal | T1, T2, T3 on both versions: read the status, the message and the counter |
+| AC2 | A seats value that is not digits only or is outside 1–4 (`0`, `5`, `2.5`) shows `Choose 1 to 4 seats.`; the counter stays the same and no booking is added | invalid input | T4, T5, T6: the message, the counter before and after, the booking list |
+| AC3 | A name with fewer than 2 or more than 40 characters after the space rules (for example only spaces) shows `Enter a name of 2 to 40 characters.`; the counter stays the same and no booking is added | invalid input | T7: the message, the counter before and after |
+| AC4 | A second request for a name that already has a booking, even in other letter case and with extra spaces, shows `This name already has a booking.`; the counter stays the same | failure | T8: `aigerim` with spaces after `Aigerim` booked 2 seats; the counter stays 18 |
+| AC5 | A request for more seats than are left shows `Not enough seats: N left.` with the real N; the counter stays the same and no booking is added | failure | T9: 4 seats asked when 3 are left; the counter stays 3 |
+| AC6 | When the organizer has set booking open to `no`, every request shows `Booking is closed.` and nothing changes | failure | T10: the message and the counter before and after |
 
 ### 2.3 Feature contract
 
 | Part | Specification |
 | --- | --- |
-| Inputs (types, allowed ranges) | |
-| Outputs | |
-| Rules | |
-| Error feedback | |
+| Inputs (types, allowed ranges) | **Name**: text. Spaces at both ends are removed and a run of spaces inside becomes one space; after that it has 2–40 characters (any characters). <br>**Seats**: text the user types. After removing spaces at both ends it is digits only (0–9) with a value from 1 to 4; `2.5`, `-1`, `+2`, `4abc` and an empty value are not allowed. <br>**Event settings**, set by the organizer and not by the person booking: **capacity**, a whole number (20 in the sample data), and **booking open**, `yes` or `no`. |
+| Outputs | After every request the user sees a **status** (`Booked` or `Rejected`), one **message**, and **Seats left: N of 20**. A booked request is added to the list of bookings (name and seats). The success message is `Booked 2 seats for Aigerim. Seats left: 18.` (`1 seat` for one seat); the name is shown after the space rules, with its letters as typed. The state is the list of bookings and the seats left. A rejected request changes neither: in the low-code version it stays in the `Requests` sheet as a row with status `Rejected`, but it adds 0 seats and is not a booking. |
+| Rules | Checked in this order; the first rule that fails decides the message. **R1** booking is open. **R2** the name is valid (2–40 characters after the space rules). **R3** the seats value is valid (digits only, 1 to 4). **R4** the name has no booking yet: names are compared without case, after the space rules, and only booked requests count. **R5** the seats asked for are not more than the seats left (seats left = capacity minus the seats of all bookings). If all five pass, the request is booked. |
+| Error feedback | Status `Rejected`, exactly one message, and the seats left do not change. R1: `Booking is closed.` R2: `Enter a name of 2 to 40 characters.` R3: `Choose 1 to 4 seats.` R4: `This name already has a booking.` R5: `Not enough seats: N left.` (N = the seats left now). Both versions show the same texts. |
 
-Example data, at least three rows:
+Example data, at least three rows (capacity 20 and booking open, unless the row says otherwise):
 
 | # | Input | Expected result |
 | --- | --- | --- |
-| 1 | | |
-| 2 | | |
-| 3 | | |
+| 1 | No bookings yet; name `Aigerim`, seats `2` | `Booked` — `Booked 2 seats for Aigerim. Seats left: 18.` |
+| 2 | Aigerim already has 2 seats (18 left); name `aigerim` with spaces at both ends, seats `1` | `Rejected` — `This name already has a booking.` Seats left stay 18 |
+| 3 | Bookings already take 17 seats (3 left); name `Daniyar`, seats `4` | `Rejected` — `Not enough seats: 3 left.` Seats left stay 3 |
+| 4 | No bookings yet; name `Madina`, seats `2.5` | `Rejected` — `Choose 1 to 4 seats.` Seats left stay 20 |
+| 5 | Booking open is `no`; name `Madina`, seats `2` | `Rejected` — `Booking is closed.` Seats left do not change |
 
 ---
 

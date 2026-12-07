@@ -1,0 +1,6 @@
+# Real `date` outputs at phase boundaries (timezone +05, Almaty). The first three were printed in the chat
+# before this file existed and are copied here unchanged; every later line is appended by `date` directly.
+Mon Dec  7 06:29:33 PM +05 2026  phase A start (baseline: checker first run, section 1)
+Mon Dec  7 06:30:08 PM +05 2026  phase A end
+Mon Dec  7 06:32:57 PM +05 2026  phase B start (contract, description, acceptance criteria, test cases)
+Mon Dec  7 06:37:38 PM +05 2026  phase B: user handed all remaining work to Claude Code

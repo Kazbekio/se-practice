@@ -1,0 +1,31 @@
+# Real `date` outputs at phase boundaries (timezone +05, Almaty). The first three were printed in the chat
+# before this file existed and are copied here unchanged; every later line is appended by `date` directly.
+Mon Dec  7 06:29:33 PM +05 2026  phase A start (baseline: checker first run, section 1)
+Mon Dec  7 06:30:08 PM +05 2026  phase A end
+Mon Dec  7 06:32:57 PM +05 2026  phase B start (contract, description, acceptance criteria, test cases)
+Mon Dec  7 06:37:38 PM +05 2026  phase B: user handed all remaining work to Claude Code
+Mon Dec  7 06:38:09 PM +05 2026  phase B end
+Mon Dec  7 06:38:09 PM +05 2026  phase C start: code-based setup
+Mon Dec  7 06:39:03 PM +05 2026  phase C: code-based setup end, implementation start
+Mon Dec  7 06:39:36 PM +05 2026  phase C: code-based implementation end, first run
+Mon Dec  7 06:41:12 PM +05 2026  phase C: code-based testing end (node runner + Yandex Browser run; debugging = the /favicon.ico 404 check)
+Mon Dec  7 06:42:09 PM +05 2026  phase C end; phase D (low-code) blocked: Google Sheets needs the user's Google account
+Mon Dec  7 06:45:12 PM +05 2026  phase D start: low-code setup (workbook design and generator)
+Mon Dec  7 06:46:30 PM +05 2026  phase D: low-code implementation end (workbook generated); waiting for the user's Google Sheets run
+Mon Dec  7 06:54:13 PM +05 2026  phase E: review answer received (18:52) and every finding checked
+Mon Dec  7 06:55:12 PM +05 2026  phase F start: fix finding 4 (runner checks expected values)
+Mon Dec  7 06:55:56 PM +05 2026  phase F: fix 1 committed; fix finding 7 (createEvent checks its settings) start
+Mon Dec  7 06:56:22 PM +05 2026  phase F: fix 1 reported; fix finding 7 (createEvent checks its settings) start
+Mon Dec  7 06:56:54 PM +05 2026  phase F end (two fixes); phase G start: security checks on the code-based version
+Mon Dec  7 06:58:35 PM +05 2026  phase G: code-based security checks done (SAST grep + ESLint, DAST, SCA, secrets); low-code security waits for the Sheets run
+Mon Dec  7 06:59:33 PM +05 2026  waiting for the user's Google Sheets run
+Thu Dec 10 01:00:47 AM +05 2026  phase D resumes: Claude in Chrome builds the low-code version in Google Sheets (user's request, docs.google.com only)
+# The next five boundaries were not stamped live; they are read from the session transcript's message
+# timestamps (UTC + 5 h), rounded down to the second of the matching browser action.
+Thu Dec 10 01:07:49 AM +05 2026  phase D: low-code setup end (browser chosen, new spreadsheet, Import picker tried, locale set to US, paste helper); implementation start (Requests tab)
+Thu Dec 10 01:18:45 AM +05 2026  phase D: low-code implementation end (Requests, Case T1-T10, Results); testing start (reading Results)
+Thu Dec 10 01:19:32 AM +05 2026  phase D: low-code testing pause; phase G (low-code) start: DAST tab, =1+1 in Requests A10, sharing check
+Thu Dec 10 01:21:10 AM +05 2026  phase G (low-code) end; downloads (.xlsx, Results CSV)
+Thu Dec 10 01:22:45 AM +05 2026  phase D: low-code testing resumes - export read back, Results I2:I11 turned into formulas, export downloaded again
+Thu Dec 10 01:24:33 AM +05 2026  phase D end: export checked (80 of 80 Results cells are formulas, no personal data in the .xlsx)
+Thu Dec 10 01:50:24 AM +05 2026  phase H end: student decisions written, checker 22/0/0, validator 14/0/0

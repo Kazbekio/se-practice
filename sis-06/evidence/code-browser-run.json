@@ -1,0 +1,129 @@
+{
+  "browser": "26.10.0.0",
+  "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/152.0.0.0 YaBrowser/26.10.0.0 Safari/537.36",
+  "page_errors_and_console_warnings": [
+    "console error: Failed to load resource: the server responded with a status of 404 (File not found)"
+  ],
+  "cases": [
+    {
+      "id": "T1",
+      "state": "S0",
+      "name": "Aigerim",
+      "seats": "2",
+      "counter_before": "Seats left: 20 of 20",
+      "bookings_before": 0,
+      "status": "Booked",
+      "message": "Booked 2 seats for Aigerim. Seats left: 18.",
+      "counter": "Seats left: 18 of 20",
+      "bookings": 1
+    },
+    {
+      "id": "T2",
+      "state": "S0",
+      "name": "Daniyar",
+      "seats": "1",
+      "counter_before": "Seats left: 20 of 20",
+      "bookings_before": 0,
+      "status": "Booked",
+      "message": "Booked 1 seat for Daniyar. Seats left: 19.",
+      "counter": "Seats left: 19 of 20",
+      "bookings": 1
+    },
+    {
+      "id": "T3",
+      "state": "S16",
+      "name": "Madina",
+      "seats": "4",
+      "counter_before": "Seats left: 4 of 20",
+      "bookings_before": 4,
+      "status": "Booked",
+      "message": "Booked 4 seats for Madina. Seats left: 0.",
+      "counter": "Seats left: 0 of 20",
+      "bookings": 5
+    },
+    {
+      "id": "T4",
+      "state": "S0",
+      "name": "Madina",
+      "seats": "0",
+      "counter_before": "Seats left: 20 of 20",
+      "bookings_before": 0,
+      "status": "Rejected",
+      "message": "Choose 1 to 4 seats.",
+      "counter": "Seats left: 20 of 20",
+      "bookings": 0
+    },
+    {
+      "id": "T5",
+      "state": "S0",
+      "name": "Madina",
+      "seats": "5",
+      "counter_before": "Seats left: 20 of 20",
+      "bookings_before": 0,
+      "status": "Rejected",
+      "message": "Choose 1 to 4 seats.",
+      "counter": "Seats left: 20 of 20",
+      "bookings": 0
+    },
+    {
+      "id": "T6",
+      "state": "S0",
+      "name": "Madina",
+      "seats": "2.5",
+      "counter_before": "Seats left: 20 of 20",
+      "bookings_before": 0,
+      "status": "Rejected",
+      "message": "Choose 1 to 4 seats.",
+      "counter": "Seats left: 20 of 20",
+      "bookings": 0
+    },
+    {
+      "id": "T7",
+      "state": "S0",
+      "name": "   ",
+      "seats": "2",
+      "counter_before": "Seats left: 20 of 20",
+      "bookings_before": 0,
+      "status": "Rejected",
+      "message": "Enter a name of 2 to 40 characters.",
+      "counter": "Seats left: 20 of 20",
+      "bookings": 0
+    },
+    {
+      "id": "T8",
+      "state": "S1",
+      "name": "  aigerim  ",
+      "seats": "1",
+      "counter_before": "Seats left: 18 of 20",
+      "bookings_before": 1,
+      "status": "Rejected",
+      "message": "This name already has a booking.",
+      "counter": "Seats left: 18 of 20",
+      "bookings": 1
+    },
+    {
+      "id": "T9",
+      "state": "S17",
+      "name": "Daniyar",
+      "seats": "4",
+      "counter_before": "Seats left: 3 of 20",
+      "bookings_before": 5,
+      "status": "Rejected",
+      "message": "Not enough seats: 3 left.",
+      "counter": "Seats left: 3 of 20",
+      "bookings": 5
+    },
+    {
+      "id": "T10",
+      "state": "SC",
+      "name": "Madina",
+      "seats": "2",
+      "counter_before": "Seats left: 20 of 20",
+      "bookings_before": 0,
+      "status": "Rejected",
+      "message": "Booking is closed.",
+      "counter": "Seats left: 20 of 20",
+      "bookings": 0
+    }
+  ]
+}

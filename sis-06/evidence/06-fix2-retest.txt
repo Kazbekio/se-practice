@@ -1,0 +1,35 @@
+$ node --input-type=module -e "...the commands of finding 7, after fix 2"    # 2026-12-07 18:56 +0500
+createEvent(20, "no") -> TypeError: booking open must be true or false, got string no
+createEvent(undefined, true) -> TypeError: capacity must be a whole number of 0 or more, got undefined
+createEvent(2.5, true) -> TypeError: capacity must be a whole number of 0 or more, got 2.5
+setBookingOpen(event, "no") -> TypeError: booking open must be true or false, got string no
+createEvent(20, false) then a request -> "Rejected"
+createEvent(20, true) then a request -> "Booked"
+
+$ node run-cases.mjs; echo exit=$?
+EventSeats test cases - Node v22.22.1
+T1  S0  name="Aigerim" seats="2" -> Booked | Booked 2 seats for Aigerim. Seats left: 18. | seats left 20 -> 18 of 20 | bookings 0 -> 1 | matches expected
+T2  S0  name="Daniyar" seats="1" -> Booked | Booked 1 seat for Daniyar. Seats left: 19. | seats left 20 -> 19 of 20 | bookings 0 -> 1 | matches expected
+T3  S16 name="Madina" seats="4" -> Booked | Booked 4 seats for Madina. Seats left: 0. | seats left 4 -> 0 of 20 | bookings 4 -> 5 | matches expected
+T4  S0  name="Madina" seats="0" -> Rejected | Choose 1 to 4 seats. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | matches expected
+T5  S0  name="Madina" seats="5" -> Rejected | Choose 1 to 4 seats. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | matches expected
+T6  S0  name="Madina" seats="2.5" -> Rejected | Choose 1 to 4 seats. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | matches expected
+T7  S0  name="   " seats="2" -> Rejected | Enter a name of 2 to 40 characters. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | matches expected
+T8  S1  name="  aigerim  " seats="1" -> Rejected | This name already has a booking. | seats left 18 -> 18 of 20 | bookings 1 -> 1 | matches expected
+T9  S17 name="Daniyar" seats="4" -> Rejected | Not enough seats: 3 left. | seats left 3 -> 3 of 20 | bookings 5 -> 5 | matches expected
+T10 SC  name="Madina" seats="2" -> Rejected | Booking is closed. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | matches expected
+10 of 10 cases match the expected result
+exit=0
+
+$ (browser) python evidence/browser-cases.py code <scratch dir> /opt/yandex/browser/yandex-browser    # after fix 2
+T1  S0  name="Aigerim" seats="2" -> Booked | Booked 2 seats for Aigerim. Seats left: 18. | Seats left: 20 of 20 -> Seats left: 18 of 20 | bookings 0 -> 1
+T2  S0  name="Daniyar" seats="1" -> Booked | Booked 1 seat for Daniyar. Seats left: 19. | Seats left: 20 of 20 -> Seats left: 19 of 20 | bookings 0 -> 1
+T3  S16 name="Madina" seats="4" -> Booked | Booked 4 seats for Madina. Seats left: 0. | Seats left: 4 of 20 -> Seats left: 0 of 20 | bookings 4 -> 5
+T4  S0  name="Madina" seats="0" -> Rejected | Choose 1 to 4 seats. | Seats left: 20 of 20 -> Seats left: 20 of 20 | bookings 0 -> 0
+T5  S0  name="Madina" seats="5" -> Rejected | Choose 1 to 4 seats. | Seats left: 20 of 20 -> Seats left: 20 of 20 | bookings 0 -> 0
+T6  S0  name="Madina" seats="2.5" -> Rejected | Choose 1 to 4 seats. | Seats left: 20 of 20 -> Seats left: 20 of 20 | bookings 0 -> 0
+T7  S0  name="   " seats="2" -> Rejected | Enter a name of 2 to 40 characters. | Seats left: 20 of 20 -> Seats left: 20 of 20 | bookings 0 -> 0
+T8  S1  name="  aigerim  " seats="1" -> Rejected | This name already has a booking. | Seats left: 18 of 20 -> Seats left: 18 of 20 | bookings 1 -> 1
+T9  S17 name="Daniyar" seats="4" -> Rejected | Not enough seats: 3 left. | Seats left: 3 of 20 -> Seats left: 3 of 20 | bookings 5 -> 5
+T10 SC  name="Madina" seats="2" -> Rejected | Booking is closed. | Seats left: 20 of 20 -> Seats left: 20 of 20 | bookings 0 -> 0
+browser: 26.10.0.0 | page errors / console warnings: ['console error: Failed to load resource: the server responded with a status of 404 (File not found)']

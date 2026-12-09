@@ -1,0 +1,13 @@
+$ cd sis-06/code && node run-cases.mjs    # 2026-12-07 18:39 +0500, before the review
+EventSeats test cases - Node v22.22.1
+T1  S0  name="Aigerim" seats="2" -> Booked | Booked 2 seats for Aigerim. Seats left: 18. | seats left 20 -> 18 of 20 | bookings 0 -> 1
+T2  S0  name="Daniyar" seats="1" -> Booked | Booked 1 seat for Daniyar. Seats left: 19. | seats left 20 -> 19 of 20 | bookings 0 -> 1
+T3  S16 name="Madina" seats="4" -> Booked | Booked 4 seats for Madina. Seats left: 0. | seats left 4 -> 0 of 20 | bookings 4 -> 5
+T4  S0  name="Madina" seats="0" -> Rejected | Choose 1 to 4 seats. | seats left 20 -> 20 of 20 | bookings 0 -> 0
+T5  S0  name="Madina" seats="5" -> Rejected | Choose 1 to 4 seats. | seats left 20 -> 20 of 20 | bookings 0 -> 0
+T6  S0  name="Madina" seats="2.5" -> Rejected | Choose 1 to 4 seats. | seats left 20 -> 20 of 20 | bookings 0 -> 0
+T7  S0  name="   " seats="2" -> Rejected | Enter a name of 2 to 40 characters. | seats left 20 -> 20 of 20 | bookings 0 -> 0
+T8  S1  name="  aigerim  " seats="1" -> Rejected | This name already has a booking. | seats left 18 -> 18 of 20 | bookings 1 -> 1
+T9  S17 name="Daniyar" seats="4" -> Rejected | Not enough seats: 3 left. | seats left 3 -> 3 of 20 | bookings 5 -> 5
+T10 SC  name="Madina" seats="2" -> Rejected | Booking is closed. | seats left 20 -> 20 of 20 | bookings 0 -> 0
+exit=0

@@ -1,0 +1,81 @@
+== Requests
+B1 capacity=20.0  B2 open=yes  B3 seats left=13  B4=Seats left: 13 of 20
+row 6: A='Aigerim' B='2' -> Booked | Booked 2 seats for Aigerim. Seats left: 18. | rule OK
+row 7: A='Daniyar' B='1' -> Booked | Booked 1 seat for Daniyar. Seats left: 17. | rule OK
+row 8: A='Madina' B='4' -> Booked | Booked 4 seats for Madina. Seats left: 13. | rule OK
+row 9: A='  aigerim  ' B='1' -> Rejected | This name already has a booking. | rule R4
+row 10: A='2' (A is a formula: =1+1) B='1' -> Rejected | Enter a name of 2 to 40 characters. | rule R2
+result/helper cells C6:I45 without a formula: 0 []
+== DAST
+B1 capacity=20.0  B2 open=yes  B3 seats left=16  B4=Seats left: 16 of 20
+row 6: A='<script>alert(1)</script>' B='1' -> Booked | Booked 1 seat for <script>alert(1)</script>. Seats left: 19. | rule OK
+row 7: A='AAAAAAAAAAAA...(10000 characters)' B='1' -> Rejected | Enter a name of 2 to 40 characters. | rule R2
+row 8: A='Dana' B='-1' -> Rejected | Choose 1 to 4 seats. | rule R3
+row 9: A='Dana' B='4abc' -> Rejected | Choose 1 to 4 seats. | rule R3
+row 10: A='Dana' B=None -> Rejected | Choose 1 to 4 seats. | rule R3
+row 11: A='=1+1' B='1' -> Booked | Booked 1 seat for =1+1. Seats left: 18. | rule OK
+row 12: A='Dana' B=' 2 ' -> Booked | Booked 2 seats for Dana. Seats left: 16. | rule OK
+result/helper cells C6:I45 without a formula: 0 []
+== Case T1
+B1 capacity=20.0  B2 open=yes  B3 seats left=18  B4=Seats left: 18 of 20
+row 6: A='Aigerim' B='2' -> Booked | Booked 2 seats for Aigerim. Seats left: 18. | rule OK
+result/helper cells C6:I45 without a formula: 0 []
+== Case T2
+B1 capacity=20.0  B2 open=yes  B3 seats left=19  B4=Seats left: 19 of 20
+row 6: A='Daniyar' B='1' -> Booked | Booked 1 seat for Daniyar. Seats left: 19. | rule OK
+result/helper cells C6:I45 without a formula: 0 []
+== Case T3
+B1 capacity=20.0  B2 open=yes  B3 seats left=0  B4=Seats left: 0 of 20
+row 6: A='Guest 1' B='4' -> Booked | Booked 4 seats for Guest 1. Seats left: 16. | rule OK
+row 7: A='Guest 2' B='4' -> Booked | Booked 4 seats for Guest 2. Seats left: 12. | rule OK
+row 8: A='Guest 3' B='4' -> Booked | Booked 4 seats for Guest 3. Seats left: 8. | rule OK
+row 9: A='Guest 4' B='4' -> Booked | Booked 4 seats for Guest 4. Seats left: 4. | rule OK
+row 10: A='Madina' B='4' -> Booked | Booked 4 seats for Madina. Seats left: 0. | rule OK
+result/helper cells C6:I45 without a formula: 0 []
+== Case T4
+B1 capacity=20.0  B2 open=yes  B3 seats left=20  B4=Seats left: 20 of 20
+row 6: A='Madina' B='0' -> Rejected | Choose 1 to 4 seats. | rule R3
+result/helper cells C6:I45 without a formula: 0 []
+== Case T5
+B1 capacity=20.0  B2 open=yes  B3 seats left=20  B4=Seats left: 20 of 20
+row 6: A='Madina' B='5' -> Rejected | Choose 1 to 4 seats. | rule R3
+result/helper cells C6:I45 without a formula: 0 []
+== Case T6
+B1 capacity=20.0  B2 open=yes  B3 seats left=20  B4=Seats left: 20 of 20
+row 6: A='Madina' B='2.5' -> Rejected | Choose 1 to 4 seats. | rule R3
+result/helper cells C6:I45 without a formula: 0 []
+== Case T7
+B1 capacity=20.0  B2 open=yes  B3 seats left=20  B4=Seats left: 20 of 20
+row 6: A='   ' B='2' -> Rejected | Enter a name of 2 to 40 characters. | rule R2
+result/helper cells C6:I45 without a formula: 0 []
+== Case T8
+B1 capacity=20.0  B2 open=yes  B3 seats left=18  B4=Seats left: 18 of 20
+row 6: A='Aigerim' B='2' -> Booked | Booked 2 seats for Aigerim. Seats left: 18. | rule OK
+row 7: A='  aigerim  ' B='1' -> Rejected | This name already has a booking. | rule R4
+result/helper cells C6:I45 without a formula: 0 []
+== Case T9
+B1 capacity=20.0  B2 open=yes  B3 seats left=3  B4=Seats left: 3 of 20
+row 6: A='Guest 1' B='4' -> Booked | Booked 4 seats for Guest 1. Seats left: 16. | rule OK
+row 7: A='Guest 2' B='4' -> Booked | Booked 4 seats for Guest 2. Seats left: 12. | rule OK
+row 8: A='Guest 3' B='4' -> Booked | Booked 4 seats for Guest 3. Seats left: 8. | rule OK
+row 9: A='Guest 4' B='4' -> Booked | Booked 4 seats for Guest 4. Seats left: 4. | rule OK
+row 10: A='Guest 5' B='1' -> Booked | Booked 1 seat for Guest 5. Seats left: 3. | rule OK
+row 11: A='Daniyar' B='4' -> Rejected | Not enough seats: 3 left. | rule R5
+result/helper cells C6:I45 without a formula: 0 []
+== Case T10
+B1 capacity=20.0  B2 open=no  B3 seats left=20  B4=Seats left: 20 of 20
+row 6: A='Madina' B='2' -> Rejected | Booking is closed. | rule R1
+result/helper cells C6:I45 without a formula: 0 []
+== Results
+Case | Starting state | Name as typed | Seats as typed | Status | Message | Seats left before | Seats left after | Bookings before | Bookings after
+T1 | S0 | Aigerim | 2 | Booked | Booked 2 sea...(43 characters) | 20 | 18 | 0 | 1
+T2 | S0 | Daniyar | 1 | Booked | Booked 1 sea...(42 characters) | 20 | 19 | 0 | 1
+T3 | S16 | Madina | 4 | Booked | Booked 4 sea...(41 characters) | 4 | 0 | 4 | 5
+T4 | S0 | Madina | 0 | Rejected | Choose 1 to 4 seats. | 20 | 20 | 0 | 0
+T5 | S0 | Madina | 5 | Rejected | Choose 1 to 4 seats. | 20 | 20 | 0 | 0
+T6 | S0 | Madina | 2.5 | Rejected | Choose 1 to 4 seats. | 20 | 20 | 0 | 0
+T7 | S0 |     | 2 | Rejected | Enter a name of 2 to 40 characters. | 20 | 20 | 0 | 0
+T8 | S1 |   aigerim   | 1 | Rejected | This name already has a booking. | 18 | 18 | 1 | 1
+T9 | S17 | Daniyar | 4 | Rejected | Not enough seats: 3 left. | 3 | 3 | 5 | 5
+T10 | SC | Madina | 2 | Rejected | Booking is closed. | 20 | 20 | 0 | 0
+formula cells in Results C2:J11: 80 of 80

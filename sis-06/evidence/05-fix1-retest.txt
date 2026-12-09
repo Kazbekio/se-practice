@@ -1,0 +1,29 @@
+$ cd sis-06/code && node run-cases.mjs; echo exit=$?    # 2026-12-07 18:55 +0500, after fix 1
+EventSeats test cases - Node v22.22.1
+T1  S0  name="Aigerim" seats="2" -> Booked | Booked 2 seats for Aigerim. Seats left: 18. | seats left 20 -> 18 of 20 | bookings 0 -> 1 | matches expected
+T2  S0  name="Daniyar" seats="1" -> Booked | Booked 1 seat for Daniyar. Seats left: 19. | seats left 20 -> 19 of 20 | bookings 0 -> 1 | matches expected
+T3  S16 name="Madina" seats="4" -> Booked | Booked 4 seats for Madina. Seats left: 0. | seats left 4 -> 0 of 20 | bookings 4 -> 5 | matches expected
+T4  S0  name="Madina" seats="0" -> Rejected | Choose 1 to 4 seats. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | matches expected
+T5  S0  name="Madina" seats="5" -> Rejected | Choose 1 to 4 seats. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | matches expected
+T6  S0  name="Madina" seats="2.5" -> Rejected | Choose 1 to 4 seats. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | matches expected
+T7  S0  name="   " seats="2" -> Rejected | Enter a name of 2 to 40 characters. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | matches expected
+T8  S1  name="  aigerim  " seats="1" -> Rejected | This name already has a booking. | seats left 18 -> 18 of 20 | bookings 1 -> 1 | matches expected
+T9  S17 name="Daniyar" seats="4" -> Rejected | Not enough seats: 3 left. | seats left 3 -> 3 of 20 | bookings 5 -> 5 | matches expected
+T10 SC  name="Madina" seats="2" -> Rejected | Booking is closed. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | matches expected
+10 of 10 cases match the expected result
+exit=0
+
+$ (mutant C from finding 4: R3 message changed to "Choose 1 to 4 seat." in a scratch copy) node run-cases.mjs; echo exit=$?
+EventSeats test cases - Node v22.22.1
+T1  S0  name="Aigerim" seats="2" -> Booked | Booked 2 seats for Aigerim. Seats left: 18. | seats left 20 -> 18 of 20 | bookings 0 -> 1 | matches expected
+T2  S0  name="Daniyar" seats="1" -> Booked | Booked 1 seat for Daniyar. Seats left: 19. | seats left 20 -> 19 of 20 | bookings 0 -> 1 | matches expected
+T3  S16 name="Madina" seats="4" -> Booked | Booked 4 seats for Madina. Seats left: 0. | seats left 4 -> 0 of 20 | bookings 4 -> 5 | matches expected
+T4  S0  name="Madina" seats="0" -> Rejected | Choose 1 to 4 seat. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | DIFFERENT: message, expected "Choose 1 to 4 seats."
+T5  S0  name="Madina" seats="5" -> Rejected | Choose 1 to 4 seat. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | DIFFERENT: message, expected "Choose 1 to 4 seats."
+T6  S0  name="Madina" seats="2.5" -> Rejected | Choose 1 to 4 seat. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | DIFFERENT: message, expected "Choose 1 to 4 seats."
+T7  S0  name="   " seats="2" -> Rejected | Enter a name of 2 to 40 characters. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | matches expected
+T8  S1  name="  aigerim  " seats="1" -> Rejected | This name already has a booking. | seats left 18 -> 18 of 20 | bookings 1 -> 1 | matches expected
+T9  S17 name="Daniyar" seats="4" -> Rejected | Not enough seats: 3 left. | seats left 3 -> 3 of 20 | bookings 5 -> 5 | matches expected
+T10 SC  name="Madina" seats="2" -> Rejected | Booking is closed. | seats left 20 -> 20 of 20 | bookings 0 -> 0 | matches expected
+7 of 10 cases match the expected result
+exit=1

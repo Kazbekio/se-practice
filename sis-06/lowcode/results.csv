@@ -1,0 +1,11 @@
+Case,Starting state,Name as typed,Seats as typed,Status,Message,Seats left before,Seats left after,Bookings before,Bookings after
+T1,S0,Aigerim,2,Booked,Booked 2 seats for Aigerim. Seats left: 18.,20,18,0,1
+T2,S0,Daniyar,1,Booked,Booked 1 seat for Daniyar. Seats left: 19.,20,19,0,1
+T3,S16,Madina,4,Booked,Booked 4 seats for Madina. Seats left: 0.,4,0,4,5
+T4,S0,Madina,0,Rejected,Choose 1 to 4 seats.,20,20,0,0
+T5,S0,Madina,5,Rejected,Choose 1 to 4 seats.,20,20,0,0
+T6,S0,Madina,2.5,Rejected,Choose 1 to 4 seats.,20,20,0,0
+T7,S0,   ,2,Rejected,Enter a name of 2 to 40 characters.,20,20,0,0
+T8,S1,  aigerim  ,1,Rejected,This name already has a booking.,18,18,1,1
+T9,S17,Daniyar,4,Rejected,Not enough seats: 3 left.,3,3,5,5
+T10,SC,Madina,2,Rejected,Booking is closed.,20,20,0,0

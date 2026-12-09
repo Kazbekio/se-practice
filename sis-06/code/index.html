@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>EventSeats — Board Games Evening</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <main>
+    <h1>EventSeats</h1>
+    <p class="event">Board Games Evening · a fictional sample event · capacity 20</p>
+    <p id="counter" class="counter">Seats left: 20 of 20</p>
+
+    <form id="booking-form" novalidate>
+      <label for="name">Name</label>
+      <input id="name" name="name" type="text" autocomplete="off">
+      <label for="seats">Seats (1 to 4)</label>
+      <input id="seats" name="seats" type="text" inputmode="numeric" autocomplete="off">
+      <button type="submit">Book seats</button>
+    </form>
+
+    <section class="result" aria-live="polite">
+      <p>Status: <strong id="status">-</strong></p>
+      <p id="message"></p>
+    </section>
+
+    <h2>Bookings</h2>
+    <ol id="bookings"></ol>
+
+    <fieldset class="organizer">
+      <legend>Organizer setting</legend>
+      <label><input id="booking-open" type="checkbox" checked> Booking open</label>
+    </fieldset>
+  </main>
+</body>
+</html>

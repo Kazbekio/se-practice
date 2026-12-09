@@ -1,0 +1,30 @@
+$ python3 tests/check_sis.py    # 2026-12-07 18:29 +0500, commit dee25e3, untouched template
+SIS #06 - code-based vs low-code: agentic review and security
+
+ERROR  C1   code/: source files and a README with the run commands                                          code/ is empty or missing - the code-based implementation goes there (README section 6)
+ERROR  C2   code/ and lowcode/ are clean: no .env, dependencies, nested .git or keys; code/ under 10 MB     nothing to check until code/ holds the implementation
+ERROR  C3   lowcode/: an export, or a README saying why there is none                                       lowcode/ is empty - the export, or a README.md saying why none exists (README section 7)
+FAIL   E1   evidence/: a real screenshot of the code-based version (code-...)                               no evidence/code-....png of the code-based version working
+FAIL   E2   evidence/: a real screenshot of the low-code version (lowcode-...)                              no evidence/lowcode-....png of the low-code version working
+FAIL   L1   report 1: application, feature, starting version, stacks, assistant, model, environment         section 1 needs: the application, the feature, the starting version, the code-based stack, the low-code platform, the assistant, the exact model, the environment
+FAIL   L2   report 2.1: user, problem, feature and scope, 150-250 words                                     section 2.1: 0 words, the task asks for 150-250
+FAIL   L3   report 2.2: 4-6 acceptance criteria with kinds, invalid input and failure included              section 2.2: 4-6 criteria with a kind and how you check each (found 0); one of kind `invalid input`; one of kind `failure`
+FAIL   L4   report 2.3: the contract and 3+ examples with expected results                                  section 2.3 needs: inputs, outputs, rules, error feedback, 3+ example rows with the expected result (found 0)
+FAIL   L5   report 3: validation, logic and output in code/ files; run commands; prompts, edits, decisions  section 3.1: input validation, its file and what it does; 3.1: core logic, its file and what it does; 3.1: user-facing output, its file and what it does
+FAIL   L6   report 4: a free platform, the configuration, restrictions, what is simulated                   section 4.1: platform; 4.1: plan; 4.1: built-in ai
+FAIL   L7   report 5: 8+ cases in the five categories, both sides, honest verdicts                          section 5: 0 complete cases, 8 needed; no case of category normal, boundary, invalid, repeated, error
+FAIL   L8   report 6.1: a read-only review prompt naming the five areas, and the answer                     section 6.1: how it could make no changes, and what it was given (10+ words); the prompt as sent (15+ words); the answer (50+ words)
+FAIL   L9   report 6.2: 5+ findings, each checked and labelled                                              section 6.2: 0 complete findings, 5 needed
+FAIL   L10  report 6.3-6.4: two confirmed findings fixed, diffs and re-tests                                section 6.3: the finding number (**Finding:** #1), or not feasible and why (15+ words); 6.4: the finding number (**Finding:** #1), or not feasible and why (15+ words)
+FAIL   L11  report 7.1-7.2: the threat model and the five inspection areas                                  section 7.1: 4+ words for assets, trust boundaries, attack surfaces, likely misuse; 7.2: what you inspected, ok / issue / n/a, and the evidence for input / output, injection, permissions, public sharing, secrets
+FAIL   L12  report 7.3-7.4: SAST, DAST, SCA; agent permissions and prompt injection                         section 7.3: SAST explained (5+ words), what you applied and the result; 7.3: DAST explained (5+ words), what you applied and the result; 7.3: SCA explained (5+ words), what you applied and the result; 7.4: agent permissions and prompt injection, 30+ words (found 0)
+FAIL   L13  report 8.1: minutes per phase, for both versions                                                section 8.1: whole minutes for both versions in setup, implementation, debugging, testing
+FAIL   L14  report 8.2-8.3: the six-row matrix, pass counts as in 5; the selection                          section 8.2: test pass count for both, with evidence; 8.2: customization for both, with evidence; 8.2: maintainability for both, with evidence
+FAIL   L15  report 9: the summary and a release decision that follows the rule                              section 9.1: confirmed defects, fixes, remaining limitations, residual security risks; 9.2: one decision after **Decision:** - Ready, Ready with conditions or Not ready; 9.2: the justification, 30+ words (found 0)
+FAIL   L16  report 10: the reflection, 150-200 words, and the next improvement                              section 10: 0 words, the task asks for 150-200; one improvement after **Next improvement:** (5+ words)
+FAIL   L17  report 11: 2+ complete AI exchanges                                                             section 11: 0 complete exchanges (all seven rows), 2 needed
+------------------------------------------------------------------------------
+SUMMARY pass=0 fail=19 error=3   (22 checks)
+Every FAIL or ERROR you keep goes in report.md section 11.3 and in submission.yml known_fails.
+One you report and explain costs you nothing. One you hide costs the whole criterion.
+exit=1

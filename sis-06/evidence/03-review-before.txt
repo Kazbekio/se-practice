@@ -1,0 +1,12 @@
+$ git status --short; git rev-parse --short HEAD; sha256sum code/*    # 2026-12-07 18:46:53 +0500, before the review
+?? evidence/03-review-before.txt
+?? evidence/ai/
+04ab6a7
+20b6260b1f6864217b6ccf3591787b6ff424e5c4803d8f89f553a673c51f8f59  code/index.html
+8328eec618383f03bc36e328089ec8bb69fbea3e364f249eda4b47a4ae3fd88d  code/logic.js
+e315e2174328e331b2d8c25492193213827d612eecb2e8111999714728b013d9  code/main.js
+c446557c6eaba19ba89d06b39c6890315daeae01df5c8c8e58b27f012355839b  code/README.md
+61946d9220c3772439677dabc43754f189e2bb42d3c011579916373ef22624a6  code/render.js
+02f0cf024d897273ef50eee0942fbcf8ef1796b54847c52d2ed5a6f8ec0a6f51  code/run-cases.mjs
+d93b1df95b29121fd154b64ea013d39b642a8b667fab8eacd2ae6fd80aab45de  code/style.css
+45b3839191f8c7013302ea7233130f4bfb30eb0edacc716699fa5872e286ecda  code/validate.js

@@ -790,8 +790,10 @@ All ten test cases (T1–T10) pass and critical fixes for Finding 4 (automated e
      confirmed by T5). It also claimed the counter could go negative; T7 showed it cannot." -->
 
 <!-- Write your reflection below this line -->
+AI significantly accelerated early prototyping, helping draft the initial event-booking logic, structure the ten test cases (T1–T10), and compare the code-based and low-code implementations across security and portability criteria. However, several AI-generated suggestions and review outputs proved inaccurate or incomplete. Specifically, review claim 9 was unsupported by the actual codebase, and the initial test harness did not fail with exit code 1 on output mismatches (Finding 4) or enforce type validation in createEvent (Finding 7). AI also overlooked subtle edge cases such as Unicode whitespace and NFD normalization bypassing duplicate booking checks in R4 (Finding 1) and REGEXMATCH breaking when exported to .xlsx. Therefore, I independently verified every requirement by executing the test runner locally, inspecting git diffs against the 3,360 duplicated spreadsheet formulas, probing boundary inputs like emoji lengths, missing #status anchors, and unknown messageFor codes, and confirming all fixes prior to commit cc58846. Treating AI as a fast drafting assistant while personally validating edge cases and release risks prevented false assumptions from shipping.
 
-**Next improvement:**
+**Next improvement:** Normalize Unicode whitespace and NFD strings before R4 checks, and add unit tests for unknown messageFor codes.
+
 
 ---
 

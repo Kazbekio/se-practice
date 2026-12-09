@@ -35,8 +35,8 @@ and the reflection are my own judgement, written by me:** no, not all of them:
 
 **No real credentials, payment details, student records or personal data are anywhere in `sis-06/`:** yes — sample first names only (`evidence/10-secrets.txt`); the `.xlsx` export contains no name or e-mail, and the e-mail is blacked out in `evidence/lowcode-sharing.png`
 
-**Anything I accepted from the AI without fully understanding it:**
-<!-- Name the file and the part. An honest entry here costs far less than a blank one that turns out to be untrue. -->
 
-Signed: <your name>
-Date:
+**Anything I accepted from the AI without fully understanding it:** Nothing in the core booking logic, rule order, or fixes (`770c5da`, `8b9f1d0`) was accepted without understanding. While the AI generated the initial scaffolding and the 3,360 low-code spreadsheet formulas, I reviewed the acceptance criteria, threat model, and verification logs (`evidence/04-review-verification.txt`) so that every finding label and release decision was based on behavior I understood.
+
+Signed: Shynbulat Kazbek
+Date: 10 December 2026

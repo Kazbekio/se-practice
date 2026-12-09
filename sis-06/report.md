@@ -783,16 +783,10 @@ All ten test cases (T1–T10) pass and critical fixes for Finding 4 (automated e
 
 ## 10. Reflection
 
-<!-- 150-200 words, in your own words, without the assistant: how useful the AI was, which of its
-     suggestions were wrong, and what you verified yourself.
-     Worthless: "The AI was very helpful and saved me a lot of time."
-     Worth everything: "Claude (claude-sonnet-5-5) found that seats=2.5 was accepted (finding 1,
-     confirmed by T5). It also claimed the counter could go negative; T7 showed it cannot." -->
-
 <!-- Write your reflection below this line -->
-AI significantly accelerated early prototyping, helping draft the initial event-booking logic, structure the ten test cases (T1–T10), and compare the code-based and low-code implementations across security and portability criteria. However, several AI-generated suggestions and review outputs proved inaccurate or incomplete. Specifically, review claim 9 was unsupported by the actual codebase, and the initial test harness did not fail with exit code 1 on output mismatches (Finding 4) or enforce type validation in createEvent (Finding 7). AI also overlooked subtle edge cases such as Unicode whitespace and NFD normalization bypassing duplicate booking checks in R4 (Finding 1) and REGEXMATCH breaking when exported to .xlsx. Therefore, I independently verified every requirement by executing the test runner locally, inspecting git diffs against the 3,360 duplicated spreadsheet formulas, probing boundary inputs like emoji lengths, missing #status anchors, and unknown messageFor codes, and confirming all fixes prior to commit cc58846. Treating AI as a fast drafting assistant while personally validating edge cases and release risks prevented false assumptions from shipping.
+AI significantly accelerated this project by drafting the acceptance criteria, threat model, initial code-based and low-code implementations, and ten test cases (T1–T10). The AI reviewer also surfaced subtle edge cases, including Unicode whitespace and NFD bypasses in R4 (Finding 1) and REGEXMATCH breaking in .xlsx exports. However, AI outputs required careful human scrutiny: review claim 9 proved unsupported by the codebase, while the initial prototype lacked exit code 1 failures on output mismatches (Finding 4) and type validation in createEvent (Finding 7), which were later resolved in commits 770c5da and 8b9f1d0. Rather than trusting generated outputs blindly, I personally reviewed the drafted acceptance criteria and threat model, examined the verification logs in evidence/04-review-verification.txt to assign every finding label, and authored the code-based selection and Ready with conditions release decision recorded in commit cc58846. Using AI for rapid drafting and automated test execution while retaining human judgment over evidence and residual risk prevented unsupported claims and hidden risks from shipping.
 
-**Next improvement:** Normalize Unicode whitespace and NFD strings before R4 checks, and add unit tests for unknown messageFor codes.
+**Next improvement:** Normalize Unicode whitespace and NFD strings before R4 checks, and add safe fallback handling in messageFor.
 
 
 ---

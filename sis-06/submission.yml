@@ -13,20 +13,20 @@ schema: 1
 assignment: "sis-06"            # do not edit
 
 student:
-  name:                         # as in the university register
-  student_id:                   # e.g. 00X000000
-  group:                        # your group code, as in the timetable
-  github:                       # username only, not a URL
+  name: "Shynbulat Kazbek"      # as in the university register
+  student_id: "24B032123"       # e.g. 00X000000
+  group: "Monday 16:00 - 19:00" # your group code, as in the timetable
+  github: "Kazbekio"            # username only, not a URL
 
 assistant:
-  tool:                         # the assistant you worked with, e.g. ChatGPT (web), Claude Code, Bolt.new
-  model:                        # exactly as in report.md section 1, or: not displayed
+  tool: "Claude Code (VS Code extension)"  # the assistant you worked with, e.g. ChatGPT (web), Claude Code, Bolt.new
+  model: "claude-opus-5-5"      # exactly as in report.md section 1, or: not displayed
 
 app:                            # exactly as in report.md section 1
-  name:                         # the application's name
-  language:                     # the code-based version's main language, e.g. javascript, python
-  lowcode_platform:             # e.g. Google Sheets, Glide, AppSheet, Airtable
-  starting_version:             # new | the commit hash of the unchanged starting version
+  name: "EventSeats"            # the application's name
+  language: "javascript"        # the code-based version's main language, e.g. javascript, python
+  lowcode_platform: "Google Sheets"  # e.g. Google Sheets, Glide, AppSheet, Airtable
+  starting_version: "new"       # new | the commit hash of the unchanged starting version
 
 counts:                         # the checker prints these under --json "measured"
   test_cases:                   # rows in report.md section 5

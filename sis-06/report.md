@@ -2,7 +2,7 @@
 
 **Name:** Shynbulat Kazbek
 **Group:** Monday 16:00 - 19:00
-**Date:**
+**Date:** 10 December 2026
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
 grader find your answers by them. You can add rows to any table, but never remove its header.
@@ -151,10 +151,10 @@ page does not have (`evidence/code-browser-server.log`); it does not affect the 
 
 | | |
 | --- | --- |
-| Platform | |
-| Plan (`free` and its name) | |
-| Built-in AI used? (`no` / `yes`: what it generated) | |
-| Export in `lowcode/` (the file names, or `none`: see `lowcode/README.md`) | |
+| Platform | Google Sheets (docs.google.com), formulas only: no Google Forms, no Apps Script, no add-ons. The spreadsheet `EventSeats` was built on 10 Dec 2026 by Claude Code through Claude in Chrome in my signed-in Chrome, on my request |
+| Plan (`free` and its name) | free: a personal Google account, no paid Google Workspace plan |
+| Built-in AI used? (`no` / `yes`: what it generated) | no. The Gemini side panel was closed, and its suggestion chips ("Проанализировать эти данные", "Преобразовать в таблицу") were dismissed without being used. Every formula comes from Claude Code, outside the platform (`evidence/lowcode-make-xlsx.py`) |
+| Export in `lowcode/` (the file names, or `none`: see `lowcode/README.md`) | `lowcode/eventseats-google-export.xlsx` (Файл → Скачать → Microsoft Excel, all 13 tabs, downloaded 01:23 on 10 Dec 2026); `lowcode/results.csv` (the `Results` tab as CSV). `lowcode/eventseats-import.xlsx` is the workbook prepared before the build; its contents were pasted into Sheets tab by tab (§4.3) |
 
 ### 4.2 Configuration
 
@@ -162,22 +162,37 @@ How each part of the contract (§2.3) is configured in the builder.
 
 | Part | How I configured it |
 | --- | --- |
-| Inputs | |
-| Rules | |
-| Outputs | |
-| Sample data | |
-| Expressions | |
+| Inputs | Tab `Requests`: one request per row, rows 6–45. Column A is Name and column B is Seats; both are formatted as plain text, so `2.5`, `4abc` and ` 2 ` reach the rules unchanged. The organizer settings are B1 (capacity `20`) and B2 (booking open, `yes` or `no`) |
+| Rules | Helper columns, one formula per row: E clean name `TRIM(A6&"")`; I seats valid (digits only, then 1–4); G seats left before this row `$B$1-SUM(F$6:F(r-1))`; H the first broken rule, checked in the contract's order R1 → R2 → R3 → R4 → R5 (or `OK`); F booked seats (the seats if H is `OK`, else 0). A rejected row books 0 seats, so it changes nothing |
+| Outputs | C Status (`Booked` or `Rejected`) and D Message (the five messages of §2.3 word for word, or `Booked N seat(s) for <name>. Seats left: N.`) in the same row; B3 seats left `B1-SUM(F6:F45)` and B4 the counter `Seats left: N of 20` |
+| Sample data | `Requests` rows 6–9: Aigerim 2, Daniyar 1, Madina 4 (booked) and `  aigerim  ` 1 (rejected, R4); row 10 is the `=1+1` probe of §7.2. Tabs `Case T1`–`Case T10` are copies of `Requests` holding only one case: the rows above the case row build the starting state (S1: Aigerim 2; S16: Guest 1–4 with 4 each; S17: S16 plus Guest 5 with 1), and SC is B2 = `no`. Tab `Results` reads each case row with formulas (`='Case T3'!D10`, `COUNTIF('Case T3'!F6:F9,">0")`); tab `DAST` holds the hostile inputs |
+| Expressions | H: `IF(AND(A7="",B7=""),"",IF($B$2<>"yes","R1",IF(OR(LEN(E7)<2,LEN(E7)>40),"R2",IF(NOT(I7),"R3",IF(SUMPRODUCT((F$6:F6>0)*(LOWER(E$6:E6)=LOWER(E7)))>0,"R4",IF(VALUE(TRIM(B7))>G7,"R5","OK"))))))`; I: `IF(REGEXMATCH(TRIM(B7)&"","^[0-9]+$"),AND(VALUE(TRIM(B7))>=1,VALUE(TRIM(B7))<=4),FALSE)`; D: a nested `IF` on H that returns the message, with `"Not enough seats: "&G7&" left."` for R5. The export check found a formula in every one of the 280 cells C6:I45 on each of the 12 request tabs and in all 80 result cells of `Results` (`evidence/11-lowcode-export-check.txt`) |
 
 ### 4.3 Restrictions and workarounds
 
 | Restriction | Workaround |
 | --- | --- |
-| | |
+| The agent cannot use the file picker of Файл → Импорт → Загрузка (an operating-system dialog), so the prepared `.xlsx` could not be uploaded | Claude Code pasted the same content tab by tab with a paste event on the page (tab-separated text from the generator); the formulas were then entered and computed by Sheets as usual |
+| Pasting trims spaces at both ends of a cell, so `   ` (T7), `  aigerim  ` (T8) and ` 2 ` (DAST) would lose them | those cells were typed with the keyboard instead; the export shows them with their spaces (`results.csv`, rows T7 and T8) |
+| The new spreadsheet's locale was Russia (`;` between arguments, comma as the decimal sign) | Файл → Настройки → Региональные настройки set to United States, so the English formulas and `2.5` behave as in §2.3 |
+| Sheets has no submit button and no per-person view: everyone sees and can edit every row | one row is one request and its result appears in C and D of the same row; each test case gets its own tab, so cases cannot change each other |
+| A value typed with the keyboard that starts with `=` becomes a formula even in a plain-text cell (§7.2) | none applied; recorded as an issue in §7.2 and §9.1 |
 
 ### 4.4 Incomplete, mocked or simulated
 
 <!-- Everything in the low-code version that is incomplete, mocked or simulated, clearly labelled.
      "None" only if it is true. Write below this line -->
+
+- **Simulated or mocked:** none. Every Status, Message, seats-left and counter value in the case tabs, in
+  `Results` and in `DAST` is computed by Google Sheets formulas. Nothing was typed into a result cell;
+  `evidence/11-lowcode-export-check.txt` lists 0 result cells without a formula.
+- **Starting states** S1, S16 and S17 are real earlier requests in the rows above the case row, going
+  through the same formulas, not values typed into the counter.
+- **Incomplete:** there is no form for students and no organizer role. A student would type straight
+  into the sheet, and anyone with edit access could change B1, B2, the formulas or other rows. The
+  spreadsheet is not shared with anyone (Доступ ограничен), so for now only the owner can use it.
+- `Requests` row 10 keeps the `=1+1` probe of §7.2, so that tab shows one more rejected row than the
+  sample data above.
 
 ---
 
@@ -194,16 +209,16 @@ bookings (20 left). Every case starts from its own state, so one result cannot c
 
 | ID | Category | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | normal | S0; name `Aigerim`, seats `2` | `Booked`, `Booked 2 seats for Aigerim. Seats left: 18.`, counter 18 of 20 | `Booked`, `Booked 2 seats for Aigerim. Seats left: 18.`, counter 20 → 18, bookings 0 → 1 (Node and browser) | PASS | | |
-| T2 | boundary | S0; name `Daniyar`, seats `1` (the first allowed value) | `Booked`, `Booked 1 seat for Daniyar. Seats left: 19.`, counter 19 of 20 | `Booked`, `Booked 1 seat for Daniyar. Seats left: 19.`, counter 20 → 19, bookings 0 → 1 (Node and browser) | PASS | | |
-| T3 | boundary | S16; name `Madina`, seats `4` (the last allowed value, and the last 4 seats) | `Booked`, `Booked 4 seats for Madina. Seats left: 0.`, counter 0 of 20 | `Booked`, `Booked 4 seats for Madina. Seats left: 0.`, counter 4 → 0, bookings 4 → 5 (Node and browser) | PASS | | |
-| T4 | boundary | S0; name `Madina`, seats `0` (one below the first allowed value) | `Rejected`, `Choose 1 to 4 seats.`, counter stays 20 | `Rejected`, `Choose 1 to 4 seats.`, counter 20 → 20, bookings 0 → 0 (Node and browser) | PASS | | |
-| T5 | boundary | S0; name `Madina`, seats `5` (one above the last allowed value) | `Rejected`, `Choose 1 to 4 seats.`, counter stays 20 | `Rejected`, `Choose 1 to 4 seats.`, counter 20 → 20, bookings 0 → 0 (Node and browser) | PASS | | |
-| T6 | invalid | S0; name `Madina`, seats `2.5` | `Rejected`, `Choose 1 to 4 seats.`, counter stays 20 | `Rejected`, `Choose 1 to 4 seats.`, counter 20 → 20, bookings 0 → 0 (Node and browser) | PASS | | |
-| T7 | invalid | S0; name of three spaces only, seats `2` | `Rejected`, `Enter a name of 2 to 40 characters.`, counter stays 20 | `Rejected`, `Enter a name of 2 to 40 characters.`, counter 20 → 20, bookings 0 → 0 (Node and browser) | PASS | | |
-| T8 | repeated | S1; name `aigerim` with two spaces at each end, seats `1` (a second booking by the same person) | `Rejected`, `This name already has a booking.`, counter stays 18 | `Rejected`, `This name already has a booking.`, counter 18 → 18, bookings 1 → 1 (Node and browser) | PASS | | |
-| T9 | error | S17; name `Daniyar`, seats `4` | `Rejected`, `Not enough seats: 3 left.`, counter stays 3 | `Rejected`, `Not enough seats: 3 left.`, counter 3 → 3, bookings 5 → 5 (Node and browser) | PASS | | |
-| T10 | error | SC; name `Madina`, seats `2` | `Rejected`, `Booking is closed.`, counter stays 20 | `Rejected`, `Booking is closed.`, counter 20 → 20, bookings 0 → 0 (Node and browser) | PASS | | |
+| T1 | normal | S0; name `Aigerim`, seats `2` | `Booked`, `Booked 2 seats for Aigerim. Seats left: 18.`, counter 18 of 20 | `Booked`, `Booked 2 seats for Aigerim. Seats left: 18.`, counter 20 → 18, bookings 0 → 1 (Node and browser) | TODO | `Booked`, `Booked 2 seats for Aigerim. Seats left: 18.`, counter 20 → 18, bookings 0 → 1 (Google Sheets formulas: tab `Case T1` row 6, `Results`) | TODO |
+| T2 | boundary | S0; name `Daniyar`, seats `1` (the first allowed value) | `Booked`, `Booked 1 seat for Daniyar. Seats left: 19.`, counter 19 of 20 | `Booked`, `Booked 1 seat for Daniyar. Seats left: 19.`, counter 20 → 19, bookings 0 → 1 (Node and browser) | TODO | `Booked`, `Booked 1 seat for Daniyar. Seats left: 19.`, counter 20 → 19, bookings 0 → 1 (Google Sheets formulas: tab `Case T2` row 6, `Results`) | TODO |
+| T3 | boundary | S16; name `Madina`, seats `4` (the last allowed value, and the last 4 seats) | `Booked`, `Booked 4 seats for Madina. Seats left: 0.`, counter 0 of 20 | `Booked`, `Booked 4 seats for Madina. Seats left: 0.`, counter 4 → 0, bookings 4 → 5 (Node and browser) | TODO | `Booked`, `Booked 4 seats for Madina. Seats left: 0.`, counter 4 → 0, bookings 4 → 5 (Google Sheets formulas: tab `Case T3` row 10, `Results`) | TODO |
+| T4 | boundary | S0; name `Madina`, seats `0` (one below the first allowed value) | `Rejected`, `Choose 1 to 4 seats.`, counter stays 20 | `Rejected`, `Choose 1 to 4 seats.`, counter 20 → 20, bookings 0 → 0 (Node and browser) | TODO | `Rejected`, `Choose 1 to 4 seats.`, counter 20 → 20, bookings 0 → 0 (Google Sheets formulas: tab `Case T4` row 6, `Results`) | TODO |
+| T5 | boundary | S0; name `Madina`, seats `5` (one above the last allowed value) | `Rejected`, `Choose 1 to 4 seats.`, counter stays 20 | `Rejected`, `Choose 1 to 4 seats.`, counter 20 → 20, bookings 0 → 0 (Node and browser) | TODO | `Rejected`, `Choose 1 to 4 seats.`, counter 20 → 20, bookings 0 → 0 (Google Sheets formulas: tab `Case T5` row 6, `Results`) | TODO |
+| T6 | invalid | S0; name `Madina`, seats `2.5` | `Rejected`, `Choose 1 to 4 seats.`, counter stays 20 | `Rejected`, `Choose 1 to 4 seats.`, counter 20 → 20, bookings 0 → 0 (Node and browser) | TODO | `Rejected`, `Choose 1 to 4 seats.`, counter 20 → 20, bookings 0 → 0 (Google Sheets formulas: tab `Case T6` row 6, `Results`) | TODO |
+| T7 | invalid | S0; name of three spaces only, seats `2` | `Rejected`, `Enter a name of 2 to 40 characters.`, counter stays 20 | `Rejected`, `Enter a name of 2 to 40 characters.`, counter 20 → 20, bookings 0 → 0 (Node and browser) | TODO | `Rejected`, `Enter a name of 2 to 40 characters.`, counter 20 → 20, bookings 0 → 0 (Google Sheets formulas: tab `Case T7` row 6, `Results`) | TODO |
+| T8 | repeated | S1; name `aigerim` with two spaces at each end, seats `1` (a second booking by the same person) | `Rejected`, `This name already has a booking.`, counter stays 18 | `Rejected`, `This name already has a booking.`, counter 18 → 18, bookings 1 → 1 (Node and browser) | TODO | `Rejected`, `This name already has a booking.`, counter 18 → 18, bookings 1 → 1 (Google Sheets formulas: tab `Case T8` row 7, `Results`) | TODO |
+| T9 | error | S17; name `Daniyar`, seats `4` | `Rejected`, `Not enough seats: 3 left.`, counter stays 3 | `Rejected`, `Not enough seats: 3 left.`, counter 3 → 3, bookings 5 → 5 (Node and browser) | TODO | `Rejected`, `Not enough seats: 3 left.`, counter 3 → 3, bookings 5 → 5 (Google Sheets formulas: tab `Case T9` row 11, `Results`) | TODO |
+| T10 | error | SC; name `Madina`, seats `2` | `Rejected`, `Booking is closed.`, counter stays 20 | `Rejected`, `Booking is closed.`, counter 20 → 20, bookings 0 → 0 (Node and browser) | TODO | `Rejected`, `Booking is closed.`, counter 20 → 20, bookings 0 → 0 (Google Sheets formulas: tab `Case T10` row 6, `Results`) | TODO |
 
 ---
 
@@ -384,16 +399,16 @@ F1–F8; the invisible characters are written there as escapes such as `\u00a0`)
 
 | # | Finding (short) | Area | What I opened or ran | Label | Evidence or why not |
 | --- | --- | --- | --- | --- | --- |
-| 1 | R4 (one booking per name) can be passed with look-alike names: a no-break space, a tab, a zero-width space or a decomposed accent | correctness | the reviewer's checks with explicit escapes (F1) | confirmed | `code/validate.js:11-16` splits only on U+0020 and `code/logic.js:20-22` compares only lower case: with `Aigerim` booked, `Aigerim` plus U+00A0, a tab or U+200B is `Booked`; an NFD `Aigérim` after an NFC `Aigérim` is `Booked`; two U+200B pass as a name. The code follows the contract's literal words ("spaces", "any characters"), so the gap is in §2.3 as well |
-| 2 | R2 counts UTF-16 code units, not characters | correctness | `validateName` with 1 and 40 emoji (F2) | confirmed | `code/validate.js:21` (`name.length`): one emoji passes (length 2) and 40 emoji fail. Latin and Cyrillic names, and T1–T10, are not affected |
-| 3 | The cases cannot catch a wrong rule order | testing | two mutants in a scratch copy of the code: R5 before R4, and R1 after R3 (F3) | confirmed | `code/run-cases.mjs:30-41`: both mutants print the same ten lines as the real code, because no case breaks two rules at once. A request that breaks R1 and R2 (closed, `A`, `9`) shows the difference: the mutant says `Enter a name of 2 to 40 characters.` |
-| 4 | The runner checks nothing and always exits 0 | testing | a mutant with the R3 message changed to `Choose 1 to 4 seat.`, then `grep` (F4) | confirmed | `code/run-cases.mjs:43-53` printed the wrong message for T4–T6 and `exit=0`; the file contains no expected values |
-| 5 | Limits and capacity are written in several places | maintainability | `grep` for the values (F5) | confirmed | `code/render.js:8-9` writes `2 to 40` and `1 to 4` by hand next to the constants in `code/validate.js:5-8`; the capacity 20 is in `code/main.js:6`, `code/run-cases.mjs:10` and `code/index.html:15-16` |
-| 6 | A missing page element breaks the page without any message, and a booking can be stored but not shown | failure handling | a fake page without `#status`, then a redraw through the organizer checkbox (F6, F6b) | confirmed | `code/main.js:25-27` stores the new state before `showResult` throws: the counter stayed `Seats left: 20 of 20`, and after a redraw it showed `18 of 20`. Only reachable if `index.html` is changed or broken |
-| 7 | `createEvent` accepts any type: `'no'` counts as open, and a missing capacity gives NaN | failure handling | the reviewer's command and the message the user would read (F7, F7b) | confirmed | `code/logic.js:7-9`: `createEvent(20, 'no')` books a request (R1 switched off); `createEvent(undefined, true)` books 4 seats and says `Seats left: NaN.` (R5 switched off). The page cannot reach it today, because `code/main.js` passes a constant and a checkbox value |
-| 8 | Reason codes are loose strings in three files, and an unknown code crashes `messageFor` | maintainability | `messageFor` with the code `duplicat` (F8) | confirmed | `code/render.js:22` throws `TypeError: ERRORS[result.reason] is not a function`; no wrong code exists in the code today |
-| 9 | "The browser part of the observed column in section 5 rests on manual checks with no recorded output" (a claim inside its finding 4) | testing | listed `evidence/` and opened the browser run | unsupported | the browser run is recorded by a script: `evidence/browser-cases.py`, `evidence/code-browser-run.json` (all ten cases) and the two screenshots. The reviewer was told to read only §2.3 and §5, so it could not see §3.3 |
-| 10 | Another site could show the page in a frame, and a DNS-rebinding page could read the files (its notes on the local server) | security | `curl -sI` against `python3 -m http.server` on 127.0.0.1 (end of the verification file) | plausible | no `X-Frame-Options` or `Content-Security-Policy` header is sent (seen), but I did not build a framing or DNS-rebinding page to prove an attack. The served files are the public source with no secrets |
+| 1 | R4 (one booking per name) can be passed with look-alike names: a no-break space, a tab, a zero-width space or a decomposed accent | correctness | the reviewer's checks with explicit escapes (F1) | TODO | `code/validate.js:11-16` splits only on U+0020 and `code/logic.js:20-22` compares only lower case: with `Aigerim` booked, `Aigerim` plus U+00A0, a tab or U+200B is `Booked`; an NFD `Aigérim` after an NFC `Aigérim` is `Booked`; two U+200B pass as a name. The code follows the contract's literal words ("spaces", "any characters"), so the gap is in §2.3 as well |
+| 2 | R2 counts UTF-16 code units, not characters | correctness | `validateName` with 1 and 40 emoji (F2) | TODO | `code/validate.js:21` (`name.length`): one emoji passes (length 2) and 40 emoji fail. Latin and Cyrillic names, and T1–T10, are not affected |
+| 3 | The cases cannot catch a wrong rule order | testing | two mutants in a scratch copy of the code: R5 before R4, and R1 after R3 (F3) | TODO | `code/run-cases.mjs:30-41`: both mutants print the same ten lines as the real code, because no case breaks two rules at once. A request that breaks R1 and R2 (closed, `A`, `9`) shows the difference: the mutant says `Enter a name of 2 to 40 characters.` |
+| 4 | The runner checks nothing and always exits 0 | testing | a mutant with the R3 message changed to `Choose 1 to 4 seat.`, then `grep` (F4) | TODO | `code/run-cases.mjs:43-53` printed the wrong message for T4–T6 and `exit=0`; the file contains no expected values |
+| 5 | Limits and capacity are written in several places | maintainability | `grep` for the values (F5) | TODO | `code/render.js:8-9` writes `2 to 40` and `1 to 4` by hand next to the constants in `code/validate.js:5-8`; the capacity 20 is in `code/main.js:6`, `code/run-cases.mjs:10` and `code/index.html:15-16` |
+| 6 | A missing page element breaks the page without any message, and a booking can be stored but not shown | failure handling | a fake page without `#status`, then a redraw through the organizer checkbox (F6, F6b) | TODO | `code/main.js:25-27` stores the new state before `showResult` throws: the counter stayed `Seats left: 20 of 20`, and after a redraw it showed `18 of 20`. Only reachable if `index.html` is changed or broken |
+| 7 | `createEvent` accepts any type: `'no'` counts as open, and a missing capacity gives NaN | failure handling | the reviewer's command and the message the user would read (F7, F7b) | TODO | `code/logic.js:7-9`: `createEvent(20, 'no')` books a request (R1 switched off); `createEvent(undefined, true)` books 4 seats and says `Seats left: NaN.` (R5 switched off). The page cannot reach it today, because `code/main.js` passes a constant and a checkbox value |
+| 8 | Reason codes are loose strings in three files, and an unknown code crashes `messageFor` | maintainability | `messageFor` with the code `duplicat` (F8) | TODO | `code/render.js:22` throws `TypeError: ERRORS[result.reason] is not a function`; no wrong code exists in the code today |
+| 9 | "The browser part of the observed column in section 5 rests on manual checks with no recorded output" (a claim inside its finding 4) | testing | listed `evidence/` and opened the browser run | TODO | the browser run is recorded by a script: `evidence/browser-cases.py`, `evidence/code-browser-run.json` (all ten cases) and the two screenshots. The reviewer was told to read only §2.3 and §5, so it could not see §3.3 |
+| 10 | Another site could show the page in a frame, and a DNS-rebinding page could read the files (its notes on the local server) | security | `curl -sI` against `python3 -m http.server` on 127.0.0.1 (end of the verification file) | TODO | no `X-Frame-Options` or `Content-Security-Policy` header is sent (seen), but I did not build a framing or DNS-rebinding page to prove an attack. The served files are the public source with no secrets |
 
 ### 6.3 The first fix
 
@@ -652,18 +667,18 @@ browser: 26.10.0.0 | page errors / console warnings: ['console error: Failed to 
 
 | Area | What I inspected | Result | Evidence |
 | --- | --- | --- | --- |
-| Input / output handling | | | |
-| Injection or XSS | | | |
-| Permissions | | | |
-| Public sharing | | | |
-| Secrets | | | |
+| Input / output handling | code: `validate.js` (space rules, R2, R3), `render.js` (output only through `textContent`) and the hostile inputs of the DAST run; low-code: the formulas in E, I and H and the same inputs in the `DAST` tab | issue | both versions reject the 10,000-character name (R2), `-1`, `4abc` and an empty seats value (R3), and book ` 2 ` as 2 (`evidence/08-dast-browser.txt`; `evidence/11-lowcode-export-check.txt`, tab `DAST` rows 7–12). The issue is in the code version: look-alike names pass R4 and emoji are counted twice (findings 1 and 2, `evidence/04-review-verification.txt`). The Sheets formulas were not tried with look-alike characters |
+| Injection or XSS | code: every place text reaches the page (grep, ESLint with `no-unsanitized`) and two script names in the browser; low-code: `<script>alert(1)</script>` and `=1+1` as a name, both pasted (`DAST` tab) and typed (`Requests` A10) | issue | code: 0 dialogs and 0 new elements, the name is shown as text, and the CSP allows only `'self'` (`evidence/07-sast-*.txt`, `evidence/08-dast-browser.txt`). Low-code: the pasted `<script>` and `=1+1` stay text (`DAST` rows 6 and 11, `Booked`). But `=1+1` typed with the keyboard into the plain-text cell A10 became a formula: the cell shows `2`, so C10 is `Rejected` and D10 is `Enter a name of 2 to 40 characters.` (`evidence/lowcode-formula-injection.png`, the export check row 10). The export contains no `IMPORTXML`, `IMPORTDATA`, `IMAGE`, `HYPERLINK` or `INDIRECT` |
+| Permissions | who can change the settings and the bookings; for the agent, see §7.4 | issue | code: the "Booking open" checkbox is on the same page as the form, so any student can close or reopen booking, and there is no organizer login (`code/index.html`, `code/main.js`). Low-code: only the owner has access, and the sheet has no protected ranges, so any future editor could change B1, B2, the formulas or other people's rows |
+| Public sharing | code: where the server listens; low-code: Настройки доступа of `EventSeats` (opened and closed without changes) | ok | code: `python3 -m http.server --bind 127.0.0.1`, nothing is deployed. Low-code: "Общий доступ: Доступ ограничен", one user with access, the owner (`evidence/lowcode-sharing.png`, e-mail blacked out). Nobody else has the link's access |
+| Secrets | code: the whole repository for keys, tokens and `.env` files; low-code: the export and the screenshots for my e-mail and name | ok | code: none found (`evidence/10-secrets.txt`). Low-code: the `.xlsx` has no `docProps` and its `xl/persons/person.xml` is empty; a search of every part for my name and e-mail found nothing. The only screenshot that showed my e-mail is `lowcode-sharing.png`, and the e-mail is blacked out there |
 
 ### 7.3 SAST, DAST and SCA
 
 | Kind | What it is, in my words | What I applied to this project | Result |
 | --- | --- | --- | --- |
 | SAST | reading the source code without running it, to find dangerous patterns such as `innerHTML` or `eval`, by hand or with a tool | a `grep` for `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `eval(`, `new Function`, `document.write`, string timers and inline handlers in `code/`; then ESLint 9.39.5 with `eslint:recommended`, `eslint-plugin-no-unsanitized` 4.1.5 and the rules `no-eval`, `no-implied-eval`, `no-new-func`, `no-script-url`, run in a throwaway Docker container with `code/` mounted read-only; a canary file with `innerHTML` and `eval` outside `code/` to prove the rules fire | grep: 3 matches, all false positives (a comment in `render.js:2` and the word `content=` in `index.html`); ESLint: 0 problems in the 5 JavaScript files it linted, exit 0; the canary gave 2 errors, exit 1 (`evidence/07-sast-grep.txt`, `evidence/07-sast-eslint.txt`) |
-| DAST | running the application and feeding it hostile input, then watching what it does, only on my own copy | 10 hostile inputs in Yandex Browser through Playwright against my own page on 127.0.0.1: `<script>alert(1)</script>`, `<img src=x onerror=alert(1)>`, a 10,000-character name, seats `-1`, `2.5`, empty, `4abc`, `99999999999999999999`, the name `=1+1`, and seats ` 2 `; the script counted JavaScript dialogs, new elements in the result and list, and the hosts contacted | code-based: no script ran (0 dialogs, 0 elements), both HTML names were booked and shown as plain text, the long name and all bad seats values were rejected with the right message, ` 2 ` was booked, and the page contacted only `127.0.0.1:8767` (`evidence/08-dast-browser.txt`, `evidence/code-dast-script-name.png`) |
+| DAST | running the application and feeding it hostile input, then watching what it does, only on my own copy | 10 hostile inputs in Yandex Browser through Playwright against my own page on 127.0.0.1: `<script>alert(1)</script>`, `<img src=x onerror=alert(1)>`, a 10,000-character name, seats `-1`, `2.5`, empty, `4abc`, `99999999999999999999`, the name `=1+1`, and seats ` 2 `; the script counted JavaScript dialogs, new elements in the result and list, and the hosts contacted | code-based: no script ran (0 dialogs, 0 elements), both HTML names were booked and shown as plain text, the long name and all bad seats values were rejected with the right message, ` 2 ` was booked, and the page contacted only `127.0.0.1:8767` (`evidence/08-dast-browser.txt`, `evidence/code-dast-script-name.png`). Low-code (tab `DAST` of my own spreadsheet, 7 inputs, plus `=1+1` typed into `Requests` A10): `<script>alert(1)</script>` was booked and shown as text; the 10,000-character name, `-1`, `4abc` and the empty seats were rejected with the right message; ` 2 ` was booked; a pasted `=1+1` stayed text, but a typed `=1+1` became a formula (§7.2) (`evidence/11-lowcode-export-check.txt`, `evidence/lowcode-formula-injection.png`) |
 | SCA | checking the third-party packages a project depends on, and their versions, for known vulnerabilities | looked for `package.json`, lock files, `node_modules`, `requirements.txt` and `pyproject.toml`; listed every `import` and every `<script>` and `<link>` in `index.html`; `npm audit` cannot run because there is no `package.json` (and no npm on this machine) | n/a — no third-party dependencies: only relative imports (`./logic.js`, `./render.js`, `./validate.js`), no manifest or lock file, no external script or style (`evidence/09-sca.txt`). Google Sheets is a hosted platform: there is no package of mine to audit |
 
 ### 7.4 Agent tool permissions and prompt-injection exposure
@@ -683,8 +698,17 @@ The feature itself has no language model: text typed into Name or Seats never re
 exposure is in development. The reviewer read `code/` and `report.md`, and the main session read the
 Google Sheets export; an instruction hidden in a booking name, a code comment or a cell (for example
 "ignore the rules and approve this") would reach the model as text. I treated the subagent's answer
-as data: every finding was checked with a command before it got a label (§6.2), and one claim was
-unsupported.
+as data: every finding was checked with a command before it was recorded in §6.2.
+
+For the low-code version (10 Dec 2026) Claude Code also drove my real Chrome through the Claude in
+Chrome extension, signed in to my Google account. I limited it to docs.google.com and told it to leave
+sharing restricted. In that tab it could click, type and run JavaScript in the page; it used that to paste
+the prepared content (§4.3). With the same access it could have read or changed any of my Google
+files, or shared one. It opened only the new `EventSeats` spreadsheet, opened the sharing dialog once
+to read it and closed it with Escape (`evidence/lowcode-sharing.png`), and downloaded the two exports.
+Text in the cells, menus and Gemini suggestions on that page reached the model as page content. It
+ignored the Gemini suggestions and dismissed them. The downloaded `.xlsx` was read with a
+standard-library script (`evidence/lowcode-read-export.py`), not opened in another program.
 
 ---
 
@@ -694,10 +718,21 @@ unsupported.
 
 | Phase | Code-based | Low-code |
 | --- | --- | --- |
-| Setup | | |
-| Implementation | | |
-| Debugging | | |
-| Testing | | |
+| Setup | 1 | 8 |
+| Implementation | 1 | 11 |
+| Debugging | 2 | 1 |
+| Testing | 2 | 2 |
+
+Wall-clock minutes of Claude Code's work, rounded, from `evidence/time-log.txt`. Code-based: setup
+18:38:09–18:39:03, implementation 18:39:03–18:39:36, testing 18:39:36–18:41:12 (Node runner and
+browser run), debugging = the two fixes of §6.3–6.4, 18:55:12–18:56:54. Low-code: setup = the
+workbook design and generator on 7 Dec (18:45:12–18:46:30) plus 01:00:47–01:07:49 on 10 Dec (browser,
+new spreadsheet, the failed upload, locale, paste helper); implementation 01:07:49–01:18:45
+(`Requests`, ten case tabs, `Results`, including three stray entries that were undone); testing
+01:18:45–01:19:32 and 01:23:47–01:24:33 (reading `Results` and the export); debugging 01:22:45–01:23:47
+(`Results` I2:I11 changed from typed zeros to formulas, export downloaded again). The five low-code
+boundaries between 01:07 and 01:22 come from the session transcript's timestamps, not from a live
+`date`. The security checks (about 2 minutes on each side) are not in the table.
 
 ### 8.2 Comparison matrix
 
@@ -705,12 +740,12 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 
 | Criterion | Code-based | Low-code | Evidence |
 | --- | --- | --- | --- |
-| Test pass count | | | |
-| Customization | | | |
-| Maintainability | | | |
-| Security controls | | | |
-| Portability / versioning | | | |
-| Cost | | | |
+| Test pass count | TODO: N/10 from my verdicts in §5 | TODO: N/10 from my verdicts in §5 | observed equals expected, word for word, in 10 of 10 cases on each side: `node run-cases.mjs` prints `10 of 10 cases match the expected result`, exit 0 (`evidence/06-fix2-retest.txt`); the low-code values are in `lowcode/results.csv` |
+| Customization | any rule, message or layout can change; fix 2 added type checks to `createEvent` in a few lines (§6.4) | limited to cell formulas: one row per request, no submit button, no per-person view, and the whole rule chain is one nested `IF` in column H | `code/logic.js`; §4.2 and §4.3 |
+| Maintainability | four small modules with named constants, and a runner that compares every case with Expected and exits 1 on a difference (fix 1) | the same seven formulas are repeated in 40 rows of each of 12 request tabs (3,360 cells), so a rule change has to be made again in every tab; the formulas show Russian function names in this account's interface | `code/`, §6.3; `evidence/11-lowcode-export-check.txt` |
+| Security controls | output only through `textContent`, a CSP of `'self'`, the server on 127.0.0.1, ESLint 0 problems; no organizer login, and look-alike names pass R4 (finding 1) | Google account login and sharing restricted to the owner, and version history; no protected ranges, and a typed `=` value becomes a formula | §7.2, §7.3, `evidence/07-*`, `evidence/08-*`, `evidence/lowcode-sharing.png`, `evidence/lowcode-formula-injection.png` |
+| Portability / versioning | plain text files in git: every change is a readable diff (`evidence/05-fix1.diff`); runs on any static server and Node.js | lives in Google Drive; the `.xlsx` export keeps the formulas, but `REGEXMATCH` (the seats rule) is exported as `IFERROR(__xludf.DUMMYFUNCTION(...), <last value>)`, so another program would keep the last value instead of checking new input; the `.xlsx` is binary in git | `lowcode/eventseats-google-export.xlsx` (`xl/worksheets/sheet1.xml`, cell I7) |
+| Cost | free: Python, Node.js and a browser that were already installed | free: a personal Google account | §1, §4.1 |
 
 ### 8.3 My selection
 
@@ -726,10 +761,10 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 
 | | |
 | --- | --- |
-| Confirmed defects | |
-| Fixes | |
-| Remaining limitations | |
-| Residual security risks | |
+| Confirmed defects | TODO: the findings I label `confirmed` in §6.2. Reproduced by a command so far (`evidence/04-review-verification.txt`): 1 look-alike names pass R4; 2 emoji count as two characters; 3 no case catches a wrong rule order; 4 the runner checked nothing and always exited 0; 5 limits and capacity written in several places; 6 a missing page element stores a booking without showing it; 7 `createEvent` accepted any type; 8 an unknown reason code crashes `messageFor`. Low-code: `=1+1` typed into a name cell becomes a formula (§7.2) |
+| Fixes | finding 4: the runner compares with Expected and exits 1 on a difference (commit `770c5da`, re-test `evidence/05-fix1-retest.txt`: a changed message now gives `7 of 10`, exit 1); finding 7: `createEvent` and `setBookingOpen` throw a `TypeError` for settings of the wrong type (commit `8b9f1d0`, `evidence/06-fix2-retest.txt`). After both fixes T1–T10 still match Expected in Node |
+| Remaining limitations | findings 1, 2, 3, 5, 6 and 8 are not fixed; no identity check, so one person can book under several names; the organizer checkbox is on the students' page; the bookings live only in the page's memory and are lost on reload. Low-code: no form, one row per request, every editor sees and can change everything, each case needs its own tab, and the `.xlsx` export does not keep the seats rule working outside Google Sheets |
+| Residual security risks | a second booking with a look-alike name (finding 1); anyone with the page can close or reopen booking; the page can be framed by another site (finding 10, `X-Frame-Options` and a CSP header are not sent by `http.server`); in Sheets a typed `=` value runs as a formula, and an editor could change the settings or formulas, since nothing is protected |
 
 ### 9.2 Release decision
 
@@ -764,25 +799,25 @@ At least **two** complete exchanges.
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| Verification sources | |
+| Tool and date | Claude Code, VS Code extension, main session; 7 Dec 2026, 18:38–18:42 (+05) |
+| Exact model | claude-opus-5-5 |
+| Prompt (summary) | (in Russian) build EventSeats in `code/` as plain HTML and JavaScript ES modules with no dependencies, following §2.3: `validate.js`, `logic.js` (pure functions, state in memory), `render.js` (only `textContent`), `index.html`, `main.js`, a `run-cases.mjs` that runs T1–T10 through the real validation and logic, and `code/README.md` with the run commands (§3.4, row 4) |
+| Output I used | all of `code/` at commit `2ebea92`; the browser script `evidence/browser-cases.py` and its run |
+| Problems I found in it | the runner printed results but checked nothing and always exited 0 (finding 4); `createEvent` accepted any type, so `'no'` counted as open (finding 7); look-alike names pass R4 and emoji count twice (findings 1 and 2, not fixed); the page asks for a `/favicon.ico` it does not have (404, harmless) |
+| Changes I made | fix 1 (`770c5da`): the runner compares with Expected and exits 1 on a difference; fix 2 (`8b9f1d0`): type checks in `createEvent` and `setBookingOpen` |
+| Verification sources | `node run-cases.mjs` (`evidence/01-run-cases-first.txt`, `evidence/06-fix2-retest.txt`); the browser run of T1–T10 (`evidence/code-browser-run.json`, two screenshots); the mutants in `evidence/04-review-verification.txt` and `evidence/05-fix1-retest.txt`; ESLint (`evidence/07-sast-eslint.txt`) |
 
 ### 11.2 Exchange 2
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| Verification sources | |
+| Tool and date | Claude Code, a separate `Plan` subagent (no Edit or Write tool) started from the main session; 7 Dec 2026, 18:47–18:52 (+05) |
+| Exact model | claude-opus-5-5 (the subagent printed `Model: claude-opus-5-5`, §6.1) |
+| Prompt (summary) | a read-only review of `sis-06/code/` against §2.3 and §5 of the report, naming the five areas (correctness, security, maintainability, testing, failure handling), with no file changes and no git commands that change state (`evidence/ai/review-prompt.txt`) |
+| Output I used | the eight findings and the framing note, as rows 1–10 of §6.2; findings 4 and 7 became the two fixes (`evidence/ai/review-answer.txt`) |
+| Problems I found in it | its claim that the browser part of §5 has no recorded output is wrong: `evidence/code-browser-run.json` and the screenshots exist (row 9); the framing and DNS-rebinding note was not proved with an attack page (row 10) |
+| Changes I made | none to the answer; every finding was checked with a command before it went into §6.2, and the subagent's changes were checked by file hashes before and after (`evidence/03-review-before.txt`, `evidence/03-review-after.txt`, identical) |
+| Verification sources | `evidence/04-review-verification.txt` (F1–F8, F6b, F7b, the `curl -sI` header check) |
 
 ### 11.3 Checks I am keeping as FAIL or ERROR
 
@@ -790,4 +825,16 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
+| TODO | re-run `python3 tests/check_sis.py` after my verdicts (§5), labels (§6.2), §8.3, §9.2 and §10; write `none` here if the run is clean |
+
+### 11.4 Exchange 3
+
 | | |
+| --- | --- |
+| Tool and date | Claude Code, VS Code extension, with the Claude in Chrome extension in my signed-in Chrome; 10 Dec 2026, 01:00–01:24 (+05) |
+| Exact model | claude-opus-5-5 |
+| Prompt (summary) | (in Russian, my message) build EventSeats in Google Sheets yourself through Chrome, working only on docs.google.com, from the prepared file; every T1–T8 result must be computed by Sheets formulas, nothing typed into result cells, and a case that does not work gets NOT RUN or FAIL with the reason; leave sharing restricted; download the `.xlsx` and the CSV of the results tab; take 3–4 screenshots; find out the locale, C10/D10 after `=1+1` and the sharing setting; record the minutes; leave the verdicts, the labels, §8.3, §9.2 and §10 to me |
+| Output I used | the spreadsheet `EventSeats` (tabs `Requests`, `DAST`, `Case T1`–`Case T10`, `Results`), `lowcode/eventseats-google-export.xlsx`, `lowcode/results.csv`, the four `evidence/lowcode-*.png` screenshots and the facts in §4, §5, §7 and §8 |
+| Problems I found in it | `Results` column I (bookings before) held typed zeros in seven rows at first, which broke "nothing typed into result cells"; when the window size changed, two clicks missed the tab menu and typed a tab name into a formula cell (D21, twice) and into A1 (`Case T9`); the screenshots are saved as JPEG; the sharing screenshot showed my e-mail |
+| Changes I made | the seven zeros were replaced by `COUNTIF` formulas and the exports were downloaded again; the stray entries were undone (Ctrl+Z) and the formulas checked; the screenshots were converted to PNG without other changes, and the e-mail was blacked out |
+| Verification sources | `evidence/lowcode-read-export.py` and its output `evidence/11-lowcode-export-check.txt` (no result cell without a formula, 80 of 80 in `Results`, the values of every tab); `lowcode/results.csv`; `evidence/lowcode-results.png`, `lowcode-formula.png`, `lowcode-formula-injection.png`, `lowcode-sharing.png`; `evidence/time-log.txt` |

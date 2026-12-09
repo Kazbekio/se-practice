@@ -831,7 +831,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| TODO | re-run `python3 tests/check_sis.py` after my verdicts (§5), labels (§6.2), §8.3, §9.2 and §10; write `none` here if the run is clean |
+| none | the last run of `python3 tests/check_sis.py` is clean: 22 PASS, 0 FAIL, 0 ERROR |
 
 ### 11.4 Exchange 3
 

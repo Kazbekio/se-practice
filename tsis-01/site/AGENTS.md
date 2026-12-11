@@ -29,7 +29,10 @@ design are in `../report.md` §2–§4.
 - Shared blocks repeated in all three pages: the header (menu, language switch with `translate="no"`, theme
   button, "Write to me" button, menu button) and the footer (privacy text). Change them in every page.
   Menu links are `#section` on index.html and `index.html#section` with `data-nav` elsewhere.
-- CSS and JS links carry `?v=<date>`; bump it in every page when a CSS or JS file changes.
+- CSS and JS links carry `?v=<date>`; bump it in every page when a CSS or JS file changes. Pages themselves are
+  sent with `Cache-Control: no-cache` by `.htaccess` (the host would cache them for 30 days).
+- `<html>` has `translate="no"` (plus the `notranslate` class and the Google meta): the site has its own three
+  languages, and a browser translator must not override the switch or the name.
 - Every visible text, title, meta description, alt and aria-label is a key in `i18n/kk.js`,
   `i18n/ru.js` and `i18n/en.js`. Add a key to all three files at once; never hard-code a translation in a page.
 - HTML keeps an English fallback inside each `data-i18n` element for visitors without JavaScript.

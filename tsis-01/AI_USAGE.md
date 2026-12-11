@@ -12,6 +12,7 @@ including anything an AI tool produced. Every claim on your website is yours.
 | Claude Code | Opus 5.5 (claude-opus-5-5) | requirements, design, tests, report drafts, AI evidence, deploy notes | report.md, design/, ai-evidence.md, deploy/DEPLOY.md, AI_USAGE.md draft, submission.yml |
 | Claude Code | Opus 5.5 (claude-opus-5-5) | redesign after submission (2026-12-12): themes, fonts, icons, layout, motion, new texts in kk/ru/en, tests T-18..T-25 | site/ (all files), report.md rows (2.5, 3, 4, 6, 7, 9), ai-evidence.md Exchange 7, README.md and AGENTS.md of site/ |
 | Claude Code | Opus 5.5 (claude-opus-5-5) | redesign v2 (2026-12-12): diagnosis of the unstyled live site, single page, DevOps-only texts in kk/ru/en, light theme, Onest, animated SVG pipeline, ui.js, .htaccess redirect, tests T-26..T-36 | site/ (all files; projects.html, js/theme.js, js/motion.js removed), report.md rows (2, 2.5, 3, 4, 6, 7, 9.1), ai-evidence.md Exchange 8, deploy/DEPLOY.md, README.md and AGENTS.md of site/, evidence/redesign-v2-*.png |
+| Claude Code | Opus 5.5 (claude-opus-5-5) | debugging after the v2 upload (2026-12-12): stale cached pages and the browser translator; tests T-37..T-39 | site/.htaccess, site/index.html, contact.html, 404.html, report.md rows (2.5, 4.4, 6.2, 7.2, 9.1), ai-evidence.md Exchange 9, deploy/DEPLOY.md, site/AGENTS.md |
 
 **I used only free plans and free tokens; I bought no subscription, host or domain:** yes
 

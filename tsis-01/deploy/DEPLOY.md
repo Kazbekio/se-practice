@@ -15,10 +15,12 @@ shared certificate for free subdomains).
    upload of 2026-12-12 lost `css/`, `fonts/` and `i18n/`, and the site showed unstyled.
 4. Open https://kazbek-dev.infinityfreeapp.com/ in a browser; the first visit passes the host's
    JavaScript check and may add `?i=1` to the address. That is the host, not the site.
-5. Check: Қазақша / Русский / English on every page, the menu anchors, the theme button, the contact form,
+5. Turn off the browser's own translator for this site and clear its cached files once: pages opened before
+   the no-cache rule in `.htaccess` stay in the browser cache for up to 30 days.
+6. Check: Қазақша / Русский / English on every page, the menu anchors, the theme button, the contact form,
    a phone-width window, https://kazbek-dev.infinityfreeapp.com/no-such-page.html (must show my 404 page)
    and https://kazbek-dev.infinityfreeapp.com/projects.html (must jump to the Projects section).
-6. Screenshots into `tsis-01/evidence/` with these names (PNG): `launch-desktop.png`,
+7. Screenshots into `tsis-01/evidence/` with these names (PNG): `launch-desktop.png`,
    `launch-mobile.png`, `lang-kk.png`, `lang-ru.png`, `lang-en.png`.
 
 No password, FTP login or token ever goes into this repository.

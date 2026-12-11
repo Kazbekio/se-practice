@@ -587,6 +587,8 @@ T-17, add my Telegram, and redesign the site. The prompt and the assistant's com
 the work between them is in the commit "tsis-01: redesign + contacts".
 Later the same day the live site showed that redesign unstyled, and I asked for a second redesign (Exchange 8);
 its work is in the commit "tsis-01: redesign v2 — single page, DevOps focus".
+After I uploaded v2 I reported two problems on the live site (Exchange 9); the fix is in the commit
+"tsis-01: fix stale cached pages and browser translation".
 
 ## Exchange 7
 
@@ -828,3 +830,60 @@ Draft by Claude Code, to be rewritten by me: the diagnosis was checked against t
 answered 404) before any change, and the redesign was tested with real clicks, both themes, three languages,
 two widths, axe and a real Apache for the redirect. One test found a real defect (the header changed height on
 scroll), which was fixed and rerun. Items 1–6 in the answer are choices I still have to confirm.
+
+## Exchange 9
+
+| | |
+| --- | --- |
+| Phase (planning / implementation / testing / debugging / refactoring / review) | debugging |
+| Tool and model | Claude Code (VS Code extension), Opus 5.5 (claude-opus-5-5) |
+| Date | 2026-12-12 |
+| Context given (files, requirements, constraints) | My message below with three screenshots that are not in the repository: the live hero in my browser (Yandex Browser, its "Translated" badge on), the old contact page that "Write to me" opened, and the File Manager listing of htdocs/ after my upload of v2 |
+
+### Prompt
+
+````text
+на самом деле все очень круто получилось. Но здесь есть проблемка: при нажатий кнопки НАписать мне(write me) оно переносит меня в старую версию site(которое было до) которая на фото.Но, находясь в старой версий что бы я не нажимал, все открывается в новой версий.(Хотя нет, оно работает и с кнопками поменять язык и с другими кнопками тоже, по разному), Исправь это.
+2я проблема: страницы на каз вообще не переводится(будто бы не рабочая кнопка), Исправь это. 
+на 3ьем фото, ровно те файлы которые находятся в file manager.втнури img есть оказывается еще папка icons. стоит ли мне его вытащить наружу в htdocs?
+````
+
+### Response
+
+````text
+Нашёл обе причины. Сайт на сервере в порядке: я открыл его в чистом браузере, и там всё новое, kk работает. Обе проблемы — в браузере, но одну из них вызывал хостинг, и её я исправил в коде.
+
+**1. «Написать мне» открывает старую версию.** Хостинг отдаёт HTML-страницы с заголовком Cache-Control: max-age=2592000, то есть «храни 30 дней и не спрашивай сервер» (до 10 января). Ты открывал contact.html ещё 11 декабря, и браузер показывает ту копию вместе со старым style.css, даже не обращаясь к серверу. Поэтому одни ссылки ведут в новое (их не было в кэше), а другие — в старое. В файлах на сервере contact.html новый: 5,6 КБ, как у меня.
+- Исправление: в .htaccess добавил Cache-Control: no-cache для всех .html, поэтому браузер теперь каждый раз сверяется с сервером. На Apache в Docker проверил: /, index, contact, 404 отдают no-cache, CSS и JS не затронуты.
+- Ограничение: у того, кто уже открывал страницы раньше, старая копия останется до перезагрузки или до 10 января. С сервера это не исправить. Записал это в §9.1 и как T-38 FAIL.
+
+**2. Казахский «не переводится».** На твоём первом скриншоте в адресной строке горит «Translated»: встроенный переводчик Yandex переводит каждую страницу на русский, в том числе казахскую. Поэтому кнопка Қазақша будто ничего не делает, а имя превращается в «Шынбулат Казбек». В чистом браузере index.html?lang=kk показывает «Ақаусыз жұмыс істейтін…» и html lang=kk.
+- Исправление: на всех страницах теперь стоят translate="no", класс notranslate и meta google notranslate. Браузерам это говорит «не переводить, у сайта свои языки».
+- Наличие атрибутов я проверил в HTML, но в самом Yandex Browser не проверял.
+- Компромисс записан в §4.4 (#8): человек, который не читает ни kk, ни ru, ни en, не сможет перевести сайт машинно. Если тебе это не подходит, уберу.
+
+**3. Папка icons.** Ничего не вытаскивай. Она должна лежать именно в img/icons/: CSS ищет иконки по пути img/icons/… Иконки на живом сайте грузятся (200/304). Твоя раскладка в File Manager правильная. Файлы .override и «DO NOT UPLOAD FILES HERE» вне htdocs — служебные файлы хостинга, их не трогай.
+
+**Проверено**
+- Локально заново: 15 из 15 проверок PASS (обе темы, три языка, 1280/360, клики, axe 36/36).
+- W3C: 0 сообщений на трёх страницах.
+- Checker: pass=26 fail=0 error=0, validate_submission проходит.
+- В отчёт добавлены T-37 (живой сайт v2: PASS), T-38 (кэш: FAIL) и T-39 (Apache: PASS). Коммит «tsis-01: fix stale cached pages and browser translation» запушен, тег и PR не трогал.
+
+**Что сделать тебе**
+1. В File Manager загрузи в htdocs/ с заменой 4 файла из tsis-01/site/: .htaccess, index.html, contact.html, 404.html. Остальное не менялось.
+2. В Yandex Browser нажми «Translated» в адресной строке и выключи перевод для этого сайта (показать оригинал / не переводить этот сайт).
+3. Очисти кэш один раз: Ctrl+Shift+Del → «Файлы, сохранённые в кэше» → очистить. Без этого твой браузер ещё до 10 января будет показывать старый contact.html.
+4. Напиши «uploaded». Я проверю на живом сайте заголовок no-cache, тему, якоря, языки и 404 на css/js/fonts и заполню §9.2.
+
+«My evaluation» у Exchange 9 в ai-evidence.md — снова мой черновик, перепиши его своими словами.
+````
+
+### My evaluation
+
+<!-- Write below this line -->
+
+Draft by Claude Code, to be rewritten by me: it did not guess. It compared the file sizes in my File Manager
+screenshot with the repository, opened the live site in a clean browser and read the response headers, and so
+separated the host's 30-day page cache and my browser's translator from the site code. The cache defect is
+recorded as a FAIL (T-38) instead of being hidden, and the fix was tested on a real Apache before I upload it.

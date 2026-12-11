@@ -72,6 +72,28 @@ describe('rule order and boundaries (README 3.3)', () => {
   });
 });
 
+describe('Issue #20: the 121-minute message (Week 13, README 3.3)', () => {
+  test('C3: 121 minutes is too_long and says the limit', () => {
+    const result = checkAvailability(form('11:30', '121'));
+    expect(result.reasonCode).toBe('too_long');
+    expect(result.isAvailable).toBe(false);
+    expect(result.message).toContain('121 minutes');
+    expect(result.message).toContain('at most 120 minutes');
+    expect(result.message).toContain('Choose 120 or less');
+  });
+
+  test('C3: the message names the duration that was entered, not a fixed 121', () => {
+    expect(checkAvailability(form('11:30', '150'))).toMatchObject({
+      reasonCode: 'too_long',
+      message: expect.stringMatching(/^150 minutes is too long/),
+    });
+  });
+
+  test('C2: 120 minutes, the limit, is still available', () => {
+    expect(checkAvailability(form('11:30', '120'))).toMatchObject({ isAvailable: true, reasonCode: 'available' });
+  });
+});
+
 describe('hostile and malformed input (security review, Part 7)', () => {
   test.each(['abc', '-5', '<img src=x onerror=alert(1)>', '1.5', '', '   ', '1e2', '99999999999999999999'])(
     'duration %j is invalid_time with the duration sentence',

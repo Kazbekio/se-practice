@@ -45,9 +45,13 @@
     if (a.getAttribute("data-lang") === lang) a.setAttribute("aria-current", "true");
     else a.removeAttribute("aria-current");
   });
+  /* Links to other pages carry the language; "index.html#about" becomes "index.html?lang=kk#about". */
   document.querySelectorAll("a[data-nav]").forEach(function (a) {
-    var href = a.getAttribute("href").split("?")[0];
-    a.setAttribute("href", href + "?lang=" + lang);
+    var href = a.getAttribute("href");
+    var cut = href.indexOf("#");
+    var hash = cut >= 0 ? href.slice(cut) : "";
+    var path = (cut >= 0 ? href.slice(0, cut) : href).split("?")[0];
+    a.setAttribute("href", path + "?lang=" + lang + hash);
   });
 
   window.i18n = { lang: lang, t: t };

@@ -28,9 +28,9 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| Target audience | Recruiters and team leads looking for a DevOps / DevSecOps intern, classmates and teachers at KBTU |
+| Target audience | Recruiters and team leads looking for a DevOps intern, classmates and teachers at KBTU |
 | User goals | Find out in under a minute who I am, what I focus on, which tools I use, see real projects with links, and find a safe way to contact me, in Kazakh, Russian or English |
-| Scope | A small static personal site: Home (about + skills), Projects, Contact (links + a validation-only form), a 404 page; three languages with a switch on every page |
+| Scope | A small static personal site, three languages with a switch on every page. Since 2026-12-12 (redesign v2): one long Home page (hero, about, skills, projects, contact links), a Contact page with a validation-only form, a 404 page; until then Home, Projects and Contact were separate pages |
 | Constraints | Free tools only; InfinityFree static hosting (no build, no Node); deadline 2026-12-11 23:59; no private data; content only from my own answers |
 | Risks | Oversharing, copyright of reused parts, false or inflated claims by the AI, biased generated text, a stolen hosting account; see 3.3 |
 | Exclusions | No login, no database, no real e-mail sending, no photo, no school name, no grades or documents, no blog or CMS |
@@ -41,15 +41,15 @@ At least 8 functional requirements:
 
 | ID | Functional requirement |
 | --- | --- |
-| FR-01 | The Home page shows my name, a short bio (3rd-year Information Systems student at KBTU, Almaty, focus on DevOps and DevSecOps) |
+| FR-01 | The Home page shows my name, a short bio (3rd-year Information Systems student at KBTU, Almaty, focus on DevOps) |
 | FR-02 | The Home page lists my skills in six groups (languages; containers and orchestration; IaC and secrets; CI/CD and quality; messaging and networking; databases) |
-| FR-03 | The Projects page lists four real projects with a one-line description and, where public, a link to the repository |
-| FR-04 | The Contact page links to my public GitHub, GitLab and LinkedIn profiles |
+| FR-03 | The Projects section of the Home page (the Projects page until 2026-12-12) lists four real projects with a one-line description and, where public, a link to the repository |
+| FR-04 | The Contact section of the Home page and the Contact page link to my public GitHub, GitLab, LinkedIn and Telegram profiles |
 | FR-05 | The Contact page has a form (name, e-mail, message) that validates input, shows messages in the active language and sends nothing |
-| FR-06 | Every page has a kk / ru / en switch; switching keeps the visitor on the same page |
+| FR-06 | Every page has a kk / ru / en switch; switching keeps the visitor on the same page and, on the Home page, the same section |
 | FR-07 | The chosen language is kept while moving between pages (URL parameter, then the saved choice) |
 | FR-08 | Every page sets the html lang attribute, the title, the meta description and the alt texts in the active language |
-| FR-09 | Every page has the same navigation (Home, Projects, Contact) with the current page marked |
+| FR-09 | Every page has the same navigation (About, Skills, Projects, Contact; on the Home page in-page anchors with the current section marked) |
 | FR-10 | An unknown address shows a 404 page with a link back to Home |
 | FR-11 | The footer of every page has a short privacy statement |
 
@@ -84,13 +84,13 @@ At least one criterion per story, in Given / When / Then:
 
 | ID | Story | Given | When | Then |
 | --- | --- | --- | --- | --- |
-| AC-01 | US-01 | I open the Home page | it has loaded | I see the name, the KBTU Information Systems bio, the DevOps / DevSecOps focus and six skill groups |
+| AC-01 | US-01 | I open the Home page | it has loaded | I see the name, the KBTU Information Systems bio, the DevOps focus and six skill groups |
 | AC-02 | US-02 | any page is open in English | I choose Қазақша (or Русский) | navigation, headings, buttons, the title, the meta description and the alt texts are in that language and html lang is kk (or ru) |
-| AC-03 | US-03 | I am on the Projects page in Russian | I choose EN | the address is still projects.html and the content is English |
+| AC-03 | US-03 | I am reading the Projects section in Russian (until 2026-12-12: the Projects page) | I choose English | I stay at the same section (index.html?lang=en#projects; before: projects.html) and the content is English |
 | AC-04 | US-04 | the viewport is 360 px wide | I open any page | there is no horizontal scroll and the navigation and the switch are usable |
 | AC-05 | US-05 | I am on the Contact page | I submit with an empty name or an invalid e-mail | an error in the active language appears next to the field and nothing is sent; a valid form shows a notice that the form sends nothing and points to the links |
 | AC-06 | US-06 | I use only the keyboard | I press Tab through a page | focus is visible, a skip link comes first, every form field has a label, and axe reports 0 violations |
-| AC-07 | US-07 | I am on the Projects page | I open a project link | the public repository opens (HTTP 200) |
+| AC-07 | US-07 | I am at the Projects section | I open a project link | the public repository opens (HTTP 200) |
 | AC-08 | US-08 | the site is deployed | I open an address that does not exist | a 404 page with a link to Home is shown |
 
 ### 2.4 Backlog
@@ -107,7 +107,8 @@ At least one criterion per story, in Given / When / Then:
 | Accessibility pass (skip link, labels, focus, axe) | US-06, NFR-03 | should | 2 | planned for CP4 |
 | 404 page and .htaccess | US-08, FR-10 | should | 2 | planned for CP4 |
 | Tests, review, deploy to InfinityFree | NFR-04, NFR-05 | must | 2 | planned for CP4–CP5 |
-| Dark theme toggle | none | could | 3 | not planned before the deadline |
+| Dark theme toggle | none | could | 3 | done after the deadline: 2026-12-12 (redesign v1), working button with aria-pressed in redesign v2 |
+| Redesign v2: single page, DevOps focus, light theme, animated pipeline | US-01, US-03, US-04, FR-01, FR-03, FR-06, FR-09 | could | 4 | done 2026-12-12, after the deadline |
 
 ### 2.5 Checkpoints
 
@@ -122,6 +123,7 @@ is optional: a question you asked me, and the answer, if any.
 | CP4 Quality | 2026-12-11 | 3d1ec77, c818af1, 367c0e2 | none | Agentic review (15 findings): R-1, R-3, R-10 accepted, R-5 corrected, R-12 rejected (3d1ec77); §6 elements in kk/ru/en, §7 traceability and 17 tests, axe, W3C, link check; ai-evidence with 6 exchanges; AI_USAGE; deploy notes |
 | CP5 Launch | 2026-12-11 | aa1b5bd and the final CP5 commit | none | I uploaded site/ to htdocs/ at 23:45; deployed checks T-15, T-16 and §9.2 run on the live site; screenshots in evidence/ (taken by headless Chromium, no address bar); submission.yml; tag tsis-01-release |
 | After submission: redesign | 2026-12-12 | the commit "tsis-01: redesign + contacts" | none | Telegram added to the public contacts; T-17 and the user test (7.4) recorded; redesign of site/ (dark/light themes, Tektur + IBM Plex Mono, Tabler Icons, terminal hero, pipeline strip, infrastructure map, deployment cards, contact cards, scroll reveal); tests T-18..T-25. Pushed after the deadline; the tag tsis-01-release still marks the submitted state |
+| After submission: redesign v2 | 2026-12-12 | the commit "tsis-01: redesign v2 — single page, DevOps focus" | none | The live site showed the v1 redesign unstyled: css/, fonts/ and i18n/ were missing on the host (404 for style.css, the font and i18n/*.js; js/ and img/ were there). Redesign v2: positioned as DevOps only (the second, security focus removed from every text, title and meta description of the site); Home and Projects merged into one long page with anchors and an active-section highlight; projects.html redirected by .htaccess; terminal block removed; light theme by default, Onest font, animated SVG pipeline in the hero, dark theme fixed (button with aria-pressed, applied before paint); language names in their own language with translate="no"; ?v= on CSS and JS links against the host's 30-day cache; tests T-26..T-36. The tag tsis-01-release still marks the submitted state |
 
 ---
 
@@ -136,13 +138,14 @@ language version exists (`n/a` for an image without text).
 | --- | --- | --- | --- | --- | --- |
 | Home: name and bio | yes | yes | yes | My own answers; drafted into three languages with Claude Code; owner: me | My own content |
 | Home: skills list | yes | yes | yes | My own answers; owner: me | My own content |
-| Projects: four descriptions | yes | yes | yes | My own answers about my own GitLab repositories and course work; owner: me | My own content |
+| Home: hero headline, sub-text, "Currently" card, about stats (redesign v2) | yes | yes | yes | Drafted by Claude Code from my answers and the wording I gave in my request ("DevOps · Almaty", "Building pipelines and infrastructure that just work.", "Currently: DevOps course @ KBTU"); owner: me | My own content |
+| Projects: four descriptions (a section of Home since 2026-12-12) | yes | yes | yes | My own answers about my own GitLab repositories and course work; owner: me | My own content |
 | Contact: GitHub, GitLab, LinkedIn, Telegram links | yes | yes | yes | My own public profiles and my Telegram @Ow_ek; owner: me | My own profiles, published by my choice |
 | Contact form labels and validation messages | yes | yes | yes | Written by Claude Code, reviewed by me | My own content |
 | Privacy statement and 404 text | yes | yes | yes | Written by Claude Code, reviewed by me | My own content |
-| Logo (SK monogram, SVG) | n/a | n/a | n/a | Drawn as SVG code by Claude Code for this site | My own content, no third-party artwork |
-| Fonts: Tektur (headings), IBM Plex Mono (terminal, labels) | n/a | n/a | n/a | The Tektur Project Authors; IBM Corp.; fontsource woff2 builds, self-hosted in site/fonts/ | SIL Open Font License 1.1 (site/fonts/OFL-Tektur.txt, OFL-IBMPlexMono.txt) |
-| Icons: GitHub, GitLab, LinkedIn, Telegram, sun, moon, arrow | n/a | n/a | n/a | Tabler Icons 3.57.0 by Paweł Kuna, self-hosted in site/img/icons/ | MIT (site/img/icons/LICENSE-tabler-icons.txt) |
+| Logo (SK monogram, SVG; recoloured deep green in redesign v2) | n/a | n/a | n/a | Drawn as SVG code by Claude Code for this site | My own content, no third-party artwork |
+| Font: Onest 400, 600, 800 (since redesign v2; Tektur and IBM Plex Mono before) | n/a | n/a | n/a | The Onest Project Authors; fontsource woff2 builds (latin, cyrillic, cyrillic-ext), self-hosted in site/fonts/ | SIL Open Font License 1.1 (site/fonts/OFL-Onest.txt) |
+| Icons: GitHub, GitLab, LinkedIn, Telegram, sun, moon, menu, close, arrows, code, box, stack, git-merge, network, database (16) | n/a | n/a | n/a | Tabler Icons 3.57.0 by Paweł Kuna, self-hosted in site/img/icons/ | MIT (site/img/icons/LICENSE-tabler-icons.txt) |
 | Photographs | n/a | n/a | n/a | None used | Not applicable |
 
 ### 3.2 Personal details
@@ -169,7 +172,7 @@ language version exists (`n/a` for an image without text).
 | Risk | What could go wrong on my site | What I did about it |
 | --- | --- | --- |
 | Oversharing | The AI or I could add a phone, e-mail, student ID or school name | I classified every detail in 3.2, published only public ones, and the checker W3 scans site/ for IDs and phones |
-| Copyright | A copied template, photo, icon or font without a licence | No template, no photos, no icon set, no web font; the logo is SVG code made for this site (4.5) |
+| Copyright | A copied template, photo, icon or font without a licence | No template and no photos; the logo and the hero diagram are SVG code made for this site; the only reused parts are the Onest font (OFL 1.1) and Tabler Icons (MIT), with their licence files shipped in site/ (4.5) |
 | False claims | The AI invents skills, employers, awards or project results | Every skill and project comes from my own list; I removed anything not in it during clean-up (5.2) |
 | Bias in generated text | Generated text sounds boastful, or the Kazakh text is weaker than the English | Plain factual wording, the same structure in all three languages, and I review the Kazakh myself (6.2) |
 | Account security | Someone takes over the InfinityFree or GitHub account and changes the site | Unique passwords and two-factor where available; no credentials in the repository; the source is backed up in git with a release tag |
@@ -187,13 +190,20 @@ Contact is through my public GitHub, GitLab, LinkedIn and Telegram (@Ow_ek) prof
 ### 4.1 Sitemap and wireframes
 
 ```text
-/ (index.html)        Home: name, bio, skills (six groups)
-├── projects.html     Projects: four real projects, repository links
-├── contact.html      Contact: GitHub, GitLab, LinkedIn, validation-only form
-└── 404.html          Not found: link back to Home (ErrorDocument in .htaccess)
-Every page: header (logo, navigation, kk / ru / en switch), main, footer (privacy statement)
-Language: ?lang=kk | ru | en on the same page
+/ (index.html)        One long page (since redesign v2, 2026-12-12):
+│   #top                hero: headline, sub-text, animated pipeline diagram, "Currently" card
+│   #about              about me + stat chips
+│   #skills             six skill groups as cards
+│   #projects           four real projects, repository links
+│   #contact            GitHub, GitLab, LinkedIn, Telegram + link to the form
+├── contact.html      Contact page: the same links + the validation-only form
+├── 404.html          Not found: link back to Home (ErrorDocument in .htaccess)
+└── projects.html     removed; .htaccess answers 301 to /index.html#projects (keeps ?lang)
+Every page: header (logo, menu, kk / ru / en switch, theme button, "Write to me"), main, footer (privacy statement)
+Language: ?lang=kk | ru | en on the same page and section
 ```
+
+The wireframes and diagrams below are from CP2 (three pages); redesign v2 merged Home and Projects as in the sitemap above.
 
 | Wireframe | File in `design/` |
 | --- | --- |
@@ -211,9 +221,9 @@ Language: ?lang=kk | ru | en on the same page
 
 | | |
 | --- | --- |
-| Page or component structure | Four HTML pages share one header (menu, language switch, theme button) and footer; texts are keys (data-i18n) filled from i18n/kk.js, ru.js, en.js by js/i18n.js; js/theme.js (in head) sets the theme, js/motion.js runs the typing line and scroll reveal, js/form.js validates the form. Since the 2026-12-12 redesign: terminal hero with a plan → build → test → secure → deploy strip, an infrastructure map of skills, projects as deployment cards, contact cards |
-| Navigation | The same header on every page: Home, Projects, Contact, the current page marked with aria-current; every page is one click from every other |
-| Language switching | The switch links are relative (?lang=kk), so the browser reloads the same page in the new language; i18n.js picks the language from ?lang, then localStorage, then the browser language, then English, and sets html lang, title, meta description, alt texts and every text |
+| Page or component structure | Since redesign v2: index.html is one page of sections (hero, about, skills, projects, contact); contact.html holds the form; 404.html. The three pages share one header and footer; texts are keys (data-i18n) filled from i18n/kk.js, ru.js, en.js by js/i18n.js. A small inline script in head applies the saved theme before the first paint; js/ui.js runs the theme button, mobile menu, sticky header, active-section highlight and scroll reveal; js/form.js validates the form. If ui.js does not load, the page drops the js class and shows everything |
+| Navigation | The same header on every page: About, Skills, Projects, Contact. On index.html they are in-page anchors with smooth scrolling and the section being read marked (class active, aria-current); on the other pages they point to index.html?lang=..#section. On screens under 64rem the menu and the language switch fold behind a menu button (aria-expanded, Esc closes) |
+| Language switching | The switch links are relative (?lang=kk), so the browser reloads the same page in the new language; on the Home page ui.js adds the section being read (#projects), so the visitor stays there. i18n.js picks the language from ?lang, then localStorage, then the browser language, then English, and sets html lang, title, meta description, alt texts and every text. The switch shows each language in its own name and has translate="no", so browser auto-translation does not rename it |
 | Storage | No database and no backend: static files only; the chosen language and theme are kept in the browser's localStorage, nothing is sent to a server |
 
 ### 4.4 Design decisions
@@ -225,8 +235,10 @@ At least two.
 | 1 | Plain HTML + CSS + vanilla JS, no framework or build | React / Vite or Bootstrap | Nothing to build or break at upload and a tiny page weight; but I repeat the header in four HTML files by hand |
 | 2 | One text file per language, applied by JavaScript on one set of pages | Three copies of every page (/kk/, /ru/, /en/) | A text changes in one place and pages cannot drift apart; but without JavaScript the visitor sees only the English fallback text, and search engines index mainly English |
 | 3 | The form only validates and sends nothing | A PHP mail() handler on InfinityFree or a third-party form service | No secrets, no spam, no visitor data stored; but a visitor cannot actually send a message and has to use the profile links |
-| 4 | Self-hosted OFL fonts (Tektur, IBM Plex Mono), latin + cyrillic + cyrillic-ext subsets | Google Fonts CDN, or Unbounded + JetBrains Mono | No external request and no third party sees visitors; both fonts cover ә ғ қ ң ө ұ ү һ і (Unbounded and JetBrains Mono do not, T-22); costs about 48 KB of fonts |
-| 5 | Dark theme by default with a remembered light theme; motion only without prefers-reduced-motion | One light theme, or motion always on | Fits the DevOps "terminal" theme and respects motion-sensitive visitors; two colour sets to keep readable (axe on both, T-19) |
+| 4 | One self-hosted OFL font, Onest 400/600/800, latin + cyrillic + cyrillic-ext subsets (redesign v2; Tektur + IBM Plex Mono in v1) | Google Fonts CDN, or Manrope | No external request; Onest draws ә ғ қ ң ө ұ ү һ і in all three weights (T-30), Manrope lacks ә ғ қ ң ұ; costs about 87 KB of fonts, of which a page loads only the subsets it uses |
+| 5 | Light theme by default (redesign v2), a remembered dark theme applied by an inline head script before the first paint; motion only without prefers-reduced-motion | Dark by default (v1), or a single theme | Matches the clean light style I asked for and avoids a theme flash; two colour sets to keep readable (axe on both, T-31) |
+| 6 | One long Home page with anchors instead of separate Home and Projects pages; contact.html kept as its own page for the form | Fold the form into the Home page as a last section | The Home page reads top to bottom and the contact banner stays short; the form, which sends nothing, does not lengthen it. Old projects.html links get a 301 to #projects |
+| 7 | ?v=20261212v2 on every CSS and JS link | No version, or renamed files | The host sends JS with a 30-day cache; a new version number makes browsers fetch the new files after an upload |
 
 ### 4.5 Reused components
 
@@ -235,9 +247,9 @@ is none.
 
 | Component | Where it is used | Licence |
 | --- | --- | --- |
-| Tektur 600 (font) | Headings, the name, card titles | SIL Open Font License 1.1, site/fonts/OFL-Tektur.txt |
-| IBM Plex Mono 400 (font) | Terminal, chips, badges, labels | SIL Open Font License 1.1, site/fonts/OFL-IBMPlexMono.txt |
-| Tabler Icons 3.57.0 (7 SVG icons) | Contact cards, theme button, external-link arrow | MIT, site/img/icons/LICENSE-tabler-icons.txt |
+| Onest 400, 600, 800 (font, since redesign v2) | All text | SIL Open Font License 1.1, site/fonts/OFL-Onest.txt |
+| Tabler Icons 3.57.0 (16 SVG icons) | Contact pills, theme and menu buttons, skill cards, arrows | MIT, site/img/icons/LICENSE-tabler-icons.txt |
+| Tektur 600, IBM Plex Mono 400 (fonts) | Redesign v1 only, removed in v2 | SIL Open Font License 1.1 (removed with the fonts) |
 
 ---
 
@@ -303,30 +315,33 @@ first four each at least once. Use the columns of your three languages.
 
 | Element | Kind | Kazakh | Russian | English |
 | --- | --- | --- | --- | --- |
-| Menu: Home | navigation | Басты бет | Главная | Home |
+| Menu: About | navigation | Мен туралы | Обо мне | About |
+| Menu: Skills | navigation | Дағдылар | Навыки | Skills |
 | Menu: Projects | navigation | Жобалар | Проекты | Projects |
 | Menu: Contact | navigation | Байланыс | Контакты | Contact |
 | Skip link | navigation | Негізгі мазмұнға өту | Перейти к содержимому | Skip to content |
 | Language switch | navigation | Қазақша | Русский | English |
 | Form button | button | Тексеру | Проверить | Check |
-| Home button to projects | button | Жобаларды көру | Смотреть проекты | See projects |
+| Home button to projects | button | Жобаларды көру | Смотреть проекты | View projects |
+| Header button to the form | button | Маған жазу | Написать мне | Write to me |
 | Empty name | validation | Атыңызды енгізіңіз. | Введите имя. | Please enter your name. |
 | Wrong e-mail | validation | Дұрыс электрондық пошта мекенжайын енгізіңіз. | Введите корректный адрес электронной почты. | Please enter a valid e-mail address. |
 | Short message | validation | Хабарлама кемінде 10 таңбадан тұруы керек. | Сообщение должно содержать не менее 10 символов. | The message must be at least 10 characters long. |
-| Title of Projects page | metadata | Жобалар — Shynbulat Kazbek | Проекты — Shynbulat Kazbek | Projects — Shynbulat Kazbek |
-| Meta description of Contact | metadata | Shynbulat Kazbek-пен байланысу жолдары: GitHub, GitLab және LinkedIn. | Как связаться с Shynbulat Kazbek: GitHub, GitLab и LinkedIn. | How to contact Shynbulat Kazbek: GitHub, GitLab and LinkedIn. |
+| Title of Home page | metadata | Shynbulat Kazbek — DevOps | Shynbulat Kazbek — DevOps | Shynbulat Kazbek — DevOps |
+| Meta description of Contact | metadata | Shynbulat Kazbek-пен байланысу жолдары: GitHub, GitLab, LinkedIn және Telegram. | Как связаться с Shynbulat Kazbek: GitHub, GitLab, LinkedIn и Telegram. | How to contact Shynbulat Kazbek: GitHub, GitLab, LinkedIn and Telegram. |
 | Logo alt text | metadata | SK логотипі | Логотип SK | SK logo |
-| Theme button (accessible name) | button | Жарық тақырыпқа ауысу | Включить светлую тему | Switch to light theme |
-| Pipeline stages | content | жоспар, құрастыру, тест, қорғау, орналастыру | план, сборка, тест, защита, деплой | plan, build, test, secure, deploy |
-| Skills heading | content | Дағдылар | Навыки | Skills |
+| Theme button (accessible name, aria-pressed) | button | Қараңғы тақырып | Тёмная тема | Dark theme |
+| Menu button (accessible name, under 64rem) | button | Мәзір | Меню | Menu |
+| Hero headline | content | Ақаусыз жұмыс істейтін пайплайндар мен инфрақұрылым құрамын. | Строю пайплайны и инфраструктуру, которые просто работают. | Building pipelines and infrastructure that just work. |
+| Skills heading | content | Мен жұмыс істейтін құралдар | Инструменты, с которыми я работаю | Tools I work with |
 | 404 heading | content | Бет табылмады | Страница не найдена | Page not found |
 
 ### 6.2 Review and encoding
 
 | | |
 | --- | --- |
-| How I reviewed the translations (and which tools assisted) | Claude Code (Opus 5.5) wrote all three files from my English answers. I must read every Kazakh line in i18n/kk.js myself before the defence (I write Kazakh less often than Russian): especially home.bio, skills.g3 "Инфрақұрылым код ретінде және құпиялар", p2.desc, form.note and footer.privacy. My name stays in Latin letters in all three languages, as I gave it. New Kazakh lines from the 2026-12-12 redesign that I must confirm: hero.role, pipe.build "құрастыру", pipe.secure "қорғау", pipe.deploy "орналастыру", about.p2, about.p3, skills.h2, skills.hint, use.course, use.devops, badge.repo, badge.live "іске қосылған", p1.learn..p4.learn, link.github, theme.toLight, theme.toDark, the new footer.privacy |
-| How the switch keeps the visitor on the same page | The switch links are relative (?lang=ru), so the browser reloads the current file; js/i18n.js also adds ?lang= to the menu links and saves the choice in localStorage. T-03 and T-04 |
+| How I reviewed the translations (and which tools assisted) | Claude Code (Opus 5.5) wrote all three files from my English answers. I must read every Kazakh line in i18n/kk.js myself before the defence (I write Kazakh less often than Russian): especially home.bio, skills.g3 "Инфрақұрылым код ретінде және құпиялар", p2.desc, form.note and footer.privacy. My name stays in Latin letters in all three languages, as I gave it. New Kazakh lines from the 2026-12-12 redesign that I must confirm: hero.role, pipe.build "құрастыру", pipe.secure "қорғау", pipe.deploy "орналастыру", about.p2, about.p3, skills.h2, skills.hint, use.course, use.devops, badge.repo, badge.live "іске қосылған", p1.learn..p4.learn, link.github, theme.toLight, theme.toDark, the new footer.privacy. Redesign v2 (2026-12-12) replaced most Home keys; new Kazakh lines I must confirm: hero.eyebrow, hero.h1 "Ақаусыз жұмыс істейтін пайплайндар мен инфрақұрылым құрамын.", hero.sub, hero.diagram, hero.node4 "Деплой", hero.nowTitle, hero.nowText, about.p1, about.p2, about.p3 ("бақылау (observability)"), about.stat1, skills.h2, skills.intro, projects.h2, contact.h2 "Сөйлесейік", contact.text, contact.formLink, cta.header "Маған жазу", theme.dark, nav.menu, desc.home. The v1 keys hero.role, pipe.*, use.*, skills.hint, theme.toLight, theme.toDark, home.bio, title.projects and desc.projects are gone |
+| How the switch keeps the visitor on the same page | The switch links are relative (?lang=ru), so the browser reloads the current file; on the Home page js/ui.js adds the section being read (?lang=ru#projects); js/i18n.js adds ?lang= to links to other pages (index.html?lang=ru#about) and saves the choice in localStorage. T-03, T-04 (v1), T-29 (v2) |
 | `lang` attribute per language | js/i18n.js sets html lang to kk, ru or en; each switch link has its own lang and hreflang; T-02 read html lang on 9 page and language pairs |
 | UTF-8 and Kazakh letters checked on the deployed site | meta charset utf-8 in every page and AddDefaultCharset UTF-8 in .htaccess; Kazakh letters (ә, ғ, қ, ң, ө, ұ, ү, і) checked locally in T-02; the deployed check is T-16 |
 
@@ -340,14 +355,14 @@ Every acceptance criterion from §2.3. **Result:** `PASS` or `FAIL`.
 
 | Criterion | Requirement(s) | Test(s) | Result |
 | --- | --- | --- | --- |
-| AC-01 | FR-01, FR-02 | T-01, T-02 | PASS |
+| AC-01 | FR-01, FR-02 | T-01, T-02, T-26 | PASS |
 | AC-02 | FR-06, FR-08 | T-02 | PASS |
-| AC-03 | FR-06, FR-07 | T-03, T-04 | PASS |
-| AC-04 | NFR-01 | T-05 | PASS |
+| AC-03 | FR-06, FR-07 | T-03, T-04 (v1), T-29 (v2) | PASS |
+| AC-04 | NFR-01 | T-05, T-26, T-28 | PASS |
 | AC-05 | FR-05 | T-08, T-09, T-10 | PASS |
-| AC-06 | NFR-03 | T-11 | PASS |
+| AC-06 | NFR-03 | T-11, T-31, T-32 | PASS |
 | AC-07 | FR-03 | T-07 | PASS |
-| AC-08 | FR-10 | T-15 | PASS |
+| AC-08 | FR-10 | T-15, T-34 | PASS |
 
 ### 7.2 Executed tests
 
@@ -382,6 +397,17 @@ accessibility, browser compatibility, error handling, deployed-site: all nine at
 | T-23 | Error handling | Redesign: open index?lang=kk with JavaScript disabled | Content visible, theme button hidden, dark theme | lang en fallback, About opacity 1, theme button display none, dark theme, role line in English | PASS | Local, headless Chromium 158, scripts disabled |
 | T-24 | Responsive layout | 360 px, kk: focus the chips JavaScript, systemd, PostgreSQL | The "where I used it" line appears inside the screen | "Осы сайт", "postgresql-systemd жобасы": tooltip from x=61 to x=327 of 360, scrollWidth 360 | PASS | Local, headless Chromium 158 with focus emulation |
 | T-25 | Browser compatibility | Redesign: W3C Nu checker on 4 pages, W3C CSS validator on style.css | No errors | HTML: 4 of 4 "The document validates". CSS: 1 error, line 116 "Property mask doesn't exist" (the CSS Masking mask shorthand, used for the icons, is unknown to this validator) | FAIL | validator.w3.org/nu, jigsaw.w3.org |
+| T-26 | Responsive layout | Redesign v2: index, contact, 404 x kk, ru, en x light, dark at 1280 px and 360 px; scroll the whole page; record console errors, failed or 4xx requests, scrollWidth vs clientWidth, hidden .reveal blocks, html lang, theme, the removed security-focus label in the DOM | Language and theme applied, no horizontal scroll, every block shown, 0 errors, 0 failed requests, no security-focus label | 36 of 36 page loads as expected; 849 responses, 0 failed, 0 console errors | PASS | Local, python3 http.server, headless Chromium 158 via CDP, 2026-12-12 |
+| T-27 | Navigation | index.html?lang=ru with no saved theme: click the theme button with a real mouse event; open contact.html?lang=kk; click it again | Light → dark with aria-pressed true and the choice saved; kept on the next page with a Kazakh name; back to light | light, aria-pressed false, name "Тёмная тема", background rgb(246,248,246) → dark, aria-pressed true, rgb(11,19,16), saved dark → contact kk: dark, pressed true, "Қараңғы тақырып" → light, saved light. The inline head script comes before body, so the theme is set before the first paint | PASS | Local, python3 http.server, headless Chromium 158 via CDP, 2026-12-12 |
+| T-28 | Navigation | Click About, Skills, Projects, Contact in the menu: 1280 px en; 360 px kk through the menu button; then Esc with the menu open | Each click scrolls to its section under the sticky header, the link is marked active, the mobile menu opens (aria-expanded true) and closes after the click; Esc closes it and returns focus | All 8 clicks scrolled, section top 96 px (scroll-padding) and link active; Contact at 1280 px ends at the page bottom; menu aria-expanded true and nav shown before each click, false after; Esc: closed, focus on the menu button. First run found a defect: the header shrank by 14 px when scrolled, so a section stopped at 82 px; fixed (constant header height), rerun PASS | PASS | Local, python3 http.server, headless Chromium 158 via CDP, 2026-12-12 |
+| T-29 | Language switching | index.html?lang=en, scroll to Projects, click Қазақша; on contact.html?lang=ru read the menu links, click English | ?lang=kk#projects, Kazakh, still at Projects; menu links to index.html?lang=ru#section; contact stays contact | URL ?lang=kk#projects, lang kk, Projects top 96 px, h2 "Менің жобаларым"; switch names Қазақша / Русский / English with translate="no"; contact links index.html?lang=ru#about … #contact; after English: /contact.html?lang=en | PASS | Local, python3 http.server, headless Chromium 158 via CDP, 2026-12-12 |
+| T-30 | Language switching | Canvas width test of ә ғ қ ң ө ұ ү һ і and their capitals in Onest 400, 600, 800 (serif vs monospace fallback) | Every letter drawn by Onest | 400, 600, 800: none missing | PASS | Local, python3 http.server, headless Chromium 158 via CDP, 2026-12-12 |
+| T-31 | Accessibility | axe-core 4.10.2 (wcag2a, wcag2aa, wcag21a, wcag21aa) on index, contact, 404 x 3 languages x light, dark at 1280 px and 360 px, after scrolling | 0 violations | 36 of 36 runs, 0 violations | PASS | Local, python3 http.server, headless Chromium 158 via CDP, 2026-12-12 |
+| T-32 | Accessibility | Tab through the header with focus emulation; then emulate prefers-reduced-motion: reduce on index | Visible focus ring; no animation, all content visible, no smooth scroll | skip link, logo, menu links: outline solid 3px; reduced motion: pipeline and card animation none, h1 opacity 1, 0 hidden blocks, scroll-behavior auto | PASS | Local, python3 http.server, headless Chromium 158 via CDP, 2026-12-12 |
+| T-33 | Error handling | index.html?lang=kk with JavaScript disabled at 1280 and 360 px; then with js/ui.js blocked (the failure seen on the live site) | Content visible without JavaScript and without ui.js; menu and switch reachable | No JS: no js class, 0 hidden blocks, menu and language switch shown, menu and theme buttons hidden, no horizontal scroll (English fallback text, as designed). ui.js blocked: js class removed at load, 0 hidden blocks, menu shown, lang ru applied | PASS | Local, python3 http.server, headless Chromium 158 via CDP, 2026-12-12 |
+| T-34 | Error handling | Apache httpd 2.4 (Docker, AllowOverride All, mod_rewrite) serving site/: request projects.html, projects.html?lang=kk, a missing nested path, and the assets; open them in Chromium | 301 to /index.html(?lang=kk)#projects; the styled 404 page with no failed asset | projects.html → 301 /index.html#projects; ?lang=kk → 301 /index.html?lang=kk#projects (landed at Projects, lang kk); /deep/folder/no-such-page.html?lang=ru → 404 page in Russian with Onest and styles, 0 failed sub-resources; style.css text/css, woff2 font/woff2, i18n js text/javascript, svg image/svg+xml | PASS | Local, httpd:2.4-alpine in Docker, headless Chromium 158 |
+| T-35 | Browser compatibility | Redesign v2: W3C Nu checker on index, contact, 404; W3C CSS validator (css3svg) on style.css | No errors | HTML: 0 messages on 3 of 3. CSS: valid, 0 errors, 23 warnings (CSS variables not checked, vendor prefixes, deprecated clip in .sr-only) | PASS | validator.w3.org/nu, jigsaw.w3.org, 2026-12-12 |
+| T-36 | Forms | contact.html?lang=kk: submit empty, then a valid form; record network requests after submit | Three Kazakh errors, focus on the first field; then the "sends nothing" notice; no request | Errors "Атыңызды енгізіңіз.", "Дұрыс электрондық пошта мекенжайын енгізіңіз.", "Хабарлама кемінде 10 таңбадан тұруы керек.", focus on name; notice shown; URL unchanged; 0 requests | PASS | Local, python3 http.server, headless Chromium 158 via CDP, 2026-12-12 |
 
 ### 7.3 Automated checks
 
@@ -396,6 +422,9 @@ The tool, what it checked, and its real output or score.
 | Lighthouse | performance, best practices | NOT RUN: no npm on this machine (lighthouse needs it) |
 | axe-core 4.10.2, redesign (2026-12-12) | 4 pages x 3 languages x dark, light | 0 violations in 24 of 24 runs (T-19) |
 | W3C Nu + CSS validator, redesign | 4 pages, style.css | HTML valid; CSS 1 error: mask property unknown to the validator (T-25) |
+| axe-core 4.10.2, redesign v2 | 3 pages x 3 languages x light, dark x 1280, 360 px | 0 violations in 36 of 36 runs (T-31) |
+| W3C Nu + CSS validator, redesign v2 | index, contact, 404, style.css | HTML 0 messages; CSS valid, 0 errors, 23 warnings (T-35) |
+| Own CDP script v2test.mjs (raw output kept in the session scratchpad) | matrix, theme, anchors, language, glyphs, axe, focus, reduced motion, no-JS, ui.js blocked | 15 of 15 checks PASS on the second run (T-26..T-33) |
 
 ```text
 $ node tests.mjs  (axe part, after 3d1ec77)
@@ -422,7 +451,7 @@ With at least one other person. Their role, not their name.
 | --- | --- | --- | --- |
 | A friend | On their own device, on the live site: clicked through the buttons, the pages and the language switch | Everything worked, no problems | Nothing: no problem was reported |
 
-The friend tested the live site before the 2026-12-12 redesign was uploaded, so the redesign has had no user test yet.
+The friend tested the live site before the 2026-12-12 redesigns were uploaded, so neither redesign v1 nor v2 has had a user test yet.
 
 ### 7.5 Security and dependability
 
@@ -495,11 +524,11 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | | |
 | --- | --- |
 | Public URL (https://…) | https://kazbek-dev.infinityfreeapp.com/ |
-| Final commit | 3d1ec77 (the site/ files uploaded at launch; tag tsis-01-release = c1710b4). The redesign of 2026-12-12 is in the commit "tsis-01: redesign + contacts" and goes live when I upload it |
+| Final commit | 3d1ec77 (the site/ files uploaded at launch; tag tsis-01-release = c1710b4). After the deadline: redesign v1 in "tsis-01: redesign + contacts" (its upload was incomplete: css/, fonts/, i18n/ missing on the host), redesign v2 in "tsis-01: redesign v2 — single page, DevOps focus", live once I upload it |
 | Release tag | tsis-01-release |
 | Launch date | 2026-12-11 |
 | Hosting limitations | InfinityFree free plan: a JavaScript anti-bot check (aes.js, __test cookie) answers before my files, so curl gets exit 56 and link checkers or validators cannot fetch the live pages (Exchange 4); the first visit gets ?i=1 added; no custom SSL certificate on a free subdomain, the host's shared one is used; no HTTP to HTTPS redirect is configured by me |
-| Known limitations | Without JavaScript only the English fallback shows (and the host check needs JavaScript anyway); the form sends nothing by design; header and footer are repeated in four pages (Exchange 6); Firefox not tested; LinkedIn link not checked automatically (T-17); Kazakh texts still to be reviewed by me; the redesign was made after the deadline, its deployed checks are not run yet (§9.2 is for 3d1ec77); the W3C CSS validator does not know the mask property (T-25) |
+| Known limitations | Without JavaScript only the English fallback shows (and the host check needs JavaScript anyway); the form sends nothing by design; header and footer are repeated in three pages (Exchange 6); Firefox not tested; LinkedIn link not checked automatically (T-17); Kazakh texts still to be reviewed by me (6.2); redesigns v1 and v2 were made after the deadline and have had no user test; §9.2 is for 3d1ec77 until I re-run it on v2; the .htaccess redirect was tested on Apache in Docker (T-34), not yet on InfinityFree |
 
 ### 9.2 Checks on the deployed site
 

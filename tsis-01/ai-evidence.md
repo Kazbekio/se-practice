@@ -585,6 +585,8 @@ A sensible, honest answer: it argued against JavaScript-injected footers and pro
 On 2026-12-12, after the deadline, I asked Claude Code (same tool and model) to record the user test and
 T-17, add my Telegram, and redesign the site. The prompt and the assistant's complete final answer are below;
 the work between them is in the commit "tsis-01: redesign + contacts".
+Later the same day the live site showed that redesign unstyled, and I asked for a second redesign (Exchange 8);
+its work is in the commit "tsis-01: redesign v2 — single page, DevOps focus".
 
 ## Exchange 7
 
@@ -692,3 +694,137 @@ Show me 2–3 screenshots and a short list of what changed.
 The redesign kept every constraint I set, and the checks are real: 48 layouts, 24 axe runs, both themes. It
 caught on its own that the first fonts could not draw Kazakh letters. It also listed the sentences it inferred
 instead of hiding them; I still have to confirm the about text, the "where I used it" lines and the badges.
+
+## Exchange 8
+
+| | |
+| --- | --- |
+| Phase (planning / implementation / testing / debugging / refactoring / review) | debugging, implementation, testing |
+| Tool and model | Claude Code (VS Code extension), Opus 5.5 (claude-opus-5-5) |
+| Date | 2026-12-12 |
+| Context given (files, requirements, constraints) | My message below (it mentions a reference design; no image of it is in the repository or in this log); the repository after Exchange 7. A minute earlier I had sent a shorter variant of this request and interrupted it before any answer; the message below replaced it |
+
+### Prompt
+
+````text
+The redesign failed on the live site: https://kazbek-dev.infinityfreeapp.com looks unstyled (the pipeline shows as a
+plain numbered list, the whoami text is duplicated, the theme button does nothing, the language buttons read
+"Казахский/Русский/Английский"). Work autonomously on tsis-01; commit and push freely. Leave the tag and PR #23 as
+they are.
+
+## 0. Diagnose first
+Check whether the CSS/JS/fonts are missing on the host or broken in the code: wrong relative paths, case-sensitive
+file names (InfinityFree is Linux), .htaccess rules, MIME types, or JS errors. Test the LOCAL site in headless Chrome
+the same way. Tell me the cause in one or two lines.
+
+## 1. Content changes
+- Remove the terminal block completely (`$ whoami`, `$ cat pipeline.yml`, the plan/build/test/secure/deploy list)
+  and its JS/CSS.
+- Remove every mention of DevSecOps (all 3 languages, titles, meta, report rows). I'm positioned as DevOps only:
+  "DevOps · Almaty". Rewrite the about text without it: what I build (pipelines, infrastructure, containers),
+  next = deeper into DevOps tooling (CI/CD, IaC, observability). Keep it short and factual.
+- The language switch shows each language in its own name: Қазақша / Русский / English.
+- Merge Home and Projects into ONE long scrolling page (index.html): hero → about → skills → projects → contact
+  CTA. Nav links become in-page anchors (#about, #skills, #projects, #contact) with smooth scroll and an active-
+  section highlight. Remove projects.html (redirect it to /#projects via .htaccess) and update the sitemap,
+  report §4, AGENTS.md and the tests that referenced it. Keep contact.html as its own page, or fold it in as a
+  final section if that's cleaner; your call, but record it.
+
+## 2. Visual style: match the reference I sent (clean modern agency landing page)
+- Light, airy theme: off-white background (#f6f8f6-ish), very dark green/ink text, ONE deep green accent
+  (#0f3d2e-ish) with a small warm highlight dot. Soft large shadows, 16–24px radii, generous whitespace.
+- Header: logo badge "SK" + name, nav in a floating rounded "pill" bar centred, pill-shaped accent CTA on the
+  right ("Contact"), the language switch as a small segmented pill, the theme toggle as an icon button.
+- Hero: two columns. Left: a small eyebrow chip (• DEVOPS • CI/CD • INFRASTRUCTURE), a huge bold tight-tracked
+  headline (e.g. "Building pipelines and infrastructure that just work."), a 2-line subtext, a pill button.
+  Right: no photo of me. Instead a rounded "visual card": a stylised, animated diagram of a CI/CD pipeline or
+  infrastructure (SVG: nodes like Git → CI → Docker → Deploy, with a subtle moving dot along the lines), plus a
+  floating white overlay card in the corner ("Currently: DevOps course @ KBTU" + one line), like the reference.
+- Font: a geometric grotesk with Kazakh glyph support (Manrope, Onest or Golos Text, OFL, self-hosted; verify
+  ә ғ қ ң ө ұ ү һ render). Record the licence in §4.5.
+- Sections below: about as a split layout with small stat-style chips (e.g. "3rd year · Information Systems",
+  "Almaty"); skills as clean rounded cards grouped by area with icons; projects as large cards with tags and a
+  GitLab link; contact as a dark green rounded banner with the 4 contact buttons (GitHub, GitLab, LinkedIn,
+  Telegram @Ow_ek).
+- Make it ALIVE: staggered fade-up on scroll, gentle hover lift on cards and buttons, the animated SVG pipeline in
+  the hero, a sticky header that gets a background on scroll, smooth anchor scrolling. Everything off under
+  prefers-reduced-motion; content visible without JS.
+- Dark mode: keep it but make it work (a real button with aria-pressed, applied before paint to avoid a flash,
+  remembered, label in all 3 languages). It must look as polished as the light theme. Light is the default.
+
+## 3. Keep the requirements
+Static HTML/CSS/vanilla JS, no build step, texts only in the i18n files (flag new kk strings in §6.2), the language
+switch keeps the page/section, lang + UTF-8, alt texts, visible focus, AA contrast, no horizontal scroll at 360px
+(mobile: the nav collapses into a menu button), the form/CTA sends nothing, no trackers, everything relative-pathed.
+
+## 4. Verify, then finish
+- Headless Chrome on the LOCAL site: 1280px and 360px, en/ru/kk, light and dark. Click the theme toggle and
+  confirm the theme changes; click every nav anchor and confirm it scrolls; check there are 0 console errors and
+  0 failed requests. Show me 3 screenshots (desktop light hero, desktop dark projects, mobile kk).
+- Update the report rows that changed (§4 sitemap/design, §4.5 licences, §6, §7 tests, §2.5 a post-deadline line),
+  log this session in ai-evidence.md under "Redesign after submission", re-run check_tsis.py, update submission.yml,
+  run validate_submission.py, commit "tsis-01: redesign v2 — single page, DevOps focus", push.
+- Give me the exact upload steps: delete EVERYTHING in htdocs/ first (old css/js/projects.html), then upload the
+  whole contents of site/ except README.md and AGENTS.md. After I say "uploaded", verify the LIVE site
+  (theme toggle, anchors, languages, no 404s on css/js/fonts) and fill §9.2.
+````
+
+### Response
+
+````text
+Готово: редизайн v2 сделан, проверен локально, закоммичен и запушен в tsis-01. Тег tsis-01-release и PR #23 я не трогал.
+
+**Причина:** код был в порядке. На хостинге не оказалось папок css/, fonts/ и i18n/: style.css, шрифт и i18n/*.js отдавали 404, а js/ и img/ были на месте. Без CSS скрытая копия строки whoami для скринридеров стала видна (отсюда дубль), а смена темы ничего не меняла визуально. «Казахский/Английский» — по-видимому, автоперевод браузера, теперь у переключателя стоит translate="no".
+
+**Что изменилось**
+- Одна длинная страница index.html: hero → about → skills → projects → contact. Пункты меню — якоря #about, #skills, #projects, #contact с плавной прокруткой и подсветкой текущей секции. projects.html удалён, .htaccess отвечает 301 на /index.html#projects и сохраняет ?lang.
+- contact.html оставил отдельной страницей для формы, а на главной в конце тёмно-зелёный баннер с четырьмя кнопками и ссылкой на форму. Решение записано в §4.4 (#6).
+- Терминал, полоса plan/build/test/secure/deploy, theme.js и motion.js удалены. Слова DevSecOps больше нет нигде на сайте (тексты, title, meta) и в строках отчёта §1–§9. Оно осталось только в исторических частях: первый промпт в §5.1 и старые обмены в ai-evidence, их править нельзя.
+- Стиль: светлая тема по умолчанию (#f6f8f6, акцент #0f3d2e, тёплая точка), шрифт Onest 400/600/800 (OFL, лежит в site/fonts/; все ә ғ қ ң ө ұ ү һ і есть во всех трёх начертаниях), шапка-«пилюля», анимированная SVG-схема Git → CI → Docker → Deploy с бегущей точкой и карточкой «Currently: DevOps course @ KBTU», карточки навыков с иконками, большие карточки проектов.
+- Тёмная тема работает: настоящая кнопка с aria-pressed, тема применяется скриптом в head до отрисовки, выбор запоминается, подпись на трёх языках.
+- На мобильном меню и переключатель языка убираются за кнопку меню (aria-expanded, Esc закрывает).
+- У всех ссылок на CSS/JS теперь ?v=20261212v2: хостинг кэширует JS на 30 дней.
+- Если ui.js не загрузится, страница всё равно показывает весь контент: проверил, заблокировав файл.
+
+**Проверено (локально, headless Chromium 158), всё PASS**
+- T-26: 3 страницы × 3 языка × 2 темы × 1280/360 px — 36 из 36 загрузок: без горизонтального скролла, 0 ошибок в консоли, 0 упавших запросов.
+- T-27: клик мышью по кнопке темы: светлая → тёмная (aria-pressed true, сохранено), на contact в kk осталась тёмная, обратно светлая.
+- T-28: клик по каждому якорю на 1280 (en) и через меню на 360 (kk) — каждый прокручивает к секции, пункт подсвечивается, меню закрывается. Первый прогон нашёл баг: шапка при прокрутке становилась на 14 px ниже и секция уезжала под неё. Исправил, второй прогон чистый.
+- T-29: смена языка на секции Projects ведёт на ?lang=kk#projects, остаёшься на месте.
+- T-30: глифы. T-31: axe — 0 нарушений в 36 из 36. T-32: фокус и reduced-motion. T-33: без JS и без ui.js.
+- T-34: .htaccess на настоящем Apache 2.4 в Docker: projects.html → 301 на #projects (с ?lang), 404 на вложенном пути со стилями.
+- T-35: W3C HTML — 0 сообщений на трёх страницах. CSS валиден (0 ошибок). Старый T-25 FAIL остаётся в истории, как был.
+- T-36: форма в kk показывает три ошибки, затем уведомление, 0 запросов.
+- Checker: pass=26 fail=0 error=0, validate_submission проходит, known_fails пустой.
+
+**Скриншоты**
+- tsis-01/evidence/redesign-v2-hero-en-light-1280.png
+- tsis-01/evidence/redesign-v2-projects-ru-dark-1280.png
+- tsis-01/evidence/redesign-v2-index-kk-light-360.png
+
+**Подтверди или поправь: это я решил или вывел сам**
+1. Кнопка в шапке называется «Write to me / Маған жазу / Написать мне» и ведёт на форму, а не «Contact»: иначе в шапке было бы два разных «Contact». Если хочешь именно «Contact», поменяю.
+2. Заголовок hero — твой пример. Подзаголовок, вторая строка карточки «Course project: a GitLab Runner provisioned with Terraform.» и «Сейчас: курс DevOps» — из твоих ответов, но то, что курс идёт сейчас, я взял из твоего примера.
+3. Чипы about: «3rd year · Information Systems», «KBTU» (без названия школы: в §2.1 она исключена), «DevOps · Almaty».
+4. Бейджи проектов те же: postgresql-systemd и ApiCICD — «public repo», Runner — «course project», сайт — «live».
+5. Новые казахские строки перечислены в §6.2, их нужно вычитать (особенно hero.h1 «Ақаусыз жұмыс істейтін…», «Деплой», «Сөйлесейік», «бақылау (observability)»).
+6. «My evaluation» у Exchange 8 в ai-evidence.md — мой черновик, перепиши своими словами.
+
+**Как загрузить (точно)**
+1. InfinityFree → Client Area → аккаунт kazbek-dev → File Manager → htdocs/.
+2. Удали в htdocs/ ВСЁ: index.html, projects.html, contact.html, 404.html, .htaccess и папки css/, js/, i18n/, img/, fonts/. Если .htaccess не виден, включи показ скрытых файлов. htdocs/ должна стать пустой.
+3. Загрузи в htdocs/ содержимое tsis-01/site/, кроме README.md и AGENTS.md: index.html, contact.html, 404.html, .htaccess и папки css/, fonts/, i18n/, img/ (вместе с img/icons/), js/. Если File Manager не грузит папки целиком, создай их и загрузи файлы в каждую.
+4. Сверь количество файлов, прежде чем писать мне: css/ — 1 (style.css), fonts/ — 10, i18n/ — 3, js/ — 3 (form.js, i18n.js, ui.js), img/ — logo.svg, img/icons/ — 17. В прошлый раз потерялись именно папки.
+5. Открой сайт в приватном окне и напиши «uploaded». Я проверю живой сайт (тема, якоря, языки, 404 на css/js/fonts, редирект projects.html) и заполню §9.2.
+
+Ещё не сделано: v2 никто, кроме меня, не тестировал (§7.4); §9.2 пока относится к версии 3d1ec77.
+````
+
+### My evaluation
+
+<!-- Write below this line -->
+
+Draft by Claude Code, to be rewritten by me: the diagnosis was checked against the live server (which files
+answered 404) before any change, and the redesign was tested with real clicks, both themes, three languages,
+two widths, axe and a real Apache for the redirect. One test found a real defect (the header changed height on
+scroll), which was fixed and rerun. Items 1–6 in the answer are choices I still have to confirm.

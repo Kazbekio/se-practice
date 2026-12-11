@@ -4,3 +4,9 @@ AddDefaultCharset UTF-8
 AddCharset UTF-8 .js .css
 AddType font/woff2 .woff2
 AddType image/svg+xml .svg
+
+# projects.html was merged into the single page (2026-12-12): send old links to its section, keeping the language.
+RewriteEngine On
+RewriteCond %{QUERY_STRING} (^|&)lang=(kk|ru|en)(&|$)
+RewriteRule ^projects\.html$ /index.html?lang=%2#projects [R=301,NE,L]
+RewriteRule ^projects\.html$ /index.html#projects [R=301,NE,QSD,L]

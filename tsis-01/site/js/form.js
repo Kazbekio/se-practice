@@ -19,9 +19,9 @@
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
-    var name = form.elements.name;
-    var email = form.elements.email;
-    var message = form.elements.message;
+    var name = document.getElementById("name");
+    var email = document.getElementById("email");
+    var message = document.getElementById("message");
     var status = document.getElementById("form-status");
     var bad = [];
 

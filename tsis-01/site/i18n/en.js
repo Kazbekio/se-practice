@@ -20,7 +20,7 @@ window.I18N.en = {
   "home.btnProjects": "See projects",
   "home.btnContact": "Get in touch",
   "skills.h2": "Skills",
-  "skills.g1": "Languages",
+  "skills.g1": "Programming languages",
   "skills.g2": "Containers & orchestration",
   "skills.g3": "Infrastructure as Code & secrets",
   "skills.g4": "CI/CD & quality",
@@ -47,7 +47,7 @@ window.I18N.en = {
   "err.name": "Please enter your name.",
   "err.email": "Please enter a valid e-mail address.",
   "err.message": "The message must be at least 10 characters long.",
-  "footer.privacy": "Privacy: this site collects no data. It has no cookies, no analytics and no backend; only your language choice is kept in your browser.",
+  "footer.privacy": "Privacy: this site collects no data and has no analytics and no backend. Only your language choice is kept in your browser; the free host may set a technical security cookie.",
   "nf.h1": "Page not found",
   "nf.text": "This page does not exist.",
   "nf.back": "Back to Home"

@@ -14,7 +14,8 @@ const CASES = [
   ['T2', form('10:30', '60'), false, 'overlap', 'Overlaps the booking B1 10:00-11:00.'],
   ['T3', form('11:30', '60', true), false, 'room_blocked', 'Room A-101 is blocked.'],
   ['T4', form('11:30', '0'), false, 'invalid_time', 'Enter the duration as a whole number of minutes, from 1 to 120.'],
-  ['T5', form('11:30', '121'), false, 'too_long', 'A booking can last at most 120 minutes.'],
+  ['T5', form('11:30', '121'), false, 'too_long',
+    '121 minutes is too long: a booking can last at most 120 minutes. Choose 120 or less.'],
   ['T6', form('08:00', '30'), false, 'past_time', 'Choose a start time later than the current time (09:00).'],
   ['T7', form('13:00', '60'), true, 'available', 'Room A-101 is available 13:00-14:00.'],
 ] as const;
@@ -68,6 +69,54 @@ describe('rule order and boundaries (README 3.3)', () => {
       reasonCode: 'invalid_time',
       message: 'The booking must end by 24:00. Choose an earlier start or a shorter duration.',
     });
+  });
+});
+
+describe('Issue #20: the 121-minute message (Week 13, README 3.3)', () => {
+  test('C3: 121 minutes is too_long and says the limit', () => {
+    const result = checkAvailability(form('11:30', '121'));
+    expect(result.reasonCode).toBe('too_long');
+    expect(result.isAvailable).toBe(false);
+    expect(result.message).toContain('121 minutes');
+    expect(result.message).toContain('at most 120 minutes');
+    expect(result.message).toContain('Choose 120 or less');
+  });
+
+  test('C3: the message names the duration that was entered, not a fixed 121', () => {
+    expect(checkAvailability(form('11:30', '150'))).toMatchObject({
+      reasonCode: 'too_long',
+      message: expect.stringMatching(/^150 minutes is too long/),
+    });
+  });
+
+  test('C2: 120 minutes, the limit, is still available', () => {
+    expect(checkAvailability(form('11:30', '120'))).toMatchObject({ isAvailable: true, reasonCode: 'available' });
+  });
+
+  test('C3: the page shows too_long and the new message for 11:30 + 121 minutes', async () => {
+    const flags = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+    const previous = flags.IS_REACT_ACT_ENVIRONMENT;
+    flags.IS_REACT_ACT_ENVIRONMENT = true;
+    const host = document.createElement('div');
+    document.body.append(host);
+    const root = createRoot(host);
+    try {
+      await act(async () => { root.render(createElement(App)); });
+      const duration = host.querySelector<HTMLInputElement>('input[name="durationMinutes"]')!;
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(duration, '121');
+        duration.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      await act(async () => { host.querySelector<HTMLButtonElement>('button[type="submit"]')!.click(); });
+      expect(host.querySelector('[data-field="reasonCode"]')?.textContent).toBe('too_long');
+      expect(host.querySelector('[data-field="message"]')?.textContent)
+        .toBe('121 minutes is too long: a booking can last at most 120 minutes. Choose 120 or less.');
+      expect(host.querySelectorAll('.bookings li')).toHaveLength(2);
+    } finally {
+      await act(async () => { root.unmount(); });
+      host.remove();
+      flags.IS_REACT_ACT_ENVIRONMENT = previous;
+    }
   });
 });
 

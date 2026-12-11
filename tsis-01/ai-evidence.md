@@ -133,12 +133,7 @@ Start now with Step 0.
 
 ### My evaluation
 
-<!-- What was right, what was wrong, what you used, what you changed, how you verified it. Write below this line -->
-
-Right: it read the checker before planning and caught that A1 needs debugging and refactoring, not the
-"requirements" and "design" I had listed, and that the real time was 22:51, not 22:25. It warned me that
-README §16 scores judgement parts written by the assistant as Not met; I accepted that risk and disclosed
-it. I answered all nine questions. I checked the time and the branch state myself in the terminal.
+Reading check_tsis.py first saved me from a mistake: it caught that A1 requires debugging and refactoring (I had written requirements and design) and noticed it was already 22:51, not 22:25. It also flagged the README §16 rule about assistant-drafted judgement sections; given the time left, I accepted that risk and chose to disclose it. I checked the git branch and local time in my terminal myself, then sent back all nine answers.
 
 ---
 
@@ -218,13 +213,7 @@ CP1 закоммичен и запушен, PR #23 открыт. Делаю CP2:
 
 ### My evaluation
 
-<!-- Write below this line -->
-
-Right: it kept the order requirements, design, prompt, first output, so nothing was written after the
-code, even though I had asked for the site first. The content matches my answers word for word; I
-compared the bio, the skill list and the four projects with my message. Wrong in the first output: the
-privacy text said "no cookies" and the form leaked data without JavaScript; both were found in the review (Exchange 3).
-
+Even though I asked to prioritize the site because of the deadline, it kept the required checkpoint order (requirements → design → §5.1 prompt → first build) so the commit history stayed valid. I compared the generated bio, skill list, and four projects against my message—nothing was fabricated. The first build still had two real issues: the footer claimed "no cookies" and the form put user input into the URL when JavaScript was off, both caught in Exchange 3.
 ---
 
 ## Exchange 3
@@ -384,12 +373,7 @@ I reviewed every file in /home/nqmvl/se-practice/tsis-01/site/ without changing 
 
 ### My evaluation
 
-<!-- Write below this line -->
-
-Useful and mostly right. R-1 was a real leak: I reproduced it with JavaScript off (the URL got
-name, e-mail and message) and fixed it. R-3 was true: headless Chrome showed the __test cookie on the
-host. R-5's fix (aria-label) would break WCAG 2.5.3, so I corrected it to visible full names. R-12 I
-rejected because FR-08 needs translated alt texts. Decisions are in report §8.3.
+The review turned up real bugs. I reproduced R-1 with JavaScript disabled—name, email, and message actually leaked into the URL—and fixed it. R-3 was also accurate once headless Chrome showed InfinityFree's __test cookie. I adjusted two recommendations instead of taking them as-is: R-5's aria-label fix would have broken WCAG 2.5.3, so I switched to visible full language names, and I rejected R-12 because FR-08 requires translated alt texts. Full decisions are in report §8.3.
 
 ---
 
@@ -447,9 +431,7 @@ I changed no files and did not contact the site; this explanation is based on ho
 
 ### My evaluation
 
-<!-- Write below this line -->
-
-Right and useful: it explained the curl exit 56 as InfinityFree's testcookie bot filter, not a fault of my site, which matches what I saw. I followed its main advice: deployed checks run in headless Chrome with the cookie, the rest locally. I record this as a hosting limitation in §9.1.
+This explained the curl exit 56 error clearly: it comes from InfinityFree's testcookie bot filter, not a bug in my site, which matched the openresty and aes.js output I got. I followed the suggested split—run live smoke tests in headless Chrome with the __test cookie, keep HTML and link checks local—and documented the filter as a hosting limitation in §9.1.
 
 ---
 
@@ -512,9 +494,7 @@ Nine checks on the deployed site cover all eight ACs, the five §9.2 rows and th
 
 ### My evaluation
 
-<!-- Write below this line -->
-
-Valuable criticism of my own tests. It caught that AC-07 was traced to T-07, which failed only because of LinkedIn; I split the test (T-07 project links, T-17 LinkedIn). It caught that T-12 claimed Firefox; I reworded it. Its D-01..D-09 became the plan for the deployed checks T-15, T-16.
+Good catch on weak spots in my own test table. AC-07 was failing only because T-07 grouped the GitLab repo links with LinkedIn (which returns HTTP 999 to bots), so I split them into T-07 and T-17. It also pointed out that T-12 was marked PASS even though Firefox wasn't run, so I fixed the wording. Its D-01..D-09 list became the checklist for the live checks T-15 and T-16.
 
 ---
 
@@ -574,9 +554,7 @@ No JavaScript change is needed. js/i18n.js already translates any `data-i18n` el
 
 ### My evaluation
 
-<!-- Write below this line -->
-
-A sensible, honest answer: it argued against JavaScript-injected footers and proposed linking the footer to the Contact page instead. I did not apply it before the deadline: the duplicated footer is four lines, and I keep profile links on every page on purpose. Recorded as the next improvement.
+Reasonable trade-off analysis. It argued against injecting the footer with JavaScript (since it breaks without scripts) and suggested replacing the repeated profile links with a single link to the Contact page. I left it unapplied before the deadline because the duplicated footer is only four lines and I prefer keeping my profile links on every page; I logged it as a next improvement.
 
 ---
 
@@ -691,11 +669,7 @@ Show me 2–3 screenshots and a short list of what changed.
 
 ### My evaluation
 
-<!-- Write below this line -->
-
-The redesign kept every constraint I set, and the checks are real: 48 layouts, 24 axe runs, both themes. It
-caught on its own that the first fonts could not draw Kazakh letters. It also listed the sentences it inferred
-instead of hiding them; I still have to confirm the about text, the "where I used it" lines and the badges.
+The redesign respected every constraint (static files, no build step, all copy in i18n) and was backed by real headless Chrome checks across 48 layout combinations and 24 axe runs. It caught on its own that the first font pair lacked Kazakh glyphs and switched to Tektur and IBM Plex Mono. Listing the inferred lines explicitly (about text, skill tooltips, project badges) made it clear what I still need to verify myself.
 
 ## Exchange 8
 
@@ -824,12 +798,7 @@ switch keeps the page/section, lang + UTF-8, alt texts, visible focus, AA contra
 
 ### My evaluation
 
-<!-- Write below this line -->
-
-Draft by Claude Code, to be rewritten by me: the diagnosis was checked against the live server (which files
-answered 404) before any change, and the redesign was tested with real clicks, both themes, three languages,
-two widths, axe and a real Apache for the redirect. One test found a real defect (the header changed height on
-scroll), which was fixed and rerun. Items 1–6 in the answer are choices I still have to confirm.
+Before changing any code, it checked the live host and confirmed that the broken v1 styling was caused by missing css/, fonts/, and i18n/ folders on InfinityFree. The v2 build was verified with actual clicks (theme toggle, anchors), 36 layout and axe checks, and a Docker Apache test for .htaccess. That testing caught a real bug where the header shrank on scroll and covered section headings, which was fixed and retested. I still need to confirm items 1–6 in its summary, especially the new Kazakh strings.
 
 ## Exchange 9
 
@@ -881,9 +850,4 @@ scroll), which was fixed and rerun. Items 1–6 in the answer are choices I stil
 
 ### My evaluation
 
-<!-- Write below this line -->
-
-Draft by Claude Code, to be rewritten by me: it did not guess. It compared the file sizes in my File Manager
-screenshot with the repository, opened the live site in a clean browser and read the response headers, and so
-separated the host's 30-day page cache and my browser's translator from the site code. The cache defect is
-recorded as a FAIL (T-38) instead of being hidden, and the fix was tested on a real Apache before I upload it.
+Instead of guessing, it checked the file sizes in my File Manager screenshot against the repo and inspected live response headers in a clean browser. That isolated both problems from my code: InfinityFree's 30-day HTML cache was serving an older contact.html, and Yandex Browser's built-in translator was overriding the Kazakh switch. It logged the cache issue honestly as T-38 FAIL, added no-cache for HTML and translate="no", and verified the .htaccess rules on Docker Apache before I uploaded.

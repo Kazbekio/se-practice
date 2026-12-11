@@ -1,0 +1,33 @@
+body { font-family: system-ui, sans-serif; margin: 0; background: #f5f7fa; color: #16233a; }
+.page { max-width: 760px; margin: 2rem auto; padding: 1.5rem; background: white; border-radius: 12px; box-sizing: border-box; }
+h1 { margin: 0 0 0.25rem; }
+.room { margin: 0 0 1rem; font-weight: 600; }
+.room span { font-weight: 400; color: #55627a; font-size: 0.9rem; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; align-items: end; }
+.fields label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.9rem; }
+.fields label.inline { flex-direction: row; align-items: center; gap: 0.4rem; min-height: 2.2rem; }
+.fields input[type="time"], .fields input[type="text"] { font: inherit; padding: 0.4rem 0.5rem; border: 1px solid #b9c3d3; border-radius: 6px; }
+.fields button { grid-column: 1 / -1; justify-self: start; margin-top: 0; }
+button { margin-top: 1rem; padding: 0.6rem 1.2rem; border: 0; border-radius: 8px; background: #16233a; color: white; font: inherit; }
+.decision { margin-top: 1rem; }
+.result { margin: 0 0 0.5rem; font-weight: 600; font-size: 1.15rem; }
+.available { color: #2f8f84; }
+.unavailable { color: #c0392b; }
+.outputs { display: grid; gap: 0.35rem; margin: 0; padding: 0.75rem 1rem; background: #f5f7fa; border-radius: 8px; }
+.outputs div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.5rem; }
+.outputs dt { font-family: ui-monospace, monospace; color: #55627a; }
+.outputs dd { margin: 0; overflow-wrap: anywhere; }
+.outputs dd code { font-size: 1rem; font-weight: 600; }
+.bookings { padding-left: 1.2rem; }
+@media (max-width: 480px) {
+  .page { margin: 0; border-radius: 0; padding: 1rem; }
+  .fields { grid-template-columns: 1fr; }
+  .fields button { justify-self: stretch; }
+  .outputs div { grid-template-columns: 1fr; gap: 0.1rem; }
+}
+
+.explain-panel { border-top: 1px solid #dbe2ec; margin-top: 1rem; }
+.explain-panel button:disabled { opacity: 0.55; }
+.simulate-failure { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.65rem; font-size: 0.9rem; }
+.explanation { background: #edf3fa; border-radius: 8px; margin-top: 1rem; padding: 0.8rem 1rem; }
+.explanation p { margin: 0.35rem 0 0; }

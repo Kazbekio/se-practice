@@ -119,7 +119,7 @@ is optional: a question you asked me, and the answer, if any.
 | CP1 Requirements | 2026-12-11 | 36def37 | none | Baseline, 11 FR, 6 NFR (seven qualities), 8 stories with AC, backlog in 2 iterations, content inventory, privacy classes, five risks, contact; PR #23 opened |
 | CP2 Design | 2026-12-11 | e9fc59c | none | Sitemap, SVG wireframes (desktop, mobile), Mermaid sequence and class diagrams, architecture with the language switch, 3 decisions, reuse = none |
 | CP3 Prototype | 2026-12-11 | bd22eb3, 9dd8ec5, d09a9ce | none | Prompt committed first (bd22eb3), first output unchanged (9dd8ec5), then README.md, AGENTS.md and .htaccess for the 404 page (d09a9ce) |
-| CP4 Quality | | | | |
+| CP4 Quality | 2026-12-11 | 3d1ec77, c818af1, 367c0e2 | none | Agentic review (15 findings): R-1, R-3, R-10 accepted, R-5 corrected, R-12 rejected (3d1ec77); §6 elements in kk/ru/en, §7 traceability and 17 tests, axe, W3C, link check; ai-evidence with 6 exchanges; AI_USAGE; deploy notes |
 | CP5 Launch | | | | |
 
 ---
@@ -476,12 +476,12 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | | |
 | --- | --- |
-| Public URL (https://…) | |
+| Public URL (https://…) | https://kazbek-dev.infinityfreeapp.com/ |
 | Final commit | |
 | Release tag | |
 | Launch date | |
-| Hosting limitations | |
-| Known limitations | |
+| Hosting limitations | InfinityFree free plan: a JavaScript anti-bot check (aes.js, __test cookie) answers before my files, so curl gets exit 56 and link checkers or validators cannot fetch the live pages (Exchange 4); the first visit gets ?i=1 added; no custom SSL certificate on a free subdomain, the host's shared one is used; no HTTP to HTTPS redirect is configured by me |
+| Known limitations | Without JavaScript only the English fallback shows (and the host check needs JavaScript anyway); the form sends nothing by design; header and footer are repeated in four pages (Exchange 6); Firefox not tested; LinkedIn link not checked automatically (T-17); Kazakh texts still to be reviewed by me |
 
 ### 9.2 Checks on the deployed site
 
@@ -515,3 +515,5 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      lang/kk.json, ru.json and en.json made ..." -->
 
 <!-- Write your reflection below this line -->
+
+<!-- Left empty on purpose: the reflection is written by me (Shynbulat Kazbek) without the assistant. Until it is here, L15 stays FAIL and is in known_fails. -->

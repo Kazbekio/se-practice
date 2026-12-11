@@ -184,29 +184,34 @@ Contact is through my public GitHub, GitLab and LinkedIn profiles, plus a form t
 ### 4.1 Sitemap and wireframes
 
 ```text
-(paste here)
+/ (index.html)        Home: name, bio, skills (six groups)
+├── projects.html     Projects: four real projects, repository links
+├── contact.html      Contact: GitHub, GitLab, LinkedIn, validation-only form
+└── 404.html          Not found: link back to Home (ErrorDocument in .htaccess)
+Every page: header (logo, navigation, kk / ru / en switch), main, footer (privacy statement)
+Language: ?lang=kk | ru | en on the same page
 ```
 
 | Wireframe | File in `design/` |
 | --- | --- |
-| Desktop | |
-| Mobile | |
+| Desktop | design/wireframe-desktop.svg |
+| Mobile | design/wireframe-mobile.svg |
 
 ### 4.2 Diagrams
 
 | Diagram | Kind | File in `design/` |
 | --- | --- | --- |
-| Behaviour | use-case or sequence | |
-| Structure | component or class | |
+| Behaviour | use-case or sequence | design/use-case.mmd (a Mermaid sequence diagram: loading a page and switching its language) |
+| Structure | component or class | design/component.mmd (a Mermaid class diagram of the pages, scripts, text files and styles) |
 
 ### 4.3 Architecture
 
 | | |
 | --- | --- |
-| Page or component structure | |
-| Navigation | |
-| Language switching | |
-| Storage | |
+| Page or component structure | Four HTML pages share one header, footer and stylesheet; texts are keys (data-i18n) filled from i18n/kk.js, ru.js, en.js by js/i18n.js; js/form.js validates the contact form |
+| Navigation | The same header on every page: Home, Projects, Contact, the current page marked with aria-current; every page is one click from every other |
+| Language switching | The switch links are relative (?lang=kk), so the browser reloads the same page in the new language; i18n.js picks the language from ?lang, then localStorage, then the browser language, then English, and sets html lang, title, meta description, alt texts and every text |
+| Storage | No database and no backend: static files only; the chosen language is kept in the browser's localStorage, nothing is sent to a server |
 
 ### 4.4 Design decisions
 
@@ -214,8 +219,9 @@ At least two.
 
 | # | Decision | Alternative considered | Trade-off |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
+| 1 | Plain HTML + CSS + vanilla JS, no framework or build | React / Vite or Bootstrap | Nothing to build or break at upload and a tiny page weight; but I repeat the header in four HTML files by hand |
+| 2 | One text file per language, applied by JavaScript on one set of pages | Three copies of every page (/kk/, /ru/, /en/) | A text changes in one place and pages cannot drift apart; but without JavaScript the visitor sees only the English fallback text, and search engines index mainly English |
+| 3 | The form only validates and sends nothing | A PHP mail() handler on InfinityFree or a third-party form service | No secrets, no spam, no visitor data stored; but a visitor cannot actually send a message and has to use the profile links |
 
 ### 4.5 Reused components
 
@@ -224,7 +230,7 @@ is none.
 
 | Component | Where it is used | Licence |
 | --- | --- | --- |
-| | | |
+| none | No template, CSS framework, icon set, web font or JS library: system fonts and my own code only | not applicable |
 
 ---
 

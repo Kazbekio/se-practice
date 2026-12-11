@@ -1,0 +1,34 @@
+classDiagram
+    class Page {
+      index.html
+      projects.html
+      contact.html
+      404.html
+      data-i18n keys
+    }
+    class I18nScript {
+      js/i18n.js
+      pickLang()
+      apply(lang)
+      buildSwitch()
+    }
+    class Texts {
+      i18n/kk.js
+      i18n/ru.js
+      i18n/en.js
+      key -> text
+    }
+    class FormScript {
+      js/form.js
+      validate()
+      showError(field, key)
+    }
+    class Styles {
+      css/style.css
+      mobile-first, no framework
+    }
+    Page --> I18nScript : runs
+    Page --> FormScript : contact.html only
+    I18nScript --> Texts : reads window.I18N
+    FormScript --> Texts : messages in active language
+    Page --> Styles : uses

@@ -120,7 +120,7 @@ is optional: a question you asked me, and the answer, if any.
 | CP2 Design | 2026-12-11 | e9fc59c | none | Sitemap, SVG wireframes (desktop, mobile), Mermaid sequence and class diagrams, architecture with the language switch, 3 decisions, reuse = none |
 | CP3 Prototype | 2026-12-11 | bd22eb3, 9dd8ec5, d09a9ce | none | Prompt committed first (bd22eb3), first output unchanged (9dd8ec5), then README.md, AGENTS.md and .htaccess for the 404 page (d09a9ce) |
 | CP4 Quality | 2026-12-11 | 3d1ec77, c818af1, 367c0e2 | none | Agentic review (15 findings): R-1, R-3, R-10 accepted, R-5 corrected, R-12 rejected (3d1ec77); §6 elements in kk/ru/en, §7 traceability and 17 tests, axe, W3C, link check; ai-evidence with 6 exchanges; AI_USAGE; deploy notes |
-| CP5 Launch | | | | |
+| CP5 Launch | 2026-12-11 | aa1b5bd and the final CP5 commit | none | I uploaded site/ to htdocs/ at 23:45; deployed checks T-15, T-16 and §9.2 run on the live site; screenshots in evidence/ (taken by headless Chromium, no address bar); submission.yml; tag tsis-01-release |
 
 ---
 
@@ -338,7 +338,7 @@ Every acceptance criterion from §2.3. **Result:** `PASS` or `FAIL`.
 | AC-05 | FR-05 | T-08, T-09, T-10 | PASS |
 | AC-06 | NFR-03 | T-11 | PASS |
 | AC-07 | FR-03 | T-07 | PASS |
-| AC-08 | FR-10 | T-15 | FAIL |
+| AC-08 | FR-10 | T-15 | PASS |
 
 ### 7.2 Executed tests
 
@@ -362,6 +362,8 @@ accessibility, browser compatibility, error handling, deployed-site: all nine at
 | T-12 | Browser compatibility | Open projects.html?lang=kk in Google Chrome 159 (--dump-dom) besides Chromium 158; Firefox headless screenshot | Kazakh page in both Chromium-based browsers (Firefox counted separately) | Chrome 159: html lang kk, h1 "Жобалар". Firefox: the headless screenshot produced no file (sandboxed snap), so Firefox is NOT RUN and not part of this PASS | PASS | Local; Chrome 159, Chromium 158 |
 | T-13 | Error handling | Open index.html?lang=kk with JavaScript disabled | The page is still readable (English fallback) | lang en, h1 and bio in English, menu works | PASS | Local, headless Chromium 158, scripts disabled |
 | T-14 | Accessibility, browser compatibility | W3C Nu HTML checker on the 4 pages, W3C CSS validator on style.css | No errors | 4 of 4 pages: "The document validates", CSS: "Congratulations! No Error Found." | PASS | validator.w3.org/nu and jigsaw.w3.org |
+| T-15 | Error handling, deployed | Open https://kazbek-dev.infinityfreeapp.com/no-such-page.html?lang=kk | HTTP 404 and my own 404 page in Kazakh | Status 404; h1 "Бет табылмады", lang kk, styles loaded (ErrorDocument in .htaccess works) | PASS | Deployed site, headless Chromium 158 via CDP, 2026-12-11 23:46 |
+| T-16 | Deployed-site | On the live site: index, projects, contact in kk, ru, en; click Русский on projects?lang=en; open contact.html without ?lang; submit the kk form empty, then valid; 360 px on 3 pages; record every response status; open http:// | Everything as locally, over HTTPS | 9 of 9 pages: right lang, title, h1, menu, buttons; switch kept /projects.html?lang=ru; saved ru used; Kazakh errors then the notice, URL unchanged; 360 = 360; 66 responses all 200 or 304; http:// ended on https:// | PASS | Deployed site, headless Chromium 158 via CDP, 2026-12-11 23:46 |
 | T-17 | Links | Request the LinkedIn profile link (urllib, browser User-Agent) | HTTP 200 | HTTP 999: LinkedIn refuses automated requests; not yet opened by hand | FAIL | Local machine, internet |
 
 ### 7.3 Automated checks
@@ -410,7 +412,7 @@ with a wrong e-mail, 4) say what was unclear. Write what they tried, what they f
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| HTTPS | | |
+| HTTPS | Done | The live site loads over https:// with a verified certificate (curl: "SSL certificate verified via OpenSSL"); opening http://kazbek-dev.infinityfreeapp.com/index.html ended on https:// (T-16); evidence/ssl-panel.png shows the panel |
 | Input validation | Done | js/form.js checks name, e-mail pattern and 10+ characters, messages in the active language (T-08, T-09); the fields have no name, so nothing is submitted even without JavaScript (T-10, review R-1) |
 | Secret handling | Done | No secret exists: no API, no mail endpoint, no .env; checker W2 finds no key; hosting and GitHub passwords are only in my password manager, never in the repository |
 | Authentication (`none`, or the threat model) | none | All content is public on purpose (3.2); private data is omitted, not hidden behind a login, so there is nothing to protect |
@@ -477,9 +479,9 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | | |
 | --- | --- |
 | Public URL (https://…) | https://kazbek-dev.infinityfreeapp.com/ |
-| Final commit | |
-| Release tag | |
-| Launch date | |
+| Final commit | 3d1ec77 (the site/ files uploaded; later commits change only the report and evidence) |
+| Release tag | tsis-01-release |
+| Launch date | 2026-12-11 |
 | Hosting limitations | InfinityFree free plan: a JavaScript anti-bot check (aes.js, __test cookie) answers before my files, so curl gets exit 56 and link checkers or validators cannot fetch the live pages (Exchange 4); the first visit gets ?i=1 added; no custom SSL certificate on a free subdomain, the host's shared one is used; no HTTP to HTTPS redirect is configured by me |
 | Known limitations | Without JavaScript only the English fallback shows (and the host check needs JavaScript anyway); the form sends nothing by design; header and footer are repeated in four pages (Exchange 6); Firefox not tested; LinkedIn link not checked automatically (T-17); Kazakh texts still to be reviewed by me |
 
@@ -489,11 +491,11 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | Check | Result | Note |
 | --- | --- | --- |
-| Every language | | |
-| Every navigation path | | |
-| Every asset (images, fonts, styles) | | |
-| Every form | | |
-| Mobile layout | | |
+| Every language | PASS | kk, ru, en on index, projects, contact: html lang, title, h1, menu and buttons correct; Kazakh letters render (T-16, evidence/lang-kk.png) |
+| Every navigation path | PASS | Menu and logo links keep ?lang; the switch kept /projects.html; 404 page links Home (T-15, T-16) |
+| Every asset (images, fonts, styles) | PASS | 66 responses on 9 page loads, all 200 or 304: style.css, logo.svg, i18n/*.js, js/*.js; no web fonts used |
+| Every form | PASS | Contact form in kk: three Kazakh errors on empty submit, then the "sends nothing" notice; URL unchanged (T-16) |
+| Mobile layout | PASS | 360 px: scrollWidth 360 = clientWidth 360 on index, projects, contact in ru (T-16, evidence/launch-mobile.png) |
 
 ### 9.3 Checks I am keeping as FAIL or ERROR
 
@@ -501,7 +503,8 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| L11 | The user test with another person (§7.4) is not done yet; I will do it myself, I do not invent it |
+| L15 | The reflection (§10) is mine to write without the assistant; not written at the deadline |
 
 ---
 

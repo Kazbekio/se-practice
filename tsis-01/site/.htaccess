@@ -1,0 +1,4 @@
+# InfinityFree (Apache): serve our own 404 page and the text files as UTF-8.
+ErrorDocument 404 /404.html
+AddDefaultCharset UTF-8
+AddCharset UTF-8 .js .css

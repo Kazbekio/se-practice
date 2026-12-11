@@ -14,7 +14,8 @@ const CASES = [
   ['T2', form('10:30', '60'), false, 'overlap', 'Overlaps the booking B1 10:00-11:00.'],
   ['T3', form('11:30', '60', true), false, 'room_blocked', 'Room A-101 is blocked.'],
   ['T4', form('11:30', '0'), false, 'invalid_time', 'Enter the duration as a whole number of minutes, from 1 to 120.'],
-  ['T5', form('11:30', '121'), false, 'too_long', 'A booking can last at most 120 minutes.'],
+  ['T5', form('11:30', '121'), false, 'too_long',
+    '121 minutes is too long: a booking can last at most 120 minutes. Choose 120 or less.'],
   ['T6', form('08:00', '30'), false, 'past_time', 'Choose a start time later than the current time (09:00).'],
   ['T7', form('13:00', '60'), true, 'available', 'Room A-101 is available 13:00-14:00.'],
 ] as const;

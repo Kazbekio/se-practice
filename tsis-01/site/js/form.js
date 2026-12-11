@@ -37,6 +37,6 @@
       bad[0].focus();
       return;
     }
-    status.textContent = t("form.ok") || "The form is filled in correctly, but it sends nothing. Please write to me on LinkedIn or GitHub.";
+    status.textContent = t("form.ok") || "The form is filled in correctly, but it sends nothing. Please write to me on LinkedIn, Telegram or GitHub.";
   });
 })();

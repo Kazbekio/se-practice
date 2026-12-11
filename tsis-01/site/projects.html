@@ -1,20 +1,23 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Projects — Shynbulat Kazbek</title>
 <meta name="description" content="Projects of Shynbulat Kazbek: PostgreSQL with systemd, a blue-green GitLab CI/CD pipeline, GitLab Runner with Terraform.">
+<meta name="theme-color" content="#0b0f14">
 <link rel="alternate" hreflang="kk" href="?lang=kk">
 <link rel="alternate" hreflang="ru" href="?lang=ru">
 <link rel="alternate" hreflang="en" href="?lang=en">
+<link rel="preload" href="fonts/tektur-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<script src="js/theme.js"></script>
 </head>
 <body data-page="projects">
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 <header class="site-header">
-  <a class="brand" href="index.html" data-nav><img src="img/logo.svg" alt="SK logo" data-i18n-alt="logo.alt" width="40" height="40"><span>Shynbulat Kazbek</span></a>
+  <a class="brand" href="index.html" data-nav><img src="img/logo.svg" alt="SK logo" data-i18n-alt="logo.alt" width="36" height="36"><span>kazbek-dev</span></a>
   <nav class="main-nav" aria-label="Main" data-i18n-aria="nav.label">
     <ul>
       <li><a href="index.html" data-nav data-i18n="nav.home">Home</a></li>
@@ -22,44 +25,58 @@
       <li><a href="contact.html" data-nav data-i18n="nav.contact">Contact</a></li>
     </ul>
   </nav>
-  <nav class="lang-switch" aria-label="Language" data-i18n-aria="lang.label">
-    <a href="?lang=kk" hreflang="kk" lang="kk" data-lang="kk">Қазақша</a>
-    <a href="?lang=ru" hreflang="ru" lang="ru" data-lang="ru">Русский</a>
-    <a href="?lang=en" hreflang="en" lang="en" data-lang="en">English</a>
-  </nav>
+  <div class="tools">
+    <nav class="lang-switch" aria-label="Language" data-i18n-aria="lang.label">
+      <a href="?lang=kk" hreflang="kk" lang="kk" data-lang="kk">Қазақша</a>
+      <a href="?lang=ru" hreflang="ru" lang="ru" data-lang="ru">Русский</a>
+      <a href="?lang=en" hreflang="en" lang="en" data-lang="en">English</a>
+    </nav>
+    <button type="button" class="theme-toggle" id="theme-toggle"><span class="icon i-sun" aria-hidden="true"></span><span class="sr-only">Switch to light theme</span></button>
+  </div>
 </header>
 <main id="main">
+  <p class="eyebrow">$ git log --oneline</p>
   <h1 data-i18n="projects.h1">Projects</h1>
   <p class="lead" data-i18n="projects.intro">My real projects. The code of the public ones is on GitLab.</p>
-  <ul class="cards">
-    <li class="card">
-      <h2>postgresql-systemd</h2>
+  <ul class="deploys">
+    <li class="deploy reveal">
+      <div class="deploy-head"><h2>postgresql-systemd</h2><span class="badge" data-i18n="badge.repo">public repo</span></div>
       <p data-i18n="p1.desc">PostgreSQL in a container, managed as a systemd service on Ubuntu Server.</p>
-      <p><a href="https://gitlab.com/Kazbekio/postgresql-systemd" rel="noopener" data-i18n="link.repo">Open repository</a></p>
+      <p class="learn" data-i18n="p1.learn">Practised: managing a containerised PostgreSQL with systemd on Ubuntu Server.</p>
+      <ul class="tags"><li>PostgreSQL</li><li>systemd</li><li>Ubuntu Server</li></ul>
+      <a class="out" href="https://gitlab.com/Kazbekio/postgresql-systemd"><span data-i18n="link.gitlab">Open on GitLab</span><span class="icon i-out" aria-hidden="true"></span></a>
     </li>
-    <li class="card">
-      <h2>ApiCICD</h2>
+    <li class="deploy reveal">
+      <div class="deploy-head"><h2>ApiCICD</h2><span class="badge" data-i18n="badge.repo">public repo</span></div>
       <p data-i18n="p2.desc">Blue-green deployment pipeline with GitLab CI/CD.</p>
-      <p><a href="https://gitlab.com/Kazbekio/apicicd" rel="noopener" data-i18n="link.repo">Open repository</a></p>
+      <p class="learn" data-i18n="p2.learn">Practised: switching releases between two environments (blue and green) from a GitLab pipeline.</p>
+      <ul class="tags"><li>GitLab CI/CD</li><li>blue-green</li></ul>
+      <a class="out" href="https://gitlab.com/Kazbekio/apicicd"><span data-i18n="link.gitlab">Open on GitLab</span><span class="icon i-out" aria-hidden="true"></span></a>
     </li>
-    <li class="card">
-      <h2 data-i18n="p3.title">GitLab Runner provisioned with Terraform</h2>
+    <li class="deploy reveal">
+      <div class="deploy-head"><h2 data-i18n="p3.title">GitLab Runner provisioned with Terraform</h2><span class="badge course" data-i18n="badge.course">course project</span></div>
       <p data-i18n="p3.desc">DevOps course project. No public link.</p>
+      <p class="learn" data-i18n="p3.learn">Practised: provisioning a CI runner as code with Terraform.</p>
+      <ul class="tags"><li>Terraform</li><li>GitLab Runner</li></ul>
     </li>
-    <li class="card">
-      <h2 data-i18n="p4.title">This website (TSIS-01)</h2>
+    <li class="deploy reveal">
+      <div class="deploy-head"><h2 data-i18n="p4.title">This website (TSIS-01)</h2><span class="badge" data-i18n="badge.live">live</span></div>
       <p data-i18n="p4.desc">Trilingual static site, built with Claude Code.</p>
+      <p class="learn" data-i18n="p4.learn">Practised: a static trilingual site, its tests and its deployment on InfinityFree.</p>
+      <ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>InfinityFree</li></ul>
+      <a class="out" href="https://github.com/Kazbekio/se-practice/tree/tsis-01/tsis-01/site"><span data-i18n="link.github">Source on GitHub</span><span class="icon i-out" aria-hidden="true"></span></a>
     </li>
   </ul>
 </main>
 <footer class="site-footer">
-  <p data-i18n="footer.privacy">Privacy: this site collects no data and has no analytics and no backend. Only your language choice is kept in your browser; the free host may set a technical security cookie.</p>
-  <p><a href="https://github.com/Kazbekio" rel="noopener">GitHub</a> · <a href="https://gitlab.com/Kazbekio" rel="noopener">GitLab</a> · <a href="https://www.linkedin.com/in/%D0%BA%D0%B0%D0%B7%D0%B1%D0%B5%D0%BA-%D1%88%D1%8B%D0%BD%D0%B1%D1%83%D0%BB%D0%B0%D1%82-012531320/" rel="noopener">LinkedIn</a></p>
+  <p data-i18n="footer.privacy">Privacy: this site collects no data and has no analytics and no backend. Only your language and theme choices are kept in your browser; the free host may set a technical security cookie.</p>
+  <p class="links"><a href="https://github.com/Kazbekio">GitHub</a> · <a href="https://gitlab.com/Kazbekio">GitLab</a> · <a href="https://www.linkedin.com/in/%D0%BA%D0%B0%D0%B7%D0%B1%D0%B5%D0%BA-%D1%88%D1%8B%D0%BD%D0%B1%D1%83%D0%BB%D0%B0%D1%82-012531320/">LinkedIn</a> · <a href="https://t.me/Ow_ek">Telegram</a></p>
   <p>© 2026 Shynbulat Kazbek</p>
 </footer>
 <script src="i18n/kk.js"></script>
 <script src="i18n/ru.js"></script>
 <script src="i18n/en.js"></script>
 <script src="js/i18n.js"></script>
+<script src="js/motion.js"></script>
 </body>
 </html>

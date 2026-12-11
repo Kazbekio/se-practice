@@ -1,20 +1,23 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shynbulat Kazbek — DevOps / DevSecOps</title>
 <meta name="description" content="Shynbulat Kazbek: Information Systems student at KBTU, Almaty, focused on DevOps and DevSecOps.">
+<meta name="theme-color" content="#0b0f14">
 <link rel="alternate" hreflang="kk" href="?lang=kk">
 <link rel="alternate" hreflang="ru" href="?lang=ru">
 <link rel="alternate" hreflang="en" href="?lang=en">
+<link rel="preload" href="fonts/tektur-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<script src="js/theme.js"></script>
 </head>
 <body data-page="home">
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 <header class="site-header">
-  <a class="brand" href="index.html" data-nav><img src="img/logo.svg" alt="SK logo" data-i18n-alt="logo.alt" width="40" height="40"><span>Shynbulat Kazbek</span></a>
+  <a class="brand" href="index.html" data-nav><img src="img/logo.svg" alt="SK logo" data-i18n-alt="logo.alt" width="36" height="36"><span>kazbek-dev</span></a>
   <nav class="main-nav" aria-label="Main" data-i18n-aria="nav.label">
     <ul>
       <li><a href="index.html" data-nav aria-current="page" data-i18n="nav.home">Home</a></li>
@@ -22,56 +25,108 @@
       <li><a href="contact.html" data-nav data-i18n="nav.contact">Contact</a></li>
     </ul>
   </nav>
-  <nav class="lang-switch" aria-label="Language" data-i18n-aria="lang.label">
-    <a href="?lang=kk" hreflang="kk" lang="kk" data-lang="kk">Қазақша</a>
-    <a href="?lang=ru" hreflang="ru" lang="ru" data-lang="ru">Русский</a>
-    <a href="?lang=en" hreflang="en" lang="en" data-lang="en">English</a>
-  </nav>
+  <div class="tools">
+    <nav class="lang-switch" aria-label="Language" data-i18n-aria="lang.label">
+      <a href="?lang=kk" hreflang="kk" lang="kk" data-lang="kk">Қазақша</a>
+      <a href="?lang=ru" hreflang="ru" lang="ru" data-lang="ru">Русский</a>
+      <a href="?lang=en" hreflang="en" lang="en" data-lang="en">English</a>
+    </nav>
+    <button type="button" class="theme-toggle" id="theme-toggle"><span class="icon i-sun" aria-hidden="true"></span><span class="sr-only">Switch to light theme</span></button>
+  </div>
 </header>
 <main id="main">
   <section class="hero" aria-labelledby="home-h1">
-    <h1 id="home-h1">Shynbulat Kazbek</h1>
-    <p class="lead" data-i18n="home.bio">3rd-year Information Systems student at KBTU (School of Information Technology and Engineering), Almaty. Focused on DevOps and DevSecOps: automating infrastructure, CI/CD and secure delivery.</p>
-    <p class="actions"><a class="button" href="projects.html" data-nav data-i18n="home.btnProjects">See projects</a> <a class="button secondary" href="contact.html" data-nav data-i18n="home.btnContact">Get in touch</a></p>
+    <div>
+      <p class="eyebrow" data-i18n="hero.eyebrow">DevOps · DevSecOps · Almaty</p>
+      <h1 id="home-h1">Shynbulat Kazbek</h1>
+      <p class="lead" data-i18n="home.bio">Focused on DevOps and DevSecOps: automating infrastructure, CI/CD and secure delivery.</p>
+      <p class="actions"><a class="button" href="projects.html" data-nav data-i18n="home.btnProjects">See projects</a> <a class="button secondary" href="contact.html" data-nav data-i18n="home.btnContact">Get in touch</a></p>
+    </div>
+    <div class="terminal" role="group" aria-label="Terminal" data-i18n-aria="hero.terminal">
+      <div class="bar" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="body">
+        <p><span class="prompt" aria-hidden="true">$</span> whoami</p>
+        <p class="term-out" data-type data-i18n="hero.role">DevOps / DevSecOps · 3rd-year Information Systems student, KBTU</p>
+        <p class="dim"><span class="prompt" aria-hidden="true">$</span> cat pipeline.yml</p>
+      </div>
+    </div>
+    <ol class="pipeline" aria-label="My pipeline" data-i18n-aria="pipe.label">
+      <li data-i18n="pipe.plan">plan</li>
+      <li data-i18n="pipe.build">build</li>
+      <li data-i18n="pipe.test">test</li>
+      <li data-i18n="pipe.secure">secure</li>
+      <li data-i18n="pipe.deploy">deploy</li>
+    </ol>
+  </section>
+  <section class="about reveal" aria-labelledby="about-h2">
+    <h2 id="about-h2" data-i18n="about.h2">About me</h2>
+    <p data-i18n="about.p1">I'm a third-year Information Systems student at KBTU in Almaty.</p>
+    <p data-i18n="about.p2">I build delivery pipelines and the infrastructure under them: a PostgreSQL container run as a systemd service, a blue-green deployment in GitLab CI/CD, a GitLab Runner provisioned with Terraform.</p>
+    <p data-i18n="about.p3">Next I am going deeper into DevSecOps: secure delivery, secrets management with HashiCorp Vault and quality gates with SonarQube.</p>
   </section>
   <section aria-labelledby="skills-h2">
-    <h2 id="skills-h2" data-i18n="skills.h2">Skills</h2>
-    <ul class="cards">
-      <li class="card">
+    <h2 id="skills-h2" class="reveal" data-i18n="skills.h2">Infrastructure map</h2>
+    <p class="hint reveal" data-i18n="skills.hint">Hover over or focus a tool to see where I used it.</p>
+    <ul class="map">
+      <li class="node reveal">
         <h3 data-i18n="skills.g1">Programming languages</h3>
-        <ul class="tags"><li>Python</li><li>C++</li><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
+        <ul class="chips">
+          <li class="chip" tabindex="0">Python<span class="tip" data-i18n="use.course">University course labs</span></li>
+          <li class="chip" tabindex="0">C++<span class="tip" data-i18n="use.course">University course labs</span></li>
+          <li class="chip" tabindex="0">HTML<span class="tip" data-i18n="use.site">This website</span></li>
+          <li class="chip" tabindex="0">CSS<span class="tip" data-i18n="use.site">This website</span></li>
+          <li class="chip" tabindex="0">JavaScript<span class="tip" data-i18n="use.site">This website</span></li>
+        </ul>
       </li>
-      <li class="card">
+      <li class="node reveal">
         <h3 data-i18n="skills.g2">Containers &amp; orchestration</h3>
-        <ul class="tags"><li>Docker</li><li>HashiCorp Nomad</li><li>systemd</li></ul>
+        <ul class="chips">
+          <li class="chip" tabindex="0">Docker<span class="tip" data-i18n="use.devops">DevOps course assignments</span></li>
+          <li class="chip" tabindex="0">HashiCorp Nomad<span class="tip" data-i18n="use.devops">DevOps course assignments</span></li>
+          <li class="chip" tabindex="0">systemd<span class="tip" data-i18n="use.pg">Project postgresql-systemd</span></li>
+        </ul>
       </li>
-      <li class="card">
+      <li class="node reveal">
         <h3 data-i18n="skills.g3">Infrastructure as Code &amp; secrets</h3>
-        <ul class="tags"><li>Terraform</li><li>HashiCorp Vault</li><li>Consul</li></ul>
+        <ul class="chips">
+          <li class="chip" tabindex="0">Terraform<span class="tip" data-i18n="use.runner">GitLab Runner project (Terraform)</span></li>
+          <li class="chip" tabindex="0">HashiCorp Vault<span class="tip" data-i18n="use.devops">DevOps course assignments</span></li>
+          <li class="chip" tabindex="0">Consul<span class="tip" data-i18n="use.devops">DevOps course assignments</span></li>
+        </ul>
       </li>
-      <li class="card">
+      <li class="node reveal">
         <h3 data-i18n="skills.g4">CI/CD &amp; quality</h3>
-        <ul class="tags"><li>GitLab CI/CD</li><li>GitLab Runner</li><li>SonarQube</li></ul>
+        <ul class="chips">
+          <li class="chip" tabindex="0">GitLab CI/CD<span class="tip" data-i18n="use.apicicd">Project ApiCICD (blue-green pipeline)</span></li>
+          <li class="chip" tabindex="0">GitLab Runner<span class="tip" data-i18n="use.runner">GitLab Runner project (Terraform)</span></li>
+          <li class="chip" tabindex="0">SonarQube<span class="tip" data-i18n="use.devops">DevOps course assignments</span></li>
+        </ul>
       </li>
-      <li class="card">
+      <li class="node reveal">
         <h3 data-i18n="skills.g5">Messaging &amp; networking</h3>
-        <ul class="tags"><li>Apache Kafka</li><li>Traefik</li></ul>
+        <ul class="chips">
+          <li class="chip" tabindex="0">Apache Kafka<span class="tip" data-i18n="use.devops">DevOps course assignments</span></li>
+          <li class="chip" tabindex="0">Traefik<span class="tip" data-i18n="use.devops">DevOps course assignments</span></li>
+        </ul>
       </li>
-      <li class="card">
+      <li class="node reveal">
         <h3 data-i18n="skills.g6">Databases</h3>
-        <ul class="tags"><li>PostgreSQL</li></ul>
+        <ul class="chips">
+          <li class="chip" tabindex="0">PostgreSQL<span class="tip" data-i18n="use.pg">Project postgresql-systemd</span></li>
+        </ul>
       </li>
     </ul>
   </section>
 </main>
 <footer class="site-footer">
-  <p data-i18n="footer.privacy">Privacy: this site collects no data and has no analytics and no backend. Only your language choice is kept in your browser; the free host may set a technical security cookie.</p>
-  <p><a href="https://github.com/Kazbekio" rel="noopener">GitHub</a> · <a href="https://gitlab.com/Kazbekio" rel="noopener">GitLab</a> · <a href="https://www.linkedin.com/in/%D0%BA%D0%B0%D0%B7%D0%B1%D0%B5%D0%BA-%D1%88%D1%8B%D0%BD%D0%B1%D1%83%D0%BB%D0%B0%D1%82-012531320/" rel="noopener">LinkedIn</a></p>
+  <p data-i18n="footer.privacy">Privacy: this site collects no data and has no analytics and no backend. Only your language and theme choices are kept in your browser; the free host may set a technical security cookie.</p>
+  <p class="links"><a href="https://github.com/Kazbekio">GitHub</a> · <a href="https://gitlab.com/Kazbekio">GitLab</a> · <a href="https://www.linkedin.com/in/%D0%BA%D0%B0%D0%B7%D0%B1%D0%B5%D0%BA-%D1%88%D1%8B%D0%BD%D0%B1%D1%83%D0%BB%D0%B0%D1%82-012531320/">LinkedIn</a> · <a href="https://t.me/Ow_ek">Telegram</a></p>
   <p>© 2026 Shynbulat Kazbek</p>
 </footer>
 <script src="i18n/kk.js"></script>
 <script src="i18n/ru.js"></script>
 <script src="i18n/en.js"></script>
 <script src="js/i18n.js"></script>
+<script src="js/motion.js"></script>
 </body>
 </html>

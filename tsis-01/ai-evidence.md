@@ -577,3 +577,118 @@ No JavaScript change is needed. js/i18n.js already translates any `data-i18n` el
 <!-- Write below this line -->
 
 A sensible, honest answer: it argued against JavaScript-injected footers and proposed linking the footer to the Contact page instead. I did not apply it before the deadline: the duplicated footer is four lines, and I keep profile links on every page on purpose. Recorded as the next improvement.
+
+---
+
+## Redesign after submission
+
+On 2026-12-12, after the deadline, I asked Claude Code (same tool and model) to record the user test and
+T-17, add my Telegram, and redesign the site. The prompt and the assistant's complete final answer are below;
+the work between them is in the commit "tsis-01: redesign + contacts".
+
+## Exchange 7
+
+| | |
+| --- | --- |
+| Phase (planning / implementation / testing / debugging / refactoring / review) | implementation |
+| Tool and model | Claude Code (VS Code extension), Opus 5.5 (claude-opus-5-5) |
+| Date | 2026-12-12 |
+| Context given (files, requirements, constraints) | My message below; the whole repository state after submission (report.md, site/, checker); constraints: static HTML/CSS/JS, no build, texts only in i18n files, no invented facts |
+
+### Prompt
+
+````text
+Context: TSIS-01 is submitted (PR #23 open, tag tsis-01-release). Work autonomously on branch tsis-01; you have
+standing approval to commit and push it. Don't merge PR #23, don't push to main, leave the existing tag alone.
+
+## 1. Finish the report (quick)
+- §10: I wrote the reflection myself. Don't change a word; just check it's 400–600 words.
+- T-17 LinkedIn: mark PASS with the note "manual browser check by me; automated request got HTTP 999 (LinkedIn
+  blocks bots)".
+- §7.4 user test: a friend tested the live site on their device. They clicked through the buttons, the pages and
+  the language switch, and reported everything worked, no problems. Fill §7.4 with exactly that (tester: a friend;
+  no name). Don't add details I didn't give.
+- Add my Telegram to the public contacts: @Ow_ek → https://t.me/Ow_ek (all three languages, footer + contact page).
+  Mark it "public" in the §3 classification table.
+
+## 2. Redesign: make the site alive, distinctive and clearly mine
+Right now it looks like a default template. I'm a 3rd-year IS student heading into DevOps/DevSecOps, and the
+design should feel like that, tastefully, without gimmicks.
+
+- Theme: "my profile as a pipeline". Dark theme by default with a light-theme toggle (remembered, label translated).
+  One strong accent colour plus neutrals, and a distinctive font pairing (OFL-licensed, self-hosted; note the
+  licence in §4.5).
+- Hero: my name; a small terminal line that types `$ whoami` → my role; an animated pipeline strip
+  (plan → build → test → secure → deploy) whose stages light up in sequence.
+- About: warmer, first-person, 3–4 short concrete sentences: what I build, what I'm learning next in DevSecOps,
+  how I like to work. No hype words (passionate, expert, guru), no claims beyond what I've told you.
+- Skills: an "infrastructure map": grouped nodes/chips with subtle connecting lines; on hover/focus one short honest
+  line about where I used it (course labs, DevOps assignments). No percentages, no skill bars.
+- Projects: "deployment" cards: a status badge (lab / course project), stack tags, a GitLab link and one line on
+  what I learned. Real projects only: postgresql-systemd, ApiCICD blue-green, GitLab Runner via Terraform, this
+  website.
+- Contacts: GitHub, GitLab, LinkedIn, Telegram as styled cards with icons (licensed icon set, noted in §4.5).
+- Motion: scroll-reveal with IntersectionObserver, hover states, all of it off under prefers-reduced-motion.
+
+Keep what already works: static HTML/CSS/vanilla JS, no build step, texts only in the i18n files (en, ru, kk; flag
+new kk strings in §6.2), the language switch keeps the page, lang + UTF-8, alt texts, visible keyboard focus,
+readable contrast, no horizontal scroll at 360 px, a form that sends nothing, no trackers.
+
+Check it yourself in headless Chrome: desktop + 360 px, all three languages, dark + light. Fix anything broken.
+Show me 2–3 screenshots and a short list of what changed.
+
+## 3. Wrap up
+- Log this session's real prompts/answers in ai-evidence.md under "Redesign after submission".
+- Update the affected report rows briefly (design §4, licences §4.5, contacts §3). Don't rewrite everything.
+- Re-run python3 tests/check_tsis.py, update submission.yml (numbers, checker.commit, known_fails), run
+  validate_submission.py, commit "tsis-01: redesign + contacts", push.
+- Tell me exactly which files from site/ to re-upload to htdocs/ (or "upload everything again"). I'll upload them
+  myself.
+````
+
+### Response
+
+````text
+Готово. Всё лежит в ветке tsis-01: коммит «tsis-01: redesign + contacts» и следом коммит с submission.yml, оба запушены. PR #23 открыт, тег tsis-01-release я не трогал, он по-прежнему указывает на сданное состояние c1710b4. Коммиты сделаны после дедлайна и видны в истории; в §2.5 для них отдельная строка.
+
+**Отчёт**
+- §10: твоя рефлексия на месте, 555 слов (норма 400–600), ни одного слова не менял.
+- T-17 теперь PASS с твоей формулировкой. §7.4 заполнен ровно тем, что ты сказал (тестер: «A friend»), плюс одна фраза-факт: тест был до загрузки редизайна.
+- Telegram @Ow_ek добавлен в подвал всех четырёх страниц и карточкой на Contact. В §3.2 он public, §3.1 и §3.4 тоже обновлены.
+
+**Что изменилось в дизайне**
+- **Тема:** тёмная по умолчанию, кнопка включает светлую. Выбор запоминается, подпись кнопки на трёх языках. Один акцент: мятно-зелёный, в светлой теме тёмно-зелёный.
+- **Шрифты:** Tektur (заголовки) и IBM Plex Mono (терминал, метки), оба под OFL, лежат в site/fonts/. Первую пару, Unbounded и JetBrains Mono, я заменил: тест показал, что в них нет букв ә ғ қ ң ө ұ ү һ.
+- **Hero:** терминал печатает роль после «$ whoami», полоса plan → build → test → secure → deploy подсвечивается по очереди.
+- **Обо мне** написано от первого лица.
+- **Навыки:** карта инфраструктуры, узлы с пунктирными связями. При наведении или фокусе видно, где я применял инструмент.
+- **Проекты:** deployment-карточки с бейджем, стеком, ссылкой и строкой «Практика:».
+- **Контакты:** четыре карточки с иконками Tabler (MIT).
+- **Анимации:** появление при прокрутке через IntersectionObserver. При prefers-reduced-motion всё движение выключено, без JavaScript контент виден.
+
+**Проверено в headless Chrome**
+- 4 страницы × 3 языка × 2 темы × 1280/360 px: 48 из 48 без горизонтального скролла.
+- axe: 0 нарушений в 24 из 24 прогонов.
+- Переключатель языка оставляет на той же странице, форма по-прежнему ничего не отправляет.
+- W3C: HTML валиден. В CSS одна ошибка: валидатор не знает свойство mask, а оно нужно для иконок. Записал как T-25 FAIL.
+- Checker: pass=26 fail=0 error=0, validate_submission проходит, known_fails пустой.
+
+**Подтверди или поправь: это я вывел сам, ты этого не говорил**
+1. about.p3 «Дальше углубляюсь в DevSecOps: безопасная доставка, Vault, SonarQube». Ты просил написать, что изучаешь дальше, но не назвал, что именно. Я собрал фразу из твоего фокуса и списка навыков. Предложение «как я люблю работать» не писал: фактов для него не было.
+2. Подсказки на карте: Python и C++ → «лабораторные в университете»; Docker, Nomad, Vault, Consul, SonarQube, Kafka, Traefik → «задания курса DevOps»; остальные привязаны к проектам. Это по твоей пометке «(course labs, DevOps assignments)», но по отдельным инструментам ты не уточнял.
+3. Бейджи: у Runner «course project», это ты сказал. У postgresql-systemd и ApiCICD стоит «public repo», а не lab или course project: ты не сказал, что это за проекты. У сайта «live».
+4. Строки «Практика:» пересказывают, что делает проект, без выдуманных выводов.
+5. Новые казахские строки отмечены в §6.2, их нужно вычитать.
+
+**Скриншоты:** tsis-01/evidence/redesign-index-kk-dark.png, tsis-01/evidence/redesign-projects-en-light.png, tsis-01/evidence/redesign-contact-ru-dark-360.png
+
+**Что залить в htdocs/: залей всё заново.** Нужно всё содержимое site/, кроме README.md и AGENTS.md: четыре .html, .htaccess, папки css/, js/, i18n/, img/ (с новой img/icons/) и новую папку fonts/. После загрузки напиши мне, и я прогоню проверки на живом сайте: §9.2 пока относится к старой версии.
+````
+
+### My evaluation
+
+<!-- Write below this line -->
+
+The redesign kept every constraint I set, and the checks are real: 48 layouts, 24 axe runs, both themes. It
+caught on its own that the first fonts could not draw Kazakh letters. It also listed the sentences it inferred
+instead of hiding them; I still have to confirm the about text, the "where I used it" lines and the badges.

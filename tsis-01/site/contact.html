@@ -1,20 +1,23 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contact — Shynbulat Kazbek</title>
-<meta name="description" content="How to contact Shynbulat Kazbek: GitHub, GitLab and LinkedIn.">
+<meta name="description" content="How to contact Shynbulat Kazbek: GitHub, GitLab, LinkedIn and Telegram.">
+<meta name="theme-color" content="#0b0f14">
 <link rel="alternate" hreflang="kk" href="?lang=kk">
 <link rel="alternate" hreflang="ru" href="?lang=ru">
 <link rel="alternate" hreflang="en" href="?lang=en">
+<link rel="preload" href="fonts/tektur-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<script src="js/theme.js"></script>
 </head>
 <body data-page="contact">
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 <header class="site-header">
-  <a class="brand" href="index.html" data-nav><img src="img/logo.svg" alt="SK logo" data-i18n-alt="logo.alt" width="40" height="40"><span>Shynbulat Kazbek</span></a>
+  <a class="brand" href="index.html" data-nav><img src="img/logo.svg" alt="SK logo" data-i18n-alt="logo.alt" width="36" height="36"><span>kazbek-dev</span></a>
   <nav class="main-nav" aria-label="Main" data-i18n-aria="nav.label">
     <ul>
       <li><a href="index.html" data-nav data-i18n="nav.home">Home</a></li>
@@ -22,23 +25,28 @@
       <li><a href="contact.html" data-nav aria-current="page" data-i18n="nav.contact">Contact</a></li>
     </ul>
   </nav>
-  <nav class="lang-switch" aria-label="Language" data-i18n-aria="lang.label">
-    <a href="?lang=kk" hreflang="kk" lang="kk" data-lang="kk">Қазақша</a>
-    <a href="?lang=ru" hreflang="ru" lang="ru" data-lang="ru">Русский</a>
-    <a href="?lang=en" hreflang="en" lang="en" data-lang="en">English</a>
-  </nav>
+  <div class="tools">
+    <nav class="lang-switch" aria-label="Language" data-i18n-aria="lang.label">
+      <a href="?lang=kk" hreflang="kk" lang="kk" data-lang="kk">Қазақша</a>
+      <a href="?lang=ru" hreflang="ru" lang="ru" data-lang="ru">Русский</a>
+      <a href="?lang=en" hreflang="en" lang="en" data-lang="en">English</a>
+    </nav>
+    <button type="button" class="theme-toggle" id="theme-toggle"><span class="icon i-sun" aria-hidden="true"></span><span class="sr-only">Switch to light theme</span></button>
+  </div>
 </header>
 <main id="main">
+  <p class="eyebrow">$ ping kazbek</p>
   <h1 data-i18n="contact.h1">Contact</h1>
   <p class="lead" data-i18n="contact.intro">The easiest way to reach me is through my public profiles.</p>
-  <ul class="links">
-    <li><a href="https://github.com/Kazbekio" rel="noopener">GitHub: Kazbekio</a></li>
-    <li><a href="https://gitlab.com/Kazbekio" rel="noopener">GitLab: Kazbekio</a></li>
-    <li><a href="https://www.linkedin.com/in/%D0%BA%D0%B0%D0%B7%D0%B1%D0%B5%D0%BA-%D1%88%D1%8B%D0%BD%D0%B1%D1%83%D0%BB%D0%B0%D1%82-012531320/" rel="noopener">LinkedIn</a></li>
+  <ul class="contact-cards">
+    <li class="reveal"><a class="contact-card" href="https://github.com/Kazbekio"><span class="icon i-github" aria-hidden="true"></span><span><strong>GitHub</strong><span class="handle">Kazbekio</span></span></a></li>
+    <li class="reveal"><a class="contact-card" href="https://gitlab.com/Kazbekio"><span class="icon i-gitlab" aria-hidden="true"></span><span><strong>GitLab</strong><span class="handle">Kazbekio</span></span></a></li>
+    <li class="reveal"><a class="contact-card" href="https://www.linkedin.com/in/%D0%BA%D0%B0%D0%B7%D0%B1%D0%B5%D0%BA-%D1%88%D1%8B%D0%BD%D0%B1%D1%83%D0%BB%D0%B0%D1%82-012531320/"><span class="icon i-linkedin" aria-hidden="true"></span><span><strong>LinkedIn</strong><span class="handle" data-i18n="link.profile">Profile</span></span></a></li>
+    <li class="reveal"><a class="contact-card" href="https://t.me/Ow_ek"><span class="icon i-telegram" aria-hidden="true"></span><span><strong>Telegram</strong><span class="handle">@Ow_ek</span></span></a></li>
   </ul>
-  <section aria-labelledby="form-h2">
+  <section class="form-wrap reveal" aria-labelledby="form-h2">
     <h2 id="form-h2" data-i18n="form.h2">Message form</h2>
-    <p class="note" data-i18n="form.note">This form only checks what you type. It sends nothing and stores nothing: please write to me on LinkedIn or GitHub.</p>
+    <p class="note" data-i18n="form.note">This form only checks what you type. It sends nothing and stores nothing: please write to me on LinkedIn, Telegram or GitHub.</p>
     <form id="contact-form" novalidate>
       <div class="field">
         <label for="name" data-i18n="form.name">Name</label>
@@ -55,20 +63,21 @@
         <textarea id="message" rows="5" required aria-describedby="message-error"></textarea>
         <p class="error" id="message-error" aria-live="polite"></p>
       </div>
-      <button type="submit" data-i18n="form.submit">Check</button>
+      <button type="submit" class="submit" data-i18n="form.submit">Check</button>
       <p class="status" id="form-status" role="status"></p>
     </form>
   </section>
 </main>
 <footer class="site-footer">
-  <p data-i18n="footer.privacy">Privacy: this site collects no data and has no analytics and no backend. Only your language choice is kept in your browser; the free host may set a technical security cookie.</p>
-  <p><a href="https://github.com/Kazbekio" rel="noopener">GitHub</a> · <a href="https://gitlab.com/Kazbekio" rel="noopener">GitLab</a> · <a href="https://www.linkedin.com/in/%D0%BA%D0%B0%D0%B7%D0%B1%D0%B5%D0%BA-%D1%88%D1%8B%D0%BD%D0%B1%D1%83%D0%BB%D0%B0%D1%82-012531320/" rel="noopener">LinkedIn</a></p>
+  <p data-i18n="footer.privacy">Privacy: this site collects no data and has no analytics and no backend. Only your language and theme choices are kept in your browser; the free host may set a technical security cookie.</p>
+  <p class="links"><a href="https://github.com/Kazbekio">GitHub</a> · <a href="https://gitlab.com/Kazbekio">GitLab</a> · <a href="https://www.linkedin.com/in/%D0%BA%D0%B0%D0%B7%D0%B1%D0%B5%D0%BA-%D1%88%D1%8B%D0%BD%D0%B1%D1%83%D0%BB%D0%B0%D1%82-012531320/">LinkedIn</a> · <a href="https://t.me/Ow_ek">Telegram</a></p>
   <p>© 2026 Shynbulat Kazbek</p>
 </footer>
 <script src="i18n/kk.js"></script>
 <script src="i18n/ru.js"></script>
 <script src="i18n/en.js"></script>
 <script src="js/i18n.js"></script>
+<script src="js/motion.js"></script>
 <script src="js/form.js"></script>
 </body>
 </html>

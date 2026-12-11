@@ -121,6 +121,7 @@ is optional: a question you asked me, and the answer, if any.
 | CP3 Prototype | 2026-12-11 | bd22eb3, 9dd8ec5, d09a9ce | none | Prompt committed first (bd22eb3), first output unchanged (9dd8ec5), then README.md, AGENTS.md and .htaccess for the 404 page (d09a9ce) |
 | CP4 Quality | 2026-12-11 | 3d1ec77, c818af1, 367c0e2 | none | Agentic review (15 findings): R-1, R-3, R-10 accepted, R-5 corrected, R-12 rejected (3d1ec77); §6 elements in kk/ru/en, §7 traceability and 17 tests, axe, W3C, link check; ai-evidence with 6 exchanges; AI_USAGE; deploy notes |
 | CP5 Launch | 2026-12-11 | aa1b5bd and the final CP5 commit | none | I uploaded site/ to htdocs/ at 23:45; deployed checks T-15, T-16 and §9.2 run on the live site; screenshots in evidence/ (taken by headless Chromium, no address bar); submission.yml; tag tsis-01-release |
+| After submission: redesign | 2026-12-12 | the commit "tsis-01: redesign + contacts" | none | Telegram added to the public contacts; T-17 and the user test (7.4) recorded; redesign of site/ (dark/light themes, Tektur + IBM Plex Mono, Tabler Icons, terminal hero, pipeline strip, infrastructure map, deployment cards, contact cards, scroll reveal); tests T-18..T-25. Pushed after the deadline; the tag tsis-01-release still marks the submitted state |
 
 ---
 
@@ -136,11 +137,12 @@ language version exists (`n/a` for an image without text).
 | Home: name and bio | yes | yes | yes | My own answers; drafted into three languages with Claude Code; owner: me | My own content |
 | Home: skills list | yes | yes | yes | My own answers; owner: me | My own content |
 | Projects: four descriptions | yes | yes | yes | My own answers about my own GitLab repositories and course work; owner: me | My own content |
-| Contact: GitHub, GitLab, LinkedIn links | yes | yes | yes | My own public profiles; owner: me | My own profiles, published by my choice |
+| Contact: GitHub, GitLab, LinkedIn, Telegram links | yes | yes | yes | My own public profiles and my Telegram @Ow_ek; owner: me | My own profiles, published by my choice |
 | Contact form labels and validation messages | yes | yes | yes | Written by Claude Code, reviewed by me | My own content |
 | Privacy statement and 404 text | yes | yes | yes | Written by Claude Code, reviewed by me | My own content |
 | Logo (SK monogram, SVG) | n/a | n/a | n/a | Drawn as SVG code by Claude Code for this site | My own content, no third-party artwork |
-| Font | n/a | n/a | n/a | The visitor's system font stack, nothing downloaded | No font file is shipped |
+| Fonts: Tektur (headings), IBM Plex Mono (terminal, labels) | n/a | n/a | n/a | The Tektur Project Authors; IBM Corp.; fontsource woff2 builds, self-hosted in site/fonts/ | SIL Open Font License 1.1 (site/fonts/OFL-Tektur.txt, OFL-IBMPlexMono.txt) |
+| Icons: GitHub, GitLab, LinkedIn, Telegram, sun, moon, arrow | n/a | n/a | n/a | Tabler Icons 3.57.0 by Paweł Kuna, self-hosted in site/img/icons/ | MIT (site/img/icons/LICENSE-tabler-icons.txt) |
 | Photographs | n/a | n/a | n/a | None used | Not applicable |
 
 ### 3.2 Personal details
@@ -158,6 +160,7 @@ language version exists (`n/a` for an image without text).
 | Student ID | omitted | A private identifier (course rule) |
 | Phone number and home address | omitted | Private; never published |
 | E-mail address | omitted | Avoids spam; the profiles are enough |
+| Telegram username (@Ow_ek) | public | My choice (2026-12-12): a direct, professional way to reach me that shows no phone number |
 | Grades, transcripts, certificates as files | omitted | Private documents (course rule) |
 | Photograph | omitted | My choice; nothing requires it |
 
@@ -175,7 +178,7 @@ language version exists (`n/a` for an image without text).
 
 <!-- The method, and why it exposes no unnecessary personal data. Write below this line -->
 
-Contact is through my public GitHub, GitLab and LinkedIn profiles, plus a form that only checks the input and sends nothing. No e-mail address, phone or address appears on the site, so nothing private can be scraped, and the form has no backend, so it collects and stores no visitor data.
+Contact is through my public GitHub, GitLab, LinkedIn and Telegram (@Ow_ek) profiles, plus a form that only checks the input and sends nothing. No e-mail address, phone or address appears on the site (the Telegram username shows no phone number), so nothing private can be scraped, and the form has no backend, so it collects and stores no visitor data.
 
 ---
 
@@ -208,10 +211,10 @@ Language: ?lang=kk | ru | en on the same page
 
 | | |
 | --- | --- |
-| Page or component structure | Four HTML pages share one header, footer and stylesheet; texts are keys (data-i18n) filled from i18n/kk.js, ru.js, en.js by js/i18n.js; js/form.js validates the contact form |
+| Page or component structure | Four HTML pages share one header (menu, language switch, theme button) and footer; texts are keys (data-i18n) filled from i18n/kk.js, ru.js, en.js by js/i18n.js; js/theme.js (in head) sets the theme, js/motion.js runs the typing line and scroll reveal, js/form.js validates the form. Since the 2026-12-12 redesign: terminal hero with a plan → build → test → secure → deploy strip, an infrastructure map of skills, projects as deployment cards, contact cards |
 | Navigation | The same header on every page: Home, Projects, Contact, the current page marked with aria-current; every page is one click from every other |
 | Language switching | The switch links are relative (?lang=kk), so the browser reloads the same page in the new language; i18n.js picks the language from ?lang, then localStorage, then the browser language, then English, and sets html lang, title, meta description, alt texts and every text |
-| Storage | No database and no backend: static files only; the chosen language is kept in the browser's localStorage, nothing is sent to a server |
+| Storage | No database and no backend: static files only; the chosen language and theme are kept in the browser's localStorage, nothing is sent to a server |
 
 ### 4.4 Design decisions
 
@@ -222,6 +225,8 @@ At least two.
 | 1 | Plain HTML + CSS + vanilla JS, no framework or build | React / Vite or Bootstrap | Nothing to build or break at upload and a tiny page weight; but I repeat the header in four HTML files by hand |
 | 2 | One text file per language, applied by JavaScript on one set of pages | Three copies of every page (/kk/, /ru/, /en/) | A text changes in one place and pages cannot drift apart; but without JavaScript the visitor sees only the English fallback text, and search engines index mainly English |
 | 3 | The form only validates and sends nothing | A PHP mail() handler on InfinityFree or a third-party form service | No secrets, no spam, no visitor data stored; but a visitor cannot actually send a message and has to use the profile links |
+| 4 | Self-hosted OFL fonts (Tektur, IBM Plex Mono), latin + cyrillic + cyrillic-ext subsets | Google Fonts CDN, or Unbounded + JetBrains Mono | No external request and no third party sees visitors; both fonts cover ә ғ қ ң ө ұ ү һ і (Unbounded and JetBrains Mono do not, T-22); costs about 48 KB of fonts |
+| 5 | Dark theme by default with a remembered light theme; motion only without prefers-reduced-motion | One light theme, or motion always on | Fits the DevOps "terminal" theme and respects motion-sensitive visitors; two colour sets to keep readable (axe on both, T-19) |
 
 ### 4.5 Reused components
 
@@ -230,7 +235,9 @@ is none.
 
 | Component | Where it is used | Licence |
 | --- | --- | --- |
-| none | No template, CSS framework, icon set, web font or JS library: system fonts and my own code only | not applicable |
+| Tektur 600 (font) | Headings, the name, card titles | SIL Open Font License 1.1, site/fonts/OFL-Tektur.txt |
+| IBM Plex Mono 400 (font) | Terminal, chips, badges, labels | SIL Open Font License 1.1, site/fonts/OFL-IBMPlexMono.txt |
+| Tabler Icons 3.57.0 (7 SVG icons) | Contact cards, theme button, external-link arrow | MIT, site/img/icons/LICENSE-tabler-icons.txt |
 
 ---
 
@@ -309,6 +316,8 @@ first four each at least once. Use the columns of your three languages.
 | Title of Projects page | metadata | Жобалар — Shynbulat Kazbek | Проекты — Shynbulat Kazbek | Projects — Shynbulat Kazbek |
 | Meta description of Contact | metadata | Shynbulat Kazbek-пен байланысу жолдары: GitHub, GitLab және LinkedIn. | Как связаться с Shynbulat Kazbek: GitHub, GitLab и LinkedIn. | How to contact Shynbulat Kazbek: GitHub, GitLab and LinkedIn. |
 | Logo alt text | metadata | SK логотипі | Логотип SK | SK logo |
+| Theme button (accessible name) | button | Жарық тақырыпқа ауысу | Включить светлую тему | Switch to light theme |
+| Pipeline stages | content | жоспар, құрастыру, тест, қорғау, орналастыру | план, сборка, тест, защита, деплой | plan, build, test, secure, deploy |
 | Skills heading | content | Дағдылар | Навыки | Skills |
 | 404 heading | content | Бет табылмады | Страница не найдена | Page not found |
 
@@ -316,7 +325,7 @@ first four each at least once. Use the columns of your three languages.
 
 | | |
 | --- | --- |
-| How I reviewed the translations (and which tools assisted) | Claude Code (Opus 5.5) wrote all three files from my English answers. I must read every Kazakh line in i18n/kk.js myself before the defence (I write Kazakh less often than Russian): especially home.bio, skills.g3 "Инфрақұрылым код ретінде және құпиялар", p2.desc, form.note and footer.privacy. My name stays in Latin letters in all three languages, as I gave it |
+| How I reviewed the translations (and which tools assisted) | Claude Code (Opus 5.5) wrote all three files from my English answers. I must read every Kazakh line in i18n/kk.js myself before the defence (I write Kazakh less often than Russian): especially home.bio, skills.g3 "Инфрақұрылым код ретінде және құпиялар", p2.desc, form.note and footer.privacy. My name stays in Latin letters in all three languages, as I gave it. New Kazakh lines from the 2026-12-12 redesign that I must confirm: hero.role, pipe.build "құрастыру", pipe.secure "қорғау", pipe.deploy "орналастыру", about.p2, about.p3, skills.h2, skills.hint, use.course, use.devops, badge.repo, badge.live "іске қосылған", p1.learn..p4.learn, link.github, theme.toLight, theme.toDark, the new footer.privacy |
 | How the switch keeps the visitor on the same page | The switch links are relative (?lang=ru), so the browser reloads the current file; js/i18n.js also adds ?lang= to the menu links and saves the choice in localStorage. T-03 and T-04 |
 | `lang` attribute per language | js/i18n.js sets html lang to kk, ru or en; each switch link has its own lang and hreflang; T-02 read html lang on 9 page and language pairs |
 | UTF-8 and Kazakh letters checked on the deployed site | meta charset utf-8 in every page and AddDefaultCharset UTF-8 in .htaccess; Kazakh letters (ә, ғ, қ, ң, ө, ұ, ү, і) checked locally in T-02; the deployed check is T-16 |
@@ -364,7 +373,15 @@ accessibility, browser compatibility, error handling, deployed-site: all nine at
 | T-14 | Accessibility, browser compatibility | W3C Nu HTML checker on the 4 pages, W3C CSS validator on style.css | No errors | 4 of 4 pages: "The document validates", CSS: "Congratulations! No Error Found." | PASS | validator.w3.org/nu and jigsaw.w3.org |
 | T-15 | Error handling, deployed | Open https://kazbek-dev.infinityfreeapp.com/no-such-page.html?lang=kk | HTTP 404 and my own 404 page in Kazakh | Status 404; h1 "Бет табылмады", lang kk, styles loaded (ErrorDocument in .htaccess works) | PASS | Deployed site, headless Chromium 158 via CDP, 2026-12-11 23:46 |
 | T-16 | Deployed-site | On the live site: index, projects, contact in kk, ru, en; click Русский on projects?lang=en; open contact.html without ?lang; submit the kk form empty, then valid; 360 px on 3 pages; record every response status; open http:// | Everything as locally, over HTTPS | 9 of 9 pages: right lang, title, h1, menu, buttons; switch kept /projects.html?lang=ru; saved ru used; Kazakh errors then the notice, URL unchanged; 360 = 360; 66 responses all 200 or 304; http:// ended on https:// | PASS | Deployed site, headless Chromium 158 via CDP, 2026-12-11 23:46 |
-| T-17 | Links | Request the LinkedIn profile link (urllib, browser User-Agent) | HTTP 200 | HTTP 999: LinkedIn refuses automated requests; not yet opened by hand | FAIL | Local machine, internet |
+| T-17 | Links | Open the LinkedIn profile link | The profile opens | Manual browser check by me; automated request got HTTP 999 (LinkedIn blocks bots) | PASS | My browser; urllib for the automated request |
+| T-18 | Responsive layout | Redesign: 4 pages x 3 languages x 2 themes at 1280 px and 360 px, scroll the whole page, compare scrollWidth with clientWidth and count .reveal blocks not shown | No horizontal scroll, every block revealed | 48 of 48: scrollWidth = clientWidth, 0 hidden blocks | PASS | Local, headless Chromium 158 via CDP, 2026-12-12 |
+| T-19 | Accessibility | Redesign: axe-core 4.10.2 (wcag2a, wcag2aa, wcag21a, wcag21aa) on 4 pages x 3 languages x dark and light | 0 violations | 0 violations in 24 of 24 runs | PASS | Local, headless Chromium 158 |
+| T-20 | Accessibility | Emulate prefers-reduced-motion: reduce; open index | No animation, no typing, all content visible | pipeline animation-name none, no typed span, role line printed at once, 0 hidden blocks, About opacity 1 | PASS | Local, headless Chromium 158 |
+| T-21 | Navigation | Dark index?lang=ru: press the theme button, then open projects?lang=kk | Light theme kept across pages; button name in the page language | dark, "Включить светлую тему" → light, "Включить тёмную тему", saved light → on projects: light, "Қараңғы тақырыпқа ауысу" | PASS | Local, headless Chromium 158 |
+| T-22 | Language switching | Check ә ғ қ ң ө ұ ү һ і Ж я in each heading and mono font (canvas width with two different fallbacks) | Every letter drawn by the site fonts | First pair Unbounded + JetBrains Mono: ә ғ қ ң ө ұ ү һ missing (defect, fonts replaced); Tektur + IBM Plex Mono: all letters present | PASS | Local, headless Chromium 158 |
+| T-23 | Error handling | Redesign: open index?lang=kk with JavaScript disabled | Content visible, theme button hidden, dark theme | lang en fallback, About opacity 1, theme button display none, dark theme, role line in English | PASS | Local, headless Chromium 158, scripts disabled |
+| T-24 | Responsive layout | 360 px, kk: focus the chips JavaScript, systemd, PostgreSQL | The "where I used it" line appears inside the screen | "Осы сайт", "postgresql-systemd жобасы": tooltip from x=61 to x=327 of 360, scrollWidth 360 | PASS | Local, headless Chromium 158 with focus emulation |
+| T-25 | Browser compatibility | Redesign: W3C Nu checker on 4 pages, W3C CSS validator on style.css | No errors | HTML: 4 of 4 "The document validates". CSS: 1 error, line 116 "Property mask doesn't exist" (the CSS Masking mask shorthand, used for the icons, is unknown to this validator) | FAIL | validator.w3.org/nu, jigsaw.w3.org |
 
 ### 7.3 Automated checks
 
@@ -377,6 +394,8 @@ The tool, what it checked, and its real output or score.
 | W3C CSS validator (jigsaw) | css/style.css | No Error Found |
 | Python link check (own script) | 37 internal links and assets, 5 external links | 0 missing; 4 external 200, LinkedIn 999 |
 | Lighthouse | performance, best practices | NOT RUN: no npm on this machine (lighthouse needs it) |
+| axe-core 4.10.2, redesign (2026-12-12) | 4 pages x 3 languages x dark, light | 0 violations in 24 of 24 runs (T-19) |
+| W3C Nu + CSS validator, redesign | 4 pages, style.css | HTML valid; CSS 1 error: mask property unknown to the validator (T-25) |
 
 ```text
 $ node tests.mjs  (axe part, after 3d1ec77)
@@ -401,12 +420,9 @@ With at least one other person. Their role, not their name.
 
 | Tester (role) | What they tried | What they found | What I corrected |
 | --- | --- | --- | --- |
-| | | | |
+| A friend | On their own device, on the live site: clicked through the buttons, the pages and the language switch | Everything worked, no problems | Nothing: no problem was reported |
 
-<!-- TODO(Kazbek): NOT RUN yet. Ask one person (role only, e.g. "a classmate") to: 1) open the public URL on
-their phone, 2) switch Қазақша / Русский / English on the Projects page, 3) submit the contact form empty and
-with a wrong e-mail, 4) say what was unclear. Write what they tried, what they found, and what you corrected
-(or "nothing yet"). Until this row is filled, L11 stays FAIL and is listed in known_fails. -->
+The friend tested the live site before the 2026-12-12 redesign was uploaded, so the redesign has had no user test yet.
 
 ### 7.5 Security and dependability
 
@@ -479,11 +495,11 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | | |
 | --- | --- |
 | Public URL (https://…) | https://kazbek-dev.infinityfreeapp.com/ |
-| Final commit | 3d1ec77 (the site/ files uploaded; later commits change only the report and evidence) |
+| Final commit | 3d1ec77 (the site/ files uploaded at launch; tag tsis-01-release = c1710b4). The redesign of 2026-12-12 is in the commit "tsis-01: redesign + contacts" and goes live when I upload it |
 | Release tag | tsis-01-release |
 | Launch date | 2026-12-11 |
 | Hosting limitations | InfinityFree free plan: a JavaScript anti-bot check (aes.js, __test cookie) answers before my files, so curl gets exit 56 and link checkers or validators cannot fetch the live pages (Exchange 4); the first visit gets ?i=1 added; no custom SSL certificate on a free subdomain, the host's shared one is used; no HTTP to HTTPS redirect is configured by me |
-| Known limitations | Without JavaScript only the English fallback shows (and the host check needs JavaScript anyway); the form sends nothing by design; header and footer are repeated in four pages (Exchange 6); Firefox not tested; LinkedIn link not checked automatically (T-17); Kazakh texts still to be reviewed by me |
+| Known limitations | Without JavaScript only the English fallback shows (and the host check needs JavaScript anyway); the form sends nothing by design; header and footer are repeated in four pages (Exchange 6); Firefox not tested; LinkedIn link not checked automatically (T-17); Kazakh texts still to be reviewed by me; the redesign was made after the deadline, its deployed checks are not run yet (§9.2 is for 3d1ec77); the W3C CSS validator does not know the mask property (T-25) |
 
 ### 9.2 Checks on the deployed site
 
@@ -493,7 +509,7 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | --- | --- | --- |
 | Every language | PASS | kk, ru, en on index, projects, contact: html lang, title, h1, menu and buttons correct; Kazakh letters render (T-16, evidence/lang-kk.png) |
 | Every navigation path | PASS | Menu and logo links keep ?lang; the switch kept /projects.html; 404 page links Home (T-15, T-16) |
-| Every asset (images, fonts, styles) | PASS | 66 responses on 9 page loads, all 200 or 304: style.css, logo.svg, i18n/*.js, js/*.js; no web fonts used |
+| Every asset (images, fonts, styles) | PASS | 66 responses on 9 page loads, all 200 or 304: style.css, logo.svg, i18n/*.js, js/*.js; no web fonts in that version (all five rows: version 3d1ec77, 2026-12-11 23:46; the redesign is not deployed yet) |
 | Every form | PASS | Contact form in kk: three Kazakh errors on empty submit, then the "sends nothing" notice; URL unchanged (T-16) |
 | Mobile layout | PASS | 360 px: scrollWidth 360 = clientWidth 360 on index, projects, contact in ru (T-16, evidence/launch-mobile.png) |
 
@@ -503,20 +519,14 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| L11 | The user test with another person (§7.4) is not done yet; I will do it myself, I do not invent it |
-| L15 | The reflection (§10) is mine to write without the assistant; not written at the deadline |
+| none | The run is clean (26 PASS) since 2026-12-12; at the deadline L11 and L15 were kept as FAIL (user test and reflection not done yet) |
 
 ---
 
 ## 10. Reflection
 
-<!-- 400-600 words, in your own words, without the assistant: what changed from the first prompt to
-     launch, what you verified, the remaining limitations, and the next improvement.
-     Worthless: "Vibe coding was fun and the AI built my website quickly."
-     Worth everything: "The first output had one HTML file per language, three copies of every
-     section; T-04 failed when I changed my major in one of them. Moving the texts into
-     lang/kk.json, ru.json and en.json made ..." -->
+From the initial prompt (bd22eb3) to the deployed release (tsis-01-release), the site stayed a plain static HTML, CSS, and vanilla JavaScript project, but several concrete defects surfaced only after generation. The first usable output (9dd8ec5) met the core layout and trilingual structure, yet it omitted README.md, AGENTS.md, and .htaccess for custom 404 routing; I added those in d09a9ce. The biggest improvements came from the read-only agentic review at d09a9ce, which flagged 15 findings. Most critically, R-1 exposed a real privacy and requirement breach: with JavaScript disabled, submitting the contact form appended the visitor's name, e-mail, and message directly to the URL (contact.html?name=...), violating NFR-05 and AC-05. Removing the name attributes and reading inputs by id in 3d1ec77 fixed that completely. R-3 caught a factual error in my own privacy footer: claiming "no cookies" was false because InfinityFree's aes.js anti-bot script sets a __test cookie, so I reworded the notice in all three languages. I also accepted R-10 to rename "Languages" to "Programming languages" in en.js for consistency with kk.js and ru.js, corrected R-5 by switching ҚАЗ / РУС / ENG to full visible names (Қазақша, Русский, English) instead of mismatched aria-label values that would break WCAG 2.5.3, and rejected R-12 so the logo alt text remains translated as required by FR-08 and AC-02.
 
-<!-- Write your reflection below this line -->
+Before and after uploading site/ to InfinityFree, I verified functionality, accessibility, and deployment behavior rather than trusting visual inspection alone. Locally, a headless Chromium 158 CDP script confirmed all nine page-and-language combinations set the right html lang, title, meta description, headings, and alt texts (T-02), kept the visitor on projects.html when switching languages (T-03), and preserved the chosen language via localStorage (T-04). I validated all four HTML files with the W3C Nu checker, css/style.css with Jigsaw, and ran axe-core 4.10.2 across all 12 page-language pairs with zero WCAG 2.0/2.1 A/AA violations (T-11, T-14). On the live URL ([https://kazbek-dev.infinityfreeapp.com/](https://kazbek-dev.infinityfreeapp.com/)), T-15 confirmed .htaccess serves my custom Kazakh 404 page with HTTP 404, and T-16 verified 66 asset responses (all 200 or 304), Kazakh UTF-8 rendering, form validation in Kazakh without URL changes, and zero horizontal overflow at 360 px (scrollWidth equal to clientWidth).
 
-<!-- Left empty on purpose: the reflection is written by me (Shynbulat Kazbek) without the assistant. Until it is here, L15 stays FAIL and is in known_fails. -->
+Several honest limitations remain. InfinityFree's aes.js challenge blocks curl and external validators, appends ?i=1 on first load, and leaves HTTP-to-HTTPS redirection outside my control. By design, disabling JavaScript falls back to English only, the contact form sends nothing, and the header and footer are duplicated across four HTML files. Testing gaps also remain: Firefox headless snap produced no output, Lighthouse was skipped because npm is not installed, LinkedIn returned HTTP 999 to automated checks (T-17), the Kazakh phrasing in i18n/kk.js still needs my full manual review, and the external user test (L11) is not yet done. My immediate next step is to finish those checks: have a classmate test the live site on a phone, manually verify the LinkedIn link, and edit i18n/kk.js line by line. After that, the highest-value technical improvement is migrating to GitHub Pages or Cloudflare Pages to eliminate the aes.js barrier, enforce HTTPS cleanly, and allow automated CI link and Lighthouse checks on every push, followed by a lightweight build script to remove HTML header duplication.

@@ -15,6 +15,13 @@ design are in `../report.md` §2–§4.
 ## Conventions
 
 - Plain HTML5 + CSS + vanilla JS. No framework, no npm, no external requests (fonts, CDNs, analytics).
+- Design: dark theme by default (`[data-theme="light"]` overrides the CSS variables in `:root`); one accent
+  colour; headings in Tektur, terminal and labels in IBM Plex Mono, both self-hosted in `fonts/`. Any new font
+  must cover the Kazakh letters ә ғ қ ң ө ұ ү һ і (Unbounded and JetBrains Mono were rejected for that).
+- Motion (typing line, pipeline strip, scroll reveal, hover lifts) must stop under `prefers-reduced-motion`, and
+  content must stay visible without JavaScript (`.reveal` hides only under `html.js`).
+- Shared blocks repeated in all four pages: the header (menu, language switch, theme button) and the footer
+  (privacy text, GitHub, GitLab, LinkedIn, Telegram links). Change them in every page.
 - Every visible text, title, meta description, alt and aria-label is a key in `i18n/kk.js`,
   `i18n/ru.js` and `i18n/en.js`. Add a key to all three files at once; never hard-code a translation in a page.
 - HTML keeps an English fallback inside each `data-i18n` element for visitors without JavaScript.
@@ -22,7 +29,8 @@ design are in `../report.md` §2–§4.
   `alt` on every image, focus must stay visible.
 - Code style: 2-space indent, `"use strict"` in each script, CSS variables in `:root`.
 - Content rules: only facts the owner gave. Never add a phone, e-mail, address, student ID, grades,
-  documents, a photo, or any skill, project or award he did not name. No secrets in the source.
+  documents, a photo, or any skill, project or award he did not name. No skill bars or percentages.
+  Public contacts are GitHub, GitLab, LinkedIn and Telegram @Ow_ek only. No secrets in the source.
 
 ## Acceptance criteria
 

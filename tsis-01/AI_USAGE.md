@@ -10,6 +10,7 @@ including anything an AI tool produced. Every claim on your website is yours.
 | Claude Code subagent (read-only) | Opus 5.5 (claude-opus-5-5) | agentic review (Task 7) | none (read-only); its findings were applied by the main agent in 3d1ec77 |
 | Claude Code | Opus 5.5 (claude-opus-5-5) | translations (Task 5), if any | site/i18n/kk.js, ru.js, en.js |
 | Claude Code | Opus 5.5 (claude-opus-5-5) | requirements, design, tests, report drafts, AI evidence, deploy notes | report.md, design/, ai-evidence.md, deploy/DEPLOY.md, AI_USAGE.md draft, submission.yml |
+| Claude Code | Opus 5.5 (claude-opus-5-5) | redesign after submission (2026-12-12): themes, fonts, icons, layout, motion, new texts in kk/ru/en, tests T-18..T-25 | site/ (all files), report.md rows (2.5, 3, 4, 6, 7, 9), ai-evidence.md Exchange 7, README.md and AGENTS.md of site/ |
 
 **I used only free plans and free tokens; I bought no subscription, host or domain:** yes
 

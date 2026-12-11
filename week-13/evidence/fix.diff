@@ -1,0 +1,56 @@
+diff --git a/week-13/app/src/availability.ts b/week-13/app/src/availability.ts
+index 0a1822d..5d10ef5 100644
+--- a/week-13/app/src/availability.ts
++++ b/week-13/app/src/availability.ts
+@@ -46,7 +46,7 @@ export function checkAvailability(
+       case 'past_time':
+         return `Choose a start time later than the current time (${formatClock(now)}).`;
+       case 'too_long':
+-        return 'A booking can last at most 120 minutes.';
++        return `${end - start} minutes is too long: a booking can last at most 120 minutes. Choose 120 or less.`;
+       case 'room_blocked':
+         return `${ROOM_NAME} is blocked.`;
+       case 'overlap': {
+diff --git a/week-13/app/src/contract.test.ts b/week-13/app/src/contract.test.ts
+index e9f1cde..ddda6f3 100644
+--- a/week-13/app/src/contract.test.ts
++++ b/week-13/app/src/contract.test.ts
+@@ -14,7 +14,8 @@ const CASES = [
+   ['T2', form('10:30', '60'), false, 'overlap', 'Overlaps the booking B1 10:00-11:00.'],
+   ['T3', form('11:30', '60', true), false, 'room_blocked', 'Room A-101 is blocked.'],
+   ['T4', form('11:30', '0'), false, 'invalid_time', 'Enter the duration as a whole number of minutes, from 1 to 120.'],
+-  ['T5', form('11:30', '121'), false, 'too_long', 'A booking can last at most 120 minutes.'],
++  ['T5', form('11:30', '121'), false, 'too_long',
++    '121 minutes is too long: a booking can last at most 120 minutes. Choose 120 or less.'],
+   ['T6', form('08:00', '30'), false, 'past_time', 'Choose a start time later than the current time (09:00).'],
+   ['T7', form('13:00', '60'), true, 'available', 'Room A-101 is available 13:00-14:00.'],
+ ] as const;
+@@ -71,6 +72,28 @@ describe('rule order and boundaries (README 3.3)', () => {
+   });
+ });
+ 
++describe('Issue #20: the 121-minute message (Week 13, README 3.3)', () => {
++  test('C3: 121 minutes is too_long and says the limit', () => {
++    const result = checkAvailability(form('11:30', '121'));
++    expect(result.reasonCode).toBe('too_long');
++    expect(result.isAvailable).toBe(false);
++    expect(result.message).toContain('121 minutes');
++    expect(result.message).toContain('at most 120 minutes');
++    expect(result.message).toContain('Choose 120 or less');
++  });
++
++  test('C3: the message names the duration that was entered, not a fixed 121', () => {
++    expect(checkAvailability(form('11:30', '150'))).toMatchObject({
++      reasonCode: 'too_long',
++      message: expect.stringMatching(/^150 minutes is too long/),
++    });
++  });
++
++  test('C2: 120 minutes, the limit, is still available', () => {
++    expect(checkAvailability(form('11:30', '120'))).toMatchObject({ isAvailable: true, reasonCode: 'available' });
++  });
++});
++
+ describe('hostile and malformed input (security review, Part 7)', () => {
+   test.each(['abc', '-5', '<img src=x onerror=alert(1)>', '1.5', '', '   ', '1e2', '99999999999999999999'])(
+     'duration %j is invalid_time with the duration sentence',

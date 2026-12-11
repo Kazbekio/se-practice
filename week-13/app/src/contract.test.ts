@@ -92,6 +92,32 @@ describe('Issue #20: the 121-minute message (Week 13, README 3.3)', () => {
   test('C2: 120 minutes, the limit, is still available', () => {
     expect(checkAvailability(form('11:30', '120'))).toMatchObject({ isAvailable: true, reasonCode: 'available' });
   });
+
+  test('C3: the page shows too_long and the new message for 11:30 + 121 minutes', async () => {
+    const flags = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+    const previous = flags.IS_REACT_ACT_ENVIRONMENT;
+    flags.IS_REACT_ACT_ENVIRONMENT = true;
+    const host = document.createElement('div');
+    document.body.append(host);
+    const root = createRoot(host);
+    try {
+      await act(async () => { root.render(createElement(App)); });
+      const duration = host.querySelector<HTMLInputElement>('input[name="durationMinutes"]')!;
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(duration, '121');
+        duration.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      await act(async () => { host.querySelector<HTMLButtonElement>('button[type="submit"]')!.click(); });
+      expect(host.querySelector('[data-field="reasonCode"]')?.textContent).toBe('too_long');
+      expect(host.querySelector('[data-field="message"]')?.textContent)
+        .toBe('121 minutes is too long: a booking can last at most 120 minutes. Choose 120 or less.');
+      expect(host.querySelectorAll('.bookings li')).toHaveLength(2);
+    } finally {
+      await act(async () => { root.unmount(); });
+      host.remove();
+      flags.IS_REACT_ACT_ENVIRONMENT = previous;
+    }
+  });
 });
 
 describe('hostile and malformed input (security review, Part 7)', () => {

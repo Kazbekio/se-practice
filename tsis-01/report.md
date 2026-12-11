@@ -116,9 +116,9 @@ is optional: a question you asked me, and the answer, if any.
 
 | Checkpoint | Date | Commit | Questions asked | What changed |
 | --- | --- | --- | --- | --- |
-| CP1 Requirements | | | | |
-| CP2 Design | | | | |
-| CP3 Prototype | | | | |
+| CP1 Requirements | 2026-12-11 | 36def37 | none | Baseline, 11 FR, 6 NFR (seven qualities), 8 stories with AC, backlog in 2 iterations, content inventory, privacy classes, five risks, contact; PR #23 opened |
+| CP2 Design | 2026-12-11 | e9fc59c | none | Sitemap, SVG wireframes (desktop, mobile), Mermaid sequence and class diagrams, architecture with the language switch, 3 decisions, reuse = none |
+| CP3 Prototype | 2026-12-11 | bd22eb3, 9dd8ec5, d09a9ce | none | Prompt committed first (bd22eb3), first output unchanged (9dd8ec5), then README.md, AGENTS.md and .htaccess for the 404 page (d09a9ce) |
 | CP4 Quality | | | | |
 | CP5 Launch | | | | |
 
@@ -238,7 +238,7 @@ is none.
 
 ### 5.1 The first version
 
-**First usable output, committed unchanged:** (the commit hash)
+**First usable output, committed unchanged:** `9dd8ec5` (the prompt below was committed before it, in `bd22eb3`)
 
 The exact initial prompt (Claude Code wrote it from my answers and from report §2–§4 in the same
 session, committed it in the commit before the first output, then generated the site from it):
@@ -279,11 +279,11 @@ looked.
 
 | Looked for | What I found and removed |
 | --- | --- |
-| Unused code | |
-| Placeholder text | |
-| Fabricated claims | |
-| Exposed secrets | |
-| Unnecessary packages | |
+| Unused code | A script compared the keys of i18n/kk.js, ru.js, en.js with every data-i18n key in the pages: 50 keys, identical in the three files, none missing, none unused. No unused CSS rule was found by reading style.css; nothing removed |
+| Placeholder text | grep for Lorem, ipsum, John Doe, TODO, example: none in site/. The README and AGENTS.md were missing in the first output and were added in d09a9ce |
+| Fabricated claims | Compared every sentence with my answers: no invented skill, project, employer or award. One false claim was found later by the review (R-3): the privacy text said "no cookies", but InfinityFree sets a __test cookie; reworded in 3d1ec77 |
+| Exposed secrets | Checker W2 (key patterns) passes; no .env, no credentials, no API calls; the form has no endpoint |
+| Unnecessary packages | None: no package.json, no npm, no CDN, no framework. Missing piece added instead: .htaccess with ErrorDocument 404 (d09a9ce) |
 
 ---
 
@@ -296,23 +296,30 @@ first four each at least once. Use the columns of your three languages.
 
 | Element | Kind | Kazakh | Russian | English |
 | --- | --- | --- | --- | --- |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
+| Menu: Home | navigation | Басты бет | Главная | Home |
+| Menu: Projects | navigation | Жобалар | Проекты | Projects |
+| Menu: Contact | navigation | Байланыс | Контакты | Contact |
+| Skip link | navigation | Негізгі мазмұнға өту | Перейти к содержимому | Skip to content |
+| Language switch | navigation | Қазақша | Русский | English |
+| Form button | button | Тексеру | Проверить | Check |
+| Home button to projects | button | Жобаларды көру | Смотреть проекты | See projects |
+| Empty name | validation | Атыңызды енгізіңіз. | Введите имя. | Please enter your name. |
+| Wrong e-mail | validation | Дұрыс электрондық пошта мекенжайын енгізіңіз. | Введите корректный адрес электронной почты. | Please enter a valid e-mail address. |
+| Short message | validation | Хабарлама кемінде 10 таңбадан тұруы керек. | Сообщение должно содержать не менее 10 символов. | The message must be at least 10 characters long. |
+| Title of Projects page | metadata | Жобалар — Shynbulat Kazbek | Проекты — Shynbulat Kazbek | Projects — Shynbulat Kazbek |
+| Meta description of Contact | metadata | Shynbulat Kazbek-пен байланысу жолдары: GitHub, GitLab және LinkedIn. | Как связаться с Shynbulat Kazbek: GitHub, GitLab и LinkedIn. | How to contact Shynbulat Kazbek: GitHub, GitLab and LinkedIn. |
+| Logo alt text | metadata | SK логотипі | Логотип SK | SK logo |
+| Skills heading | content | Дағдылар | Навыки | Skills |
+| 404 heading | content | Бет табылмады | Страница не найдена | Page not found |
 
 ### 6.2 Review and encoding
 
 | | |
 | --- | --- |
-| How I reviewed the translations (and which tools assisted) | |
-| How the switch keeps the visitor on the same page | |
-| `lang` attribute per language | |
-| UTF-8 and Kazakh letters checked on the deployed site | |
+| How I reviewed the translations (and which tools assisted) | Claude Code (Opus 5.5) wrote all three files from my English answers. I must read every Kazakh line in i18n/kk.js myself before the defence (I write Kazakh less often than Russian): especially home.bio, skills.g3 "Инфрақұрылым код ретінде және құпиялар", p2.desc, form.note and footer.privacy. My name stays in Latin letters in all three languages, as I gave it |
+| How the switch keeps the visitor on the same page | The switch links are relative (?lang=ru), so the browser reloads the current file; js/i18n.js also adds ?lang= to the menu links and saves the choice in localStorage. T-03 and T-04 |
+| `lang` attribute per language | js/i18n.js sets html lang to kk, ru or en; each switch link has its own lang and hreflang; T-02 read html lang on 9 page and language pairs |
+| UTF-8 and Kazakh letters checked on the deployed site | meta charset utf-8 in every page and AddDefaultCharset UTF-8 in .htaccess; Kazakh letters (ә, ғ, қ, ң, ө, ұ, ү, і) checked locally in T-02; the deployed check is T-16 |
 
 ---
 
@@ -324,12 +331,14 @@ Every acceptance criterion from §2.3. **Result:** `PASS` or `FAIL`.
 
 | Criterion | Requirement(s) | Test(s) | Result |
 | --- | --- | --- | --- |
-| AC-01 | | | |
-| AC-02 | | | |
-| AC-03 | | | |
-| AC-04 | | | |
-| AC-05 | | | |
-| AC-06 | | | |
+| AC-01 | FR-01, FR-02 | T-01, T-02 | PASS |
+| AC-02 | FR-06, FR-08 | T-02 | PASS |
+| AC-03 | FR-06, FR-07 | T-03, T-04 | PASS |
+| AC-04 | NFR-01 | T-05 | PASS |
+| AC-05 | FR-05 | T-08, T-09, T-10 | PASS |
+| AC-06 | NFR-03 | T-11 | PASS |
+| AC-07 | FR-03 | T-07 | FAIL |
+| AC-08 | FR-10 | T-15 | FAIL |
 
 ### 7.2 Executed tests
 
@@ -339,18 +348,20 @@ accessibility, browser compatibility, error handling, deployed-site: all nine at
 
 | ID | Category | Steps | Expected | Observed | Result | Environment |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-01 | | | | | | |
-| T-02 | | | | | | |
-| T-03 | | | | | | |
-| T-04 | | | | | | |
-| T-05 | | | | | | |
-| T-06 | | | | | | |
-| T-07 | | | | | | |
-| T-08 | | | | | | |
-| T-09 | | | | | | |
-| T-10 | | | | | | |
-| T-11 | | | | | | |
-| T-12 | | | | | | |
+| T-01 | Navigation | Open index.html?lang=kk, ru, en; read the three menu links and count the skill groups | Menu Home, Projects, Contact with ?lang kept; 6 skill groups and the bio | Menu links index.html?lang=kk, projects.html?lang=kk, contact.html?lang=kk (same for ru, en); 6 groups in each language; bio text in each language | PASS | Local, python3 http.server, headless Chromium 158 driven by a CDP script |
+| T-02 | Language switching | For index, projects, contact in kk, ru, en read html lang, title, meta description, h1, menu, logo alt | All in the requested language | 9 of 9 correct, for example projects.kk: lang kk, title "Жобалар — Shynbulat Kazbek", alt "SK логотипі" | PASS | Local, headless Chromium 158 |
+| T-03 | Language switching | On projects.html?lang=en click the Russian switch link | Still the Projects page, in Russian | URL /projects.html?lang=ru, lang ru, h1 "Проекты" | PASS | Local, headless Chromium 158 |
+| T-04 | Language switching | After T-03 open contact.html without ?lang | The saved Russian is used | lang ru, h1 "Контакты" | PASS | Local, headless Chromium 158 |
+| T-05 | Responsive layout | Viewport 360x740 (mobile), index, projects, contact in kk; compare scrollWidth with clientWidth | No horizontal scroll | 360 = 360 on all three pages (after the longer switch names of R-5 too) | PASS | Local, headless Chromium 158, mobile emulation |
+| T-06 | Links | A Python script lists every href and src in the four pages and checks the target file exists | No missing file | 37 internal links and assets, 0 missing | PASS | Local files |
+| T-07 | Links | Request every external link (urllib, browser User-Agent) | HTTP 200 | GitHub, GitLab profile, gitlab apicicd, gitlab postgresql-systemd: 200; LinkedIn: 999 (LinkedIn refuses automated requests), not opened by hand yet | FAIL | Local machine, internet |
+| T-08 | Forms | contact.html?lang=ru, press Проверить with empty fields | Three Russian errors, focus on the first field, nothing sent | "Введите имя.", "Введите корректный адрес электронной почты.", "Сообщение должно содержать не менее 10 символов."; focus on name; aria-invalid true | PASS | Local, headless Chromium 158 |
+| T-09 | Forms | Fill name, message, a wrong e-mail, submit; then a valid e-mail, submit | Only the e-mail error; then the notice that nothing is sent | E-mail error only; then "Форма заполнена верно, но она ничего не отправляет...", URL unchanged | PASS | Local, headless Chromium 158 |
+| T-10 | Forms, error handling | Submit the filled form with JavaScript off (review R-1) | Nothing reaches the URL | Before 3d1ec77: contact.html?name=Ali&email=a%40b.kz&message=hello+world+123 (defect). After removing the name attributes: contact.html? with no data | PASS | Local, headless Chromium 158, scripts disabled |
+| T-11 | Accessibility | axe-core 4.10.2, tags wcag2a, wcag2aa, wcag21a, wcag21aa, on 4 pages x 3 languages | 0 violations | 0 violations on all 12 (18 to 26 passed rules per page) | PASS | Local, headless Chromium 158 |
+| T-12 | Browser compatibility | Open projects.html?lang=kk in Google Chrome 159 (--dump-dom) besides Chromium 158; Firefox headless screenshot | Kazakh page in both; Firefox renders | Chrome 159: html lang kk, h1 "Жобалар". Firefox: the headless screenshot produced no file (sandboxed snap), so Firefox is NOT RUN | PASS | Local; Chrome 159, Chromium 158 |
+| T-13 | Error handling | Open index.html?lang=kk with JavaScript disabled | The page is still readable (English fallback) | lang en, h1 and bio in English, menu works | PASS | Local, headless Chromium 158, scripts disabled |
+| T-14 | Accessibility, browser compatibility | W3C Nu HTML checker on the 4 pages, W3C CSS validator on style.css | No errors | 4 of 4 pages: "The document validates", CSS: "Congratulations! No Error Found." | PASS | validator.w3.org/nu and jigsaw.w3.org |
 
 ### 7.3 Automated checks
 
@@ -358,10 +369,27 @@ The tool, what it checked, and its real output or score.
 
 | Tool | What it checked | Result |
 | --- | --- | --- |
-| | | |
+| axe-core 4.10.2 (injected by a CDP script into headless Chromium 158) | WCAG 2.0/2.1 A and AA rules, 4 pages x 3 languages | 0 violations on 12 of 12 |
+| W3C Nu HTML checker (validator.w3.org/nu) | index, projects, contact, 404 | valid, 0 errors and 0 warnings |
+| W3C CSS validator (jigsaw) | css/style.css | No Error Found |
+| Python link check (own script) | 37 internal links and assets, 5 external links | 0 missing; 4 external 200, LinkedIn 999 |
+| Lighthouse | performance, best practices | NOT RUN: no npm on this machine (lighthouse needs it) |
 
 ```text
-(paste here)
+$ node tests.mjs  (axe part, after 3d1ec77)
+axe all 0 violations, 12 pages
+$ curl -s -H "Content-Type: text/html; charset=utf-8" --data-binary @contact.html "https://validator.w3.org/nu/?out=text"
+The document validates according to the specified schema(s).
+$ for f in index projects contact 404 (out=gnu): no output = no messages
+$ curl -s -F "file=@css/style.css;type=text/css" "https://jigsaw.w3.org/css-validator/validator?output=text&profile=css3svg"
+Congratulations! No Error Found.
+$ python3 linkcheck
+internal links/assets checked: 37 missing: 0
+200 https://github.com/Kazbekio
+200 https://gitlab.com/Kazbekio
+200 https://gitlab.com/Kazbekio/apicicd
+200 https://gitlab.com/Kazbekio/postgresql-systemd
+999 https://www.linkedin.com/in/%D0%BA%D0%B0%D0%B7%D0%B1%D0%B5%D0%BA-%D1%88%D1%8B%D0%BD%D0%B1%D1%83%D0%BB%D0%B0%D1%82-012531320/
 ```
 
 ### 7.4 Manual user test
@@ -372,16 +400,21 @@ With at least one other person. Their role, not their name.
 | --- | --- | --- | --- |
 | | | | |
 
+<!-- TODO(Kazbek): NOT RUN yet. Ask one person (role only, e.g. "a classmate") to: 1) open the public URL on
+their phone, 2) switch Қазақша / Русский / English on the Projects page, 3) submit the contact form empty and
+with a wrong e-mail, 4) say what was unclear. Write what they tried, what they found, and what you corrected
+(or "nothing yet"). Until this row is filled, L11 stays FAIL and is listed in known_fails. -->
+
 ### 7.5 Security and dependability
 
 | Area | Status | Evidence |
 | --- | --- | --- |
 | HTTPS | | |
-| Input validation | | |
-| Secret handling | | |
-| Authentication (`none`, or the threat model) | | |
-| Graceful failure | | |
-| Backup of source files | | |
+| Input validation | Done | js/form.js checks name, e-mail pattern and 10+ characters, messages in the active language (T-08, T-09); the fields have no name, so nothing is submitted even without JavaScript (T-10, review R-1) |
+| Secret handling | Done | No secret exists: no API, no mail endpoint, no .env; checker W2 finds no key; hosting and GitHub passwords are only in my password manager, never in the repository |
+| Authentication (`none`, or the threat model) | none | All content is public on purpose (3.2); private data is omitted, not hidden behind a login, so there is nothing to protect |
+| Graceful failure | Done | JavaScript off: English fallback text (T-13); unknown address: 404.html through ErrorDocument in .htaccess (T-15); missing translation key: the English text in the HTML stays |
+| Backup of source files | Done | The whole source is in git on GitHub (branch tsis-01, PR #23) and tagged tsis-01-release at launch; the host holds only a copy |
 
 ---
 
@@ -393,18 +426,33 @@ What the assistant received, instead of a vague prompt.
 
 | Context | How I gave it |
 | --- | --- |
-| Requirements | |
-| Repository map | |
-| Constraints | |
-| Relevant files | |
+| Requirements | The prompt in 5.1 quotes FR-01..FR-11, NFR-01..NFR-06, AC-01..AC-08 by ID; the review prompt points to report.md 2.2 and 2.3 |
+| Repository map | The review prompt lists every file of site/ by path; site/README.md has a structure map; AGENTS.md tells an assistant where texts and scripts live |
+| Constraints | Both prompts state: plain static HTML/CSS/JS, no build, no framework, no external requests, InfinityFree static hosting, invent nothing, no photo, e-mail, phone, school or student ID |
+| Relevant files | The generation prompt gave my exact content; the review agent was pointed at the 14 files of site/ and the report sections, read-only |
 
 ### 8.2 The agentic review
 
 The prompt you sent the reviewing agent, exactly. It reviews the code against your requirements,
 security, accessibility and maintainability.
 
+Sent by Claude Code to a separate read-only Claude Code subagent (general-purpose, Opus 5.5) on 2026-12-11
+at commit d09a9ce; the complete answer (15 findings R-1..R-15) is Exchange 5 in ai-evidence.md.
+
 ```text
-(paste here)
+You are a read-only code reviewer. Do not edit, create or delete any file. Review the static personal
+website in /home/nqmvl/se-practice/tsis-01/site/ (index.html, projects.html, contact.html, 404.html,
+.htaccess, css/style.css, js/i18n.js, js/form.js, i18n/kk.js, i18n/ru.js, i18n/en.js, img/logo.svg,
+README.md, AGENTS.md) against: (1) the requirements and acceptance criteria in
+/home/nqmvl/se-practice/tsis-01/report.md sections 2.2 and 2.3 (FR-01..FR-11, NFR-01..NFR-06,
+AC-01..AC-08); (2) security (HTTPS-only hosting on InfinityFree, no secrets, no third-party
+scripts, the validation-only form, link rel attributes); (3) accessibility (WCAG 2.1 AA: landmarks,
+headings, labels, focus, contrast, lang attributes, live regions); (4) maintainability (the
+one-file-per-language i18n design, duplication, conventions in AGENTS.md). Constraints: plain static
+HTML/CSS/JS, no build, no framework, hosted as static files on InfinityFree. List at least 8
+concrete findings, most important first. For each: an ID (R-1, R-2, ...), the file and line or
+element, the requirement or quality it affects, what is wrong, and the exact change you suggest.
+Say which findings you are unsure about.
 ```
 
 ### 8.3 Suggestions and decisions
@@ -413,11 +461,11 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | # | Suggestion | Decision | Reason | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
-| 4 | | | | |
-| 5 | | | | |
+| 1 | R-1: without JavaScript the form puts name, e-mail and message into the URL | accepted | It breaks NFR-05 and AC-05 ("nothing is sent") | Reproduced first: contact.html?name=Ali&email=a%40b.kz&message=... (T-10); removed the name attributes and read fields by id in 3d1ec77; T-10 now gives contact.html? |
+| 2 | R-3: the privacy text "no cookies" may be false on InfinityFree | accepted | A false claim on my own site (3.3) | Headless Chrome on kazbek-dev.infinityfreeapp.com showed document.cookie = __test=... from the host's aes.js check; reworded in kk, ru, en and the HTML fallback in 3d1ec77 |
+| 3 | R-10: the first skill group is "Languages" in English but "Programming languages" in kk and ru | accepted | Inconsistent structure, and "Languages" next to the language switch is ambiguous | grep showed en.js "Languages" vs ru.js "Языки программирования"; changed en.js and the index.html fallback in 3d1ec77; T-01 shows "Programming languages" |
+| 4 | R-5: add aria-label="Қазақша" etc. to the switch links ҚАЗ / РУС / ENG | corrected | The problem is real, but an aria-label that does not contain the visible text breaks WCAG 2.5.3 (label in name) | Instead I made the full names the visible text (Қазақша, Русский, English), which also matches AC-02; T-05 confirms no horizontal scroll at 360 px with the longer names; axe 0 violations (T-11) |
+| 5 | R-12: give the logo alt="" and delete the logo.alt keys | rejected | FR-08 and AC-02 require translated alt texts, and the extra words "SK logo" are a minor redundancy, not a barrier | axe reports no issue with the current alt (T-11); T-02 shows the alt translated in all three languages |
 
 ---
 

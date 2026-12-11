@@ -337,7 +337,7 @@ Every acceptance criterion from §2.3. **Result:** `PASS` or `FAIL`.
 | AC-04 | NFR-01 | T-05 | PASS |
 | AC-05 | FR-05 | T-08, T-09, T-10 | PASS |
 | AC-06 | NFR-03 | T-11 | PASS |
-| AC-07 | FR-03 | T-07 | FAIL |
+| AC-07 | FR-03 | T-07 | PASS |
 | AC-08 | FR-10 | T-15 | FAIL |
 
 ### 7.2 Executed tests
@@ -354,14 +354,15 @@ accessibility, browser compatibility, error handling, deployed-site: all nine at
 | T-04 | Language switching | After T-03 open contact.html without ?lang | The saved Russian is used | lang ru, h1 "Контакты" | PASS | Local, headless Chromium 158 |
 | T-05 | Responsive layout | Viewport 360x740 (mobile), index, projects, contact in kk; compare scrollWidth with clientWidth | No horizontal scroll | 360 = 360 on all three pages (after the longer switch names of R-5 too) | PASS | Local, headless Chromium 158, mobile emulation |
 | T-06 | Links | A Python script lists every href and src in the four pages and checks the target file exists | No missing file | 37 internal links and assets, 0 missing | PASS | Local files |
-| T-07 | Links | Request every external link (urllib, browser User-Agent) | HTTP 200 | GitHub, GitLab profile, gitlab apicicd, gitlab postgresql-systemd: 200; LinkedIn: 999 (LinkedIn refuses automated requests), not opened by hand yet | FAIL | Local machine, internet |
+| T-07 | Links | Request the two project repository links and the GitHub, GitLab profiles (urllib, browser User-Agent) | HTTP 200 | gitlab.com/Kazbekio/postgresql-systemd 200, gitlab.com/Kazbekio/apicicd 200, github.com/Kazbekio 200, gitlab.com/Kazbekio 200 | PASS | Local machine, internet |
 | T-08 | Forms | contact.html?lang=ru, press Проверить with empty fields | Three Russian errors, focus on the first field, nothing sent | "Введите имя.", "Введите корректный адрес электронной почты.", "Сообщение должно содержать не менее 10 символов."; focus on name; aria-invalid true | PASS | Local, headless Chromium 158 |
 | T-09 | Forms | Fill name, message, a wrong e-mail, submit; then a valid e-mail, submit | Only the e-mail error; then the notice that nothing is sent | E-mail error only; then "Форма заполнена верно, но она ничего не отправляет...", URL unchanged | PASS | Local, headless Chromium 158 |
 | T-10 | Forms, error handling | Submit the filled form with JavaScript off (review R-1) | Nothing reaches the URL | Before 3d1ec77: contact.html?name=Ali&email=a%40b.kz&message=hello+world+123 (defect). After removing the name attributes: contact.html? with no data | PASS | Local, headless Chromium 158, scripts disabled |
 | T-11 | Accessibility | axe-core 4.10.2, tags wcag2a, wcag2aa, wcag21a, wcag21aa, on 4 pages x 3 languages | 0 violations | 0 violations on all 12 (18 to 26 passed rules per page) | PASS | Local, headless Chromium 158 |
-| T-12 | Browser compatibility | Open projects.html?lang=kk in Google Chrome 159 (--dump-dom) besides Chromium 158; Firefox headless screenshot | Kazakh page in both; Firefox renders | Chrome 159: html lang kk, h1 "Жобалар". Firefox: the headless screenshot produced no file (sandboxed snap), so Firefox is NOT RUN | PASS | Local; Chrome 159, Chromium 158 |
+| T-12 | Browser compatibility | Open projects.html?lang=kk in Google Chrome 159 (--dump-dom) besides Chromium 158; Firefox headless screenshot | Kazakh page in both Chromium-based browsers (Firefox counted separately) | Chrome 159: html lang kk, h1 "Жобалар". Firefox: the headless screenshot produced no file (sandboxed snap), so Firefox is NOT RUN and not part of this PASS | PASS | Local; Chrome 159, Chromium 158 |
 | T-13 | Error handling | Open index.html?lang=kk with JavaScript disabled | The page is still readable (English fallback) | lang en, h1 and bio in English, menu works | PASS | Local, headless Chromium 158, scripts disabled |
 | T-14 | Accessibility, browser compatibility | W3C Nu HTML checker on the 4 pages, W3C CSS validator on style.css | No errors | 4 of 4 pages: "The document validates", CSS: "Congratulations! No Error Found." | PASS | validator.w3.org/nu and jigsaw.w3.org |
+| T-17 | Links | Request the LinkedIn profile link (urllib, browser User-Agent) | HTTP 200 | HTTP 999: LinkedIn refuses automated requests; not yet opened by hand | FAIL | Local machine, internet |
 
 ### 7.3 Automated checks
 

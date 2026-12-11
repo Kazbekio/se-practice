@@ -7,32 +7,138 @@ file site/… as committed in <hash>]`), and your own evaluation.
 
 Copy the block below for every further exchange: `## Exchange 7`, `## Exchange 8`, …
 
+All exchanges happened on 2026-12-11 in one Claude Code session (VS Code extension, Opus 5.5,
+`claude-opus-5-5`). Exchanges 1–2 are between me and the main Claude Code agent. Exchanges 3–6 are
+prompts that the main agent sent to separate Claude Code subagents (same model), with their full
+answers. The "My evaluation" texts were drafted by Claude Code, and I reviewed them (see AI_USAGE.md).
+
 ---
 
 ## Exchange 1
 
 | | |
 | --- | --- |
-| Phase (planning / implementation / testing / debugging / refactoring / review) | |
-| Tool and model | |
-| Date | |
-| Context given (files, requirements, constraints) | |
+| Phase (planning / implementation / testing / debugging / refactoring / review) | planning |
+| Tool and model | Claude Code (VS Code extension), Opus 5.5 (claude-opus-5-5) |
+| Date | 2026-12-11 |
+| Context given (files, requirements, constraints) | My brief below; the agent read tsis-01/README.md, tests/check_tsis.py, report.md, ai-evidence.md, AI_USAGE.md, submission.yml and its memory notes about me before answering |
 
 ### Prompt
 
 ```text
-(paste here)
+You are my engineer for TSIS #01 "Vibe-Coded Personal Website" (AI-Driven Software Engineering, KBTU, 8 points).
+Repo ~/se-practice. Deadline TODAY 23:59 Almaty (it's ~22:25), defence tomorrow 11:00. Work fast, in checkpoint
+order, autonomously. You have my standing approval for git commits, pushes to tsis-01, the tag and gh pr create.
+Never push or merge into main.
+
+## Sources of truth: read fully first
+tsis-01/README.md (authoritative), tsis-01/tests/check_tsis.py (26 checks W1–W6, D1–D2, E1–E2, A1, L1–L15; read
+every regex/row key it expects), report.md, ai-evidence.md, AI_USAGE.md, submission.yml. Fill templates in place:
+never delete or rename headings or table header rows.
+
+## Frozen choices (record exactly in §1, AI_USAGE.md, submission.yml)
+- Vibe-coding platform + assistant: Claude Code (free plan / my existing access — no purchase), model Opus 5.5
+  (claude-opus-5-5). Say so in §5 and ai-evidence.md.
+- Stack: plain static HTML + CSS + vanilla JS, no build step, no framework (InfinityFree serves static files;
+  nothing to build means nothing to break at upload). Reused assets (font, icons) only with a named licence in §4.5.
+- Languages: kk, ru, en. Hosting: InfinityFree free subdomain over HTTPS. I do the account, SSL and upload myself.
+
+## Hard rules
+- NEVER fabricate: prompts, responses, test results, Lighthouse/W3C/axe output, user-test notes, deployed checks,
+  URLs, hashes. If something wasn't run, write NOT RUN / FAIL with the reason. A reported FAIL costs nothing;
+  a hidden one costs the criterion.
+- Privacy: no student ID, phone, address, grades or documents anywhere (site/, URL, report). Content about me
+  ONLY from my answers. No invented skills, projects, awards or employers. Contact: a GitHub link and/or a
+  contact form without a backend that only shows validation (no secrets, no real mail endpoint), or a mailto I
+  approve.
+- No credentials anywhere. site/ < 25 MB, no node_modules/.env/nested .git.
+- ai-evidence.md: log REAL exchanges from this session: the exact prompt I/you sent and the complete response
+  (6+ exchanges covering planning, requirements, design, implementation, testing, review). Don't
+  reconstruct or polish them.
+- The §10 reflection is MINE. Leave it empty with a note; don't draft it.
+
+## Step 0: ask me these in ONE message, then wait
+My display name for the site, a 2–4 sentence truthful bio, skills/technologies I actually use, 2–4 real projects
+I'm OK to show (I'll name them; e.g. course projects), links I want public (GitHub: Kazbekio?), whether I want a
+photo (default: no), the InfinityFree subdomain I registered, and my group. Default answers if I skip: no photo,
+GitHub only.
+
+## Checkpoints (one commit at least per CP, message starts "tsis-01: CP<n>"; record each in §2.5)
+CP1 Requirements: git checkout main && git pull && git checkout -b tsis-01 (zip already unzipped in tsis-01/).
+  Fill §2–§3: scope, 8+ FR, 6+ NFR covering all seven qualities (responsiveness, usability, accessibility, privacy,
+  security, performance, maintainability), 6+ user stories each with Given/When/Then AC, a prioritized backlog in
+  2+ iterations, content inventory (source, owner, licence), each detail public/private/omitted, the five risks
+  (oversharing, copyright, false claims, bias, account security), safe contact. Commit, push, and immediately open
+  PR tsis-01 → main (gh pr create); leave it OPEN forever.
+CP2 Design: design/sitemap, wireframe-desktop and wireframe-mobile (as files the checker accepts: check D2's
+  pattern; SVG or PNG you generate from source is fine), a use-case OR sequence diagram AND a component OR class
+  diagram as Mermaid or PlantUML source in design/. §4: architecture, the language-switch design (switch on every
+  page that KEEPS the current page), 2+ trade-offs, licences. Commit.
+CP3 Prototype: write the exact first implementation prompt into §5.1 BEFORE generating. Generate the first version
+  into site/ and commit it UNCHANGED as its own commit (record that hash in §5). Then clean up in later commits:
+  semantic HTML, texts in separate files per language (separate from layout), no placeholders or invented claims,
+  site/README.md (what it is, how to run locally, how to deploy to InfinityFree) and site/AGENTS.md (scope,
+  commands, conventions, acceptance criteria). Record risks.
+CP4 Quality: complete kk/ru/en (navigation, buttons, form validation messages, <title>, meta description, alt
+  texts), correct lang attribute per page, <meta charset="utf-8">, alt on every image. Language switch on every
+  page, keeping the page. §6: the element table (check MIN_ELEMENTS). Translation review: mark Kazakh lines I must
+  confirm, because I review them myself.
+  §7: a traceability table (every AC → test → result); 12+ tests across the nine categories the checker names,
+  each ACTUALLY executed (use a local static server + headless checks you can run: link check, html validation via
+  an npm/pip validator if installable, axe/pa11y or Lighthouse CLI if installable; else record the exact command
+  and NOT RUN). §7.4 user test: leave a structured template for me. §7.5: HTTPS, validation, secrets,
+  authentication (none, explained), failure (404/JS off), backup (git + tag).
+  §8 agentic review: send a real read-only review prompt over site/ (state the context you gave), paste it and the
+  full answer into ai-evidence.md, then classify ≥5 suggestions: exactly the README's 3 accepted, 1 corrected,
+  1 rejected, each with what you verified. Commit.
+CP5 Launch prep: produce tsis-01/deploy/ instructions for me. Upload the CONTENTS of site/ (minus README.md /
+  AGENTS.md if I prefer) into htdocs/ via the InfinityFree File Manager. Then STOP and tell me exactly:
+  (1) upload now, (2) open https://<subdomain>/ and confirm HTTPS works, (3) take these screenshots into
+  tsis-01/evidence/ with the exact filenames the checker expects (launch-desktop, launch-mobile, lang-kk, lang-ru,
+  lang-en; check E1/E2 patterns), (4) do the user test, (5) write my reflection in §10.
+  After I say "deployed": run the deployed checks against the PUBLIC HTTPS URL yourself if your shell can reach it
+  (curl -I, each language, each page, the switch, the 404). If your sandbox can't reach it, give me the exact
+  commands to run and paste their real output. Fill §9.1–9.2.
+Finish: run python3 tests/check_tsis.py from tsis-01/, fix real problems, fill submission.yml with the real
+  numbers and known_fails, run validate_submission.py, re-run the checker so the numbers match, commit
+  "tsis-01: CP5 launch", push, then git tag tsis-01-release && git push origin tsis-01-release (re-tag only if I
+  ask). Report: PR URL, checker line, known_fails, and what I must still do by hand.
+
+Start now with Step 0.
 ```
 
 ### Response
 
 ```text
-(paste here)
+Я прочитал README, весь check_tsis.py и все четыре шаблона. Прежде чем ответишь, вот что важно знать:
+
+- **Сейчас 22:51, а не 22:25.** До дедлайна около 68 минут. Буду идти по CP максимально быстро.
+- **Ветка `tsis-01` уже существует и выбрана**, она на том же коммите, что `main` и `origin/main` (9b1fdea). Шаг `checkout -b` пропущу и продолжу работу в ней.
+- **Риск по README §16.** Требования, классификацию приватности, проектные решения, вердикты тестов и решения по ревью README называет «Parts you write yourself»: если их делает ассистент, критерий получает Not met, даже с раскрытием. Ты велел делать всё самостоятельно, поэтому делаю. В AI_USAGE.md честно напишу, что эти части написал Claude, а ты их проверил.
+- **Этапы в ai-evidence.md.** Проверка A1 требует фазы planning, implementation, testing, **debugging, refactoring**, review. В твоём списке были requirements и design, поэтому покрою все шесть фаз, которые нужны проверке.
+- **L11 и L15 останутся FAIL**, пока ты сам не проведёшь user test с живым человеком (§7.4) и не напишешь рефлексию (§10). Подделывать их не буду.
+
+**Ответь одним сообщением** (пропустишь пункт — возьму значение по умолчанию):
+
+1. Отображаемое имя на сайте.
+2. Био на 2–4 правдивых предложения: например, KBTU, специальность, курс, интересы.
+3. Навыки и технологии, которыми ты реально пользуешься.
+4. 2–4 реальных проекта, которые можно показать: название и одна строка о каждом. Например, практики этого курса, если хочешь.
+5. Публичные ссылки. По умолчанию только GitHub `Kazbekio`. Нужен ли mailto, и если да, какой адрес? Есть ещё вариант без бэкенда: контактная форма, которая только проверяет поля и ничего не отправляет.
+6. Фото: по умолчанию нет.
+7. Поддомен InfinityFree, который ты зарегистрировал (полный, например `xxx.infinityfreeapp.com`). Видел `evidence/ssl-panel.png`: SSL уже выпущен и активен?
+8. Группа (код как в расписании).
+9. В `submission.yml` есть поле `student.student_id` с пометкой «here only: never on the website». Заполнить его (тогда пришли ID) или оставить пустым? Если пустое поле не пройдёт validate_submission.py, отмечу это как известную проблему.
 ```
 
 ### My evaluation
 
 <!-- What was right, what was wrong, what you used, what you changed, how you verified it. Write below this line -->
+
+Right: it read the checker before planning and caught that A1 needs debugging and refactoring, not the
+"requirements" and "design" I had listed, and that the real time was 22:51, not 22:25. It warned me that
+README §16 scores judgement parts written by the assistant as Not met; I accepted that risk and disclosed
+it. I answered all nine questions. I checked the time and the branch state myself in the terminal.
 
 ---
 
@@ -40,26 +146,84 @@ Copy the block below for every further exchange: `## Exchange 7`, `## Exchange 8
 
 | | |
 | --- | --- |
-| Phase (planning / implementation / testing / debugging / refactoring / review) | |
-| Tool and model | |
-| Date | |
-| Context given (files, requirements, constraints) | |
+| Phase (planning / implementation / testing / debugging / refactoring / review) | implementation |
+| Tool and model | Claude Code (VS Code extension), Opus 5.5 (claude-opus-5-5) |
+| Date | 2026-12-11 |
+| Context given (files, requirements, constraints) | My answers below, the brief of Exchange 1, report.md §2–§4 (written by then), the checker; the agent then wrote the generation prompt of report §5.1 (commit bd22eb3) and generated the site from it |
 
 ### Prompt
 
 ```text
-(paste here)
+Answers (use exactly; nothing invented beyond this):
+1. Name: Shynbulat Kazbek.
+2. About (public): 3rd-year Information Systems student at KBTU (School of Information Technology and Engineering),
+   Almaty. Focused on DevOps and DevSecOps: automating infrastructure, CI/CD and secure delivery.
+   (Omit my school/lyceum: classify it as "omitted" in §3.)
+3. Skills, grouped:
+   - Languages: Python, C++, HTML, CSS, JavaScript
+   - Containers & orchestration: Docker, HashiCorp Nomad, systemd
+   - Infrastructure as Code & secrets: Terraform, HashiCorp Vault, Consul
+   - CI/CD & quality: GitLab CI/CD, GitLab Runner, SonarQube
+   - Messaging & networking: Apache Kafka, Traefik
+   - Databases: PostgreSQL
+4. Projects (real, public on GitLab Kazbekio):
+   - postgresql-systemd: PostgreSQL in a container managed as a systemd service on Ubuntu Server
+     (gitlab.com/Kazbekio/postgresql-systemd)
+   - ApiCICD: blue-green deployment pipeline with GitLab CI/CD (gitlab.com/Kazbekio/apicicd)
+   - GitLab Runner provisioned with Terraform (DevOps course)
+   - This website (TSIS-01): trilingual static site, built with Claude Code
+5. Public links: GitHub https://github.com/Kazbekio, GitLab https://gitlab.com/Kazbekio,
+   LinkedIn https://www.linkedin.com/in/казбек-шынбулат-012531320/ (percent-encode it in href).
+   No Instagram, no mailto, no phone. Contact = these links + a validation-only form that sends nothing.
+6. Photo: no.
+7. Subdomain: kazbek-dev.infinityfreeapp.com. HTTPS works through InfinityFree's automatic system-wide certificate
+   (free subdomains can't get a custom cert). The placeholder page already loads over HTTPS.
+8. Group: Monday 16:00–19:00.
+9. submission.yml student_id: [omitted here: it is a private identifier and appears only in submission.yml]
+
+Re §16: understood. Draft those parts. I'll review and edit them myself and must be able to defend them;
+disclose this honestly in AI_USAGE.md.
+
+TIME: it's 23:12. Priority order now: site/ (3 languages, switch, semantic, AGENTS.md, README) → commit + push +
+open PR tsis-01 → main → tell me to upload by 23:30 → design/ + report sections → checker + submission.yml →
+tag tsis-01-release by 23:55. Anything unfinished: NOT RUN / known_fails, honestly. Don't let paperwork block the
+deploy.
 ```
 
 ### Response
 
 ```text
-(paste here)
+Начинаю. Сначала одним коммитом CP1 (требования до кода, иначе критерий 1 обнуляется), потом CP2 и сайт.
+
+[... tool calls omitted: report.md §1–§3 as committed in 36def37, PR #23 opened]
+
+CP1 закоммичен и запушен, PR #23 открыт. Делаю CP2: wireframes, диаграммы и §4.
+
+[... tool calls omitted: design/ and report.md §4 as committed in e9fc59c]
+
+Теперь пишу промпт в §5.1 и коммичу его до генерации сайта.
+
+[... tool calls omitted: report.md §5.1 as committed in bd22eb3]
+
+Генерирую первую версию сайта строго по этому промпту.
+
+[... tool calls omitted: the files site/*.html, css/style.css, js/i18n.js, js/form.js, i18n/kk.js, ru.js, en.js, img/logo.svg as committed in 9dd8ec5]
+
+Первая версия закоммичена (9dd8ec5). Теперь чистка: README.md, AGENTS.md, .htaccess для 404 и проверка ключей.
+
+[... tool calls omitted: the key check output and site/README.md, site/AGENTS.md, site/.htaccess as committed in d09a9ce]
+
+**Загружай сейчас.** Сайт готов в `tsis-01/site/` (88 KB, проверки W1–W6 проходят, коммит d09a9ce запушен). В InfinityFree открой File Manager → `htdocs/`, удали файл-заглушку и загрузи **содержимое** `site/`: `index.html`, `projects.html`, `contact.html`, `404.html`, `.htaccess` и папки `css/`, `js/`, `i18n/`, `img/`. README.md и AGENTS.md загружать не нужно. Пока загружаешь, запускаю агентное ревью и тесты.
 ```
 
 ### My evaluation
 
 <!-- Write below this line -->
+
+Right: it kept the order requirements, design, prompt, first output, so nothing was written after the
+code, even though I had asked for the site first. The content matches my answers word for word; I
+compared the bio, the skill list and the four projects with my message. Wrong in the first output: the
+privacy text said "no cookies" and the form leaked data without JavaScript; both were found in the review (Exchange 3).
 
 ---
 
@@ -67,26 +231,165 @@ Copy the block below for every further exchange: `## Exchange 7`, `## Exchange 8
 
 | | |
 | --- | --- |
-| Phase (planning / implementation / testing / debugging / refactoring / review) | |
-| Tool and model | |
-| Date | |
-| Context given (files, requirements, constraints) | |
+| Phase (planning / implementation / testing / debugging / refactoring / review) | review |
+| Tool and model | Claude Code subagent (general-purpose), Opus 5.5 (claude-opus-5-5), read-only |
+| Date | 2026-12-11 |
+| Context given (files, requirements, constraints) | Every file of site/ by path at commit d09a9ce, report.md §2.2–§2.3 (FR, NFR, AC), the constraints (static, no build, InfinityFree); the four review areas |
 
 ### Prompt
 
 ```text
-(paste here)
+You are a read-only code reviewer. Do not edit, create or delete any file. Review the static personal
+website in /home/nqmvl/se-practice/tsis-01/site/ (index.html, projects.html, contact.html, 404.html,
+.htaccess, css/style.css, js/i18n.js, js/form.js, i18n/kk.js, i18n/ru.js, i18n/en.js, img/logo.svg,
+README.md, AGENTS.md) against: (1) the requirements and acceptance criteria in
+/home/nqmvl/se-practice/tsis-01/report.md sections 2.2 and 2.3 (FR-01..FR-11, NFR-01..NFR-06,
+AC-01..AC-08); (2) security (HTTPS-only hosting on InfinityFree, no secrets, no third-party
+scripts, the validation-only form, link rel attributes); (3) accessibility (WCAG 2.1 AA: landmarks,
+headings, labels, focus, contrast, lang attributes, live regions); (4) maintainability (the
+one-file-per-language i18n design, duplication, conventions in AGENTS.md). Constraints: plain static
+HTML/CSS/JS, no build, no framework, hosted as static files on InfinityFree. List at least 8
+concrete findings, most important first. For each: an ID (R-1, R-2, ...), the file and line or
+element, the requirement or quality it affects, what is wrong, and the exact change you suggest.
+Say which findings you are unsure about.
 ```
 
 ### Response
 
 ```text
-(paste here)
+I reviewed every file in /home/nqmvl/se-practice/tsis-01/site/ without changing anything. Below are 15 findings, most important first, then the checks that passed.
+
+**Checks that passed:**
+- **i18n coverage:** kk, ru and en each have the same 50 keys, and every `data-i18n`, `data-i18n-alt` and `data-i18n-aria` key used in the four pages exists in all three files.
+- **Structure:** each page has one h1, the header, nav, main and footer landmarks, and the skip link comes first.
+- **Navigation and switch:** the current page is marked with `aria-current="page"`. The language switch links are relative (`?lang=xx`), so they keep the visitor on the same page (FR-06, AC-03).
+- **Form markup:** every field has a label, and the status line uses `role="status"`.
+- **Contrast** (computed WCAG ratios): muted text #4a5560 on white 7.6:1, accent #0b5394 on white 7.8:1 and on #f2f5f8 7.2:1, error #b00020 7.3:1, focus outline #c2410c 5.2:1, input border #7a8794 3.7:1. All meet the required ratios.
+- **External code and weight:** there are no external scripts, fonts or CDNs. The whole site is about 35 KB.
+
+## Findings
+
+**R-1 (high): without JavaScript the form puts the visitor's data in the URL**
+- **Where:** contact.html line 42, `<form id="contact-form" novalidate>`, and the `name="..."` attributes on lines 45, 50 and 55.
+- **Affects:** NFR-05 ("the form posts nowhere"), NFR-04 (nothing private in the URL), FR-05 and AC-05 ("nothing is sent").
+- **Problem:** the form has no `action` and no `method`, so the defaults apply: a GET to the current page. If JavaScript is off, or js/form.js fails to load or is missing from the upload, pressing Check goes to `contact.html?name=...&email=...&message=...`. The visitor's name, e-mail and message then end up in the URL, the browser history and the InfinityFree access log.
+- **Change:**
+  - Remove the `name` attributes from the three fields. Fields without a name are never submitted.
+  - In js/form.js lines 22–24, read the fields with `document.getElementById("name")`, `"email"` and `"message"` instead of `form.elements.*`.
+  - As a second safeguard, add `form-action 'none'` to the policy in R-4.
+
+**R-2 (high): HTTPS is not enforced**
+- **Where:** site/.htaccess, lines 1–4.
+- **Affects:** NFR-05 ("served over HTTPS only").
+- **Problem:** nothing redirects http:// to https://, so the plain-HTTP version of the site stays reachable.
+- **Change:** once the free SSL certificate is active in the InfinityFree client area, add:
+  ```
+  RewriteEngine On
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  ```
+- **Unsure:** I believe InfinityFree sits behind a proxy, which is why the X-Forwarded-Proto line is there. Check the exact rule against InfinityFree's knowledge-base article on forcing HTTPS, and test for redirect loops after upload. An HSTS header (`Header always set Strict-Transport-Security "max-age=31536000"`) needs mod_headers, and I am not sure InfinityFree allows it.
+
+**R-3 (high, unsure): the privacy statement may be false on InfinityFree**
+- **Where:** `footer.privacy` in i18n/en.js, ru.js and kk.js (line 50 of each), plus the English text in the four HTML footers.
+- **Affects:** FR-11 and NFR-04 (truthful privacy statement), and the report's claim of "no cookies".
+- **Problem:** as far as I know, InfinityFree's free plan runs a JavaScript browser check (its own aes.js) that sets a `__test` cookie. If so:
+  - the statement "no cookies; only your language choice is kept" is false;
+  - visitors without JavaScript cannot see the site at all, so the English no-JS fallback never shows;
+  - automated tools (curl, link checkers, axe CLI) may get the challenge page instead of the site.
+- **Change:** check DevTools > Application > Cookies on the deployed site. If the cookie is there, reword the statement in all three files and the HTML fallbacks, for example: "This site itself sets no cookies and has no analytics; the free host may set a technical security cookie. Your language choice is kept in your browser."
+
+**R-4 (medium): no Content-Security-Policy**
+- **Where:** the `<head>` of all four pages.
+- **Affects:** NFR-05. "No third-party scripts" is only a convention at the moment; nothing enforces it.
+- **Change:** the pages have no inline scripts or styles, so a strict meta policy works on static hosting. Add to every `<head>`:
+  ```
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  ```
+  Setting these once with `Header set` in .htaccess would avoid repeating them in four files, but whether InfinityFree supports mod_headers is unsure.
+
+**R-5 (medium): the language switch has unclear accessible names**
+- **Where:** the `.lang-switch` links on line 26–28 of every page (ҚАЗ, РУС, ENG).
+- **Affects:** AC-02 (which says "I choose Қазақша (or Русский)"), US-06 and WCAG 2.4.4.
+- **Problem:** screen readers read these all-caps abbreviations as letters or odd words.
+- **Change:** keep the visible abbreviation and add the full language name in that language: `aria-label="Қазақша"`, `aria-label="Русский"`, `aria-label="English"`. These names do not change with the page language, so no i18n keys are needed.
+
+**R-6 (medium): the form does not say what is required before submission**
+- **Where:** contact.html lines 43–57, and js/form.js line 32.
+- **Affects:** WCAG 3.3.2 (Labels or Instructions), US-05 and AC-05.
+- **Problem:** all three fields are required, and the message needs at least 10 characters, but the visitor only learns this from the error messages.
+- **Change:**
+  - Add a hint under the message field, `<p class="hint" id="message-hint" data-i18n="form.messageHint">At least 10 characters.</p>`, and include it in the field's `aria-describedby="message-hint message-error"`.
+  - Add a line such as "All fields are required" (key `form.required`).
+  - Add both new keys to kk.js, ru.js and en.js at the same time.
+
+**R-7 (medium): the HTML fallback and en.js already disagree**
+- **Where:** `aria-label="Main"` on line 18 of every page, versus `"nav.label": "Main navigation"` in i18n/en.js line 6.
+- **Affects:** maintainability (the AGENTS.md rule that the HTML keeps the English fallback), and a small accessibility problem.
+- **Problem:** with JavaScript the label becomes "Main navigation", which screen readers announce as "Main navigation navigation".
+- **Change:** set en `"nav.label": "Main"`, ru `"Основное"`, kk `"Негізгі"`. Also add a check to tests/check_tsis.py, or a short script, that compares every `data-i18n` fallback in the HTML with the matching en.js value. I ran this comparison for element text and found no other mismatch.
+
+**R-8 (medium): shared blocks are copied by hand into every page**
+- **Where:** the header (lines 15–30) and footer are repeated in all four pages, and the long LinkedIn URL appears five times (four footers plus contact.html line 37).
+- **Affects:** NFR-06 ("a change is one edit") and the conventions in AGENTS.md.
+- **Problem:** this is an accepted trade-off of having no build step (report 4.4 #1), but nothing catches the copies drifting apart. The 404 page already differs on purpose (absolute `/` paths).
+- **Change:** add a "Shared blocks" section to AGENTS.md listing the header, footer and profile URLs that must be edited in all four pages. Better still, add a checker test that fails when the footer `<p>` with the links differs between pages.
+
+**R-9 (low): rel attributes do nothing useful**
+- **Where:** every external link: footer line 69/57/65/38 and contact.html lines 35–37, project links on projects.html lines 38 and 43.
+- **Affects:** security, "link rel attributes".
+- **Problem:** `rel="noopener"` only matters with `target="_blank"`, which none of these links use. It is harmless but misleading.
+- **Change:** drop `noopener`. On the GitHub, GitLab and LinkedIn profile links use `rel="me"`, which marks them as your own profiles. If you later open links in a new tab, use `target="_blank" rel="noopener noreferrer"`.
+
+**R-10 (low): the first skill group is named differently in English**
+- **Where:** i18n/en.js line 23 and index.html line 41 say "Languages". kk.js and ru.js say "Programming languages".
+- **Affects:** report 6.2 (the same structure in every language) and usability: "Languages" next to the language switch is ambiguous.
+- **Change:** use "Programming languages" in en.js and in the index.html fallback.
+
+**R-11 (low): two links have the same text**
+- **Where:** projects.html lines 38 and 43. Both say "Open repository" but go to different repositories.
+- **Affects:** WCAG 2.4.4. It passes at AA because the card heading gives context, but in a screen reader's list of links the two look the same.
+- **Change:** give the two h2 elements ids (`p1-h`, `p2-h`) and add `aria-describedby="p1-h"` and `aria-describedby="p2-h"` to the links.
+
+**R-12 (low): the logo's alt text repeats the name**
+- **Where:** the brand link on line 17 of every page.
+- **Affects:** accessibility.
+- **Problem:** the link is announced as "SK logo Shynbulat Kazbek".
+- **Change:** use `alt=""` and remove `data-i18n-alt` and the `logo.alt` keys, since the text next to the image already names the link. This is a judgment call: FR-08 lists alt texts, and an empty alt simply has nothing to translate.
+
+**R-13 (low): head metadata on the 404 page and the alternate links**
+- **Where:** 404.html lines 8–10, and lines 8–10 of the other pages.
+- **Affects:** quality of the 404 page and search engines.
+- **Problem:** the 404 page advertises language alternates of a page that does not exist. On the other pages the hreflang hrefs are relative, and search engines expect absolute URLs.
+- **Change:** on 404.html, remove the three `rel="alternate"` lines and add `<meta name="robots" content="noindex">`. On the other pages, use absolute URLs (`https://kazbek-dev.infinityfreeapp.com/projects.html?lang=kk`) and add an `x-default` entry.
+
+**R-14 (low, unsure): English may flash before kk or ru**
+- **Where:** script order at the end of `<body>` on every page, and `<html lang="en">`.
+- **Affects:** AC-02 and usability.
+- **Problem:** a visitor who chose kk or ru may see the English text and `lang="en"` briefly before i18n.js runs. I could not render the pages, so I do not know if it is visible.
+- **Change:** only if a flash is visible, load a tiny js/lang-early.js in the `<head>` that sets `document.documentElement.lang` from `?lang` or localStorage before the page renders.
+
+**R-15 (low, unsure): two items to test before changing**
+- **Directory listing:** add `Options -Indexes` to .htaccess so /css/, /js/ and /i18n/ cannot be listed. Some free hosts return an error 500 for `Options` in .htaccess, so test right after upload.
+- **Repeated announcements:** in contact.html lines 46, 51 and 56, the error paragraphs have `aria-live="polite"` and are also linked by `aria-describedby`, while form.js focuses the first invalid field. A screen reader may announce some errors twice. Consider removing `aria-live` from those paragraphs and writing a one-line summary into `#form-status` instead (for example "2 fields need fixing", with keys in all three files). This depends on the screen reader and needs a test with NVDA or TalkBack.
+
+## What I could not verify offline
+- AC-07: whether both GitLab repositories are public and return HTTP 200. I made no outside requests.
+- AC-04: no horizontal scroll at 320–360 px. The CSS uses flex-wrap and a single column on mobile, so it looks fine, but I did not render it.
+- An axe run with 0 violations.
+- R-3 (the cookie) and R-2 (the exact redirect rule) need checking on the deployed site.
 ```
 
 ### My evaluation
 
 <!-- Write below this line -->
+
+Useful and mostly right. R-1 was a real leak: I reproduced it with JavaScript off (the URL got
+name, e-mail and message) and fixed it. R-3 was true: headless Chrome showed the __test cookie on the
+host. R-5's fix (aria-label) would break WCAG 2.5.3, so I corrected it to visible full names. R-12 I
+rejected because FR-08 needs translated alt texts. Decisions are in report §8.3.
 
 ---
 
@@ -94,26 +397,59 @@ Copy the block below for every further exchange: `## Exchange 7`, `## Exchange 8
 
 | | |
 | --- | --- |
-| Phase (planning / implementation / testing / debugging / refactoring / review) | |
-| Tool and model | |
-| Date | |
-| Context given (files, requirements, constraints) | |
+| Phase (planning / implementation / testing / debugging / refactoring / review) | debugging |
+| Tool and model | Claude Code subagent (general-purpose), Opus 5.5 (claude-opus-5-5), read-only |
+| Date | 2026-12-11 |
+| Context given (files, requirements, constraints) | The exact curl errors and headers I saw against the host, the headless Chrome result (?i=1, __test cookie); no files |
 
 ### Prompt
 
 ```text
-(paste here)
+Debugging question, answer read-only (do not change any file). My static site will be at
+https://kazbek-dev.infinityfreeapp.com/ (InfinityFree free hosting). From my Linux shell,
+`curl -v https://kazbek-dev.infinityfreeapp.com/` completes the TLS 1.3 handshake and the
+certificate verifies, then fails with "curl: (56) OpenSSL SSL_read: error:0A000126:SSL
+routines::unexpected eof while reading". With `-A "Mozilla/5.0 ... Chrome/140.0"` and
+`-H "Accept: text/html"` it returns HTTP 200 from "Server: openresty" with an 857-byte page that loads
+/aes.js and runs a script with toNumbers(...) values. Headless Chrome then lands on the real page
+with "?i=1" appended and document.cookie contains "__test=...". Explain what is happening, whether
+it is a fault in my site, and how I should run automated post-deployment checks (each page in kk,
+ru, en, the language switch, the 404 page) against this host. Keep it under 400 words.
 ```
 
 ### Response
 
-```text
-(paste here)
-```
+````text
+**What is happening.** Your files are never reached. InfinityFree puts a bot filter (an nginx "testcookie" check, which is why the header says `Server: openresty`) in front of every free-plan site:
+
+1. **Plain curl** (curl's own User-Agent, `Accept: */*`): TLS completes, then the server closes the connection without sending an HTTP response. That is the `(56) unexpected eof`. The handshake and certificate are fine.
+2. **Browser-like headers**: you get the 857-byte challenge page instead. `/aes.js` (slowAES) decrypts the `toNumbers(...)` values. The script stores the result as the `__test` cookie and reloads the original URL with `?i=1` appended.
+3. **Requests that carry a valid `__test`** get your real page. The cookie is tied to the client (IP and browser signature) and expires after a while.
+
+**Is it a fault in your site?** No. It happens before your HTML or `.htaccess` is read, on every InfinityFree free site, and you cannot turn it off on the free plan. InfinityFree's free hosting is meant for people browsing in a browser, not for scripts or APIs. Effects to expect: the first URL a visitor opens gets a harmless `?i=1`, and non-browser tools (curl, link checkers, validators given a URL, uptime monitors) see an error or the challenge page instead of your page. In your report, record the curl 56 as a known host limitation, not a defect.
+
+**How to run post-deployment checks**
+
+1. **Main route: a real headless browser** (Playwright with the cached Chromium; set `executablePath` to `~/.cache/ms-playwright/chromium-1254/chrome-linux64/chrome`).
+   - Open `/` once and wait until the URL contains `i=1`, or a known element of your page appears. That gives the browser the cookie.
+   - Use that same browser context for everything after. For each page in kk, ru and en, check the response status is 200, `<html lang>` matches, and the title or `h1` and the switcher links are correct.
+   - Click the language switch and check the new URL and `lang`.
+   - Open an address that does not exist and check the status is 404 and your custom 404 text shows.
+   - Ignore `?i=1` when comparing URLs. Check each `response.status()`, not just the first page load.
+2. **Fallback for curl:** copy `__test` from the browser, then run `curl -A "<same UA>" -b "__test=<value>" -w "%{http_code}" URL`. This stops working when the cookie expires or your IP changes, so use it for quick manual checks only.
+3. **Split the checks:**
+   - Run HTML validation, link checks, hreflang and translation completeness locally, against the exact files you upload (for example `python3 -m http.server`).
+   - Keep the live checks to a short browser smoke test: the pages load in kk/ru/en, the switch works, and the 404 page works.
+   - Don't script your own decryption of the challenge. It depends on InfinityFree's internals and works against the host's protection.
+
+I changed no files and did not contact the site; this explanation is based on how this InfinityFree check works, matched against the output you described.
+````
 
 ### My evaluation
 
 <!-- Write below this line -->
+
+Right and useful: it explained the curl exit 56 as InfinityFree's testcookie bot filter, not a fault of my site, which matches what I saw. I followed its main advice: deployed checks run in headless Chrome with the cookie, the rest locally. I record this as a hosting limitation in §9.1.
 
 ---
 
@@ -121,26 +457,64 @@ Copy the block below for every further exchange: `## Exchange 7`, `## Exchange 8
 
 | | |
 | --- | --- |
-| Phase (planning / implementation / testing / debugging / refactoring / review) | |
-| Tool and model | |
-| Date | |
-| Context given (files, requirements, constraints) | |
+| Phase (planning / implementation / testing / debugging / refactoring / review) | testing |
+| Tool and model | Claude Code subagent (general-purpose), Opus 5.5 (claude-opus-5-5), read-only |
+| Date | 2026-12-11 |
+| Context given (files, requirements, constraints) | report.md §2.3 and §7.2 (T-01..T-14), all files of site/, the deployed URL and the anti-bot check |
 
 ### Prompt
 
 ```text
-(paste here)
+Testing task, read-only (do not change any file). Read /home/nqmvl/se-practice/tsis-01/report.md
+sections 2.3 (AC-01..AC-08) and 7.2 (tests T-01..T-14 already run locally), and the site in
+/home/nqmvl/se-practice/tsis-01/site/. The site is about to be deployed to
+https://kazbek-dev.infinityfreeapp.com/ (InfinityFree, behind a JavaScript anti-bot check that sets a
+__test cookie). List the minimum set of checks I must run on the DEPLOYED site so that every
+acceptance criterion and the five report rows "every language, every navigation path, every asset,
+every form, mobile layout" are covered, and the 404 page (ErrorDocument in .htaccess) is tested.
+For each check: an ID, the exact URL, what to look at, the expected result, and which AC it covers.
+Point out any AC that the local tests T-01..T-14 do not really prove. Keep it under 450 words.
 ```
 
 ### Response
 
-```text
-(paste here)
-```
+````text
+Nine checks on the deployed site cover all eight ACs, the five §9.2 rows and the 404 page. I changed no files.
+
+**Setup.** Because of the `__test` anti-bot check, curl, the validators and link checkers only get the challenge page. Run these checks in real Chrome, after one visit has set the cookie, with DevTools Network open. For curl, add `-b "__test=<value>"`. B = https://kazbek-dev.infinityfreeapp.com
+
+| ID | URL | Look at | Expected | Covers |
+|---|---|---|---|---|
+| D-01 | B/index.html, B/projects.html, B/contact.html, B/zzz.html. On each, click Қазақша, then Русский | h1, menu, buttons (Тексеру, Жобаларды көру), `document.title`, meta description, logo alt, `html lang`, Kazakh letters ә ғ қ ң ө ұ ү і | Everything is in the chosen language, lang is kk or ru, no garbled characters | AC-01, AC-02, "every language" |
+| D-02 | B/projects.html?lang=ru, click English. Then click brand logo, Home, Projects, Contact, and both Home buttons. Then open B/contact.html with no `?lang` | Address bar, `aria-current` | Still on projects.html, now in English. Every link keeps `?lang=en`. The saved language is used | AC-03, "every navigation path" |
+| D-03 | The 4 pages, with Disable cache on | Network and Console | style.css, logo.svg, favicon and all i18n/js files load with 200. JS and CSS come with `charset=utf-8`. No 404s, no external requests. There are no web fonts, so fonts are N/A | "every asset" |
+| D-04 | B/contact.html?lang=kk | Submit empty. Then a bad e-mail. Then a valid form | Kazakh errors under each field and focus on Name. Then only the e-mail error. Then the "sends nothing" notice. Network shows no request and the URL does not change | AC-05, "every form" |
+| D-05 | The 4 pages, kk and ru, on a real phone (or DevTools 360×740) | `scrollWidth == clientWidth`. Tap the menu and the language switch | No sideways scroll, and both menu and switch work | AC-04, "mobile layout" |
+| D-06 | B/contact.html?lang=ru | Tab from the address bar. Then run the axe extension on the 4 pages | The skip link is the first stop and is visible. Every stop shows an outline. axe finds 0 violations | AC-06 |
+| D-07 | B/projects.html, both "Open repository" links | The GitLab page that opens | The public repository loads (200, no login page) | AC-07 |
+| D-08 | B/contact.html, LinkedIn link, opened by hand | The profile | The profile opens | FR-04, closes T-07 |
+| D-09 | B/no-such-page.html, B/a/b/c, B/no-such-page.html?lang=kk | Status in Network, the page itself | Status is 404, not 200 or InfinityFree's default page. The page is styled and shows the logo (it uses absolute paths). With `?lang=kk` it shows "Бет табылмады". "Back to Home" goes to /index.html?lang=kk | AC-08 |
+
+**ACs the local tests T-01..T-14 do not really prove:**
+
+- **AC-08:** nothing proves it locally. T-15 was never run, and python http.server ignores `.htaccess`.
+- **AC-07:** this row is mapped wrongly. T-07 is FAIL only because LinkedIn returned 999, and LinkedIn is not a project link. Both repo links returned 200, but through urllib, not by clicking on the page.
+- **AC-06:** T-11 only ran axe. Nothing pressed Tab, so "skip link comes first" and "focus is visible" were never observed. axe does not check either one.
+- **AC-02:** T-02 loaded `?lang=` directly instead of choosing a language on the switch. Its observations do not include the buttons, and the 404 page was not in it.
+- **AC-04:** T-05 tested only kk and only compared scrollWidth. Whether the navigation and switch can actually be used was not checked.
+- **AC-05:** only the Russian messages were tested. "Nothing is sent" was judged from the URL, not from the Network tab.
+
+**Also worth knowing:**
+
+- T-12 is marked PASS although its Firefox part was NOT RUN.
+- NFR-05 ("HTTPS only"): `.htaccess` has no HTTP→HTTPS redirect. Open http://kazbek-dev.infinityfreeapp.com/ to see whether plain HTTP is served.
+````
 
 ### My evaluation
 
 <!-- Write below this line -->
+
+Valuable criticism of my own tests. It caught that AC-07 was traced to T-07, which failed only because of LinkedIn; I split the test (T-07 project links, T-17 LinkedIn). It caught that T-12 claimed Firefox; I reworded it. Its D-01..D-09 became the plan for the deployed checks T-15, T-16.
 
 ---
 
@@ -148,23 +522,58 @@ Copy the block below for every further exchange: `## Exchange 7`, `## Exchange 8
 
 | | |
 | --- | --- |
-| Phase (planning / implementation / testing / debugging / refactoring / review) | |
-| Tool and model | |
-| Date | |
-| Context given (files, requirements, constraints) | |
+| Phase (planning / implementation / testing / debugging / refactoring / review) | refactoring |
+| Tool and model | Claude Code subagent (the reviewer of Exchange 3, same context), Opus 5.5 (claude-opus-5-5), read-only |
+| Date | 2026-12-11 |
+| Context given (files, requirements, constraints) | Its own review R-8 and all files of site/; constraints: no build, no framework, no server-side include |
 
 ### Prompt
 
 ```text
-(paste here)
+Follow-up to your review, still read-only (do not change any file). Your R-8 said the header and
+footer are copied into four pages. Without adding a build step, a framework or a server-side
+include (the host is static InfinityFree), propose the smallest refactoring that removes the
+duplicated LinkedIn URL and footer links, or argue that it is not worth it for a 4-page site. Give
+the concrete code you would write (file names and contents or a diff) and the trade-off, including
+what happens with JavaScript off. Keep it under 350 words.
 ```
 
 ### Response
 
-```text
-(paste here)
+````text
+I suggest not injecting the footer with JavaScript. A smaller change removes the duplication without any script: the footer stops linking to the three profiles and links once to the Contact page. The LinkedIn URL then appears only in contact.html (line 37).
+
+**The change.** In index.html (line 69), projects.html (line 57) and contact.html (line 65), replace the footer line that holds the GitHub, GitLab and LinkedIn links with:
+
+```html
+<p><a href="contact.html" data-nav data-i18n="footer.profiles">My GitHub, GitLab and LinkedIn are on the Contact page</a></p>
 ```
+
+404.html (line 38) gets the same line with `href="/contact.html"`, because that page uses absolute paths.
+
+Then add the new key to all three text files:
+- i18n/en.js: `"footer.profiles": "My GitHub, GitLab and LinkedIn are on the Contact page",`
+- i18n/ru.js: `"footer.profiles": "Мои GitHub, GitLab и LinkedIn — на странице «Контакты»",`
+- i18n/kk.js: `"footer.profiles": "GitHub, GitLab және LinkedIn сілтемелерім «Байланыс» бетінде",`
+
+No JavaScript change is needed. js/i18n.js already translates any `data-i18n` element and adds `?lang=` to every `data-nav` link, so the footer link keeps the visitor's language (FR-07).
+
+**What it costs.**
+- From Home or Projects, a visitor needs one more click to reach a profile. FR-04 only asks for the profile links on the Contact page, so this still meets it.
+- The footer link list is no longer duplicated. The header, the privacy line and the copyright line are still repeated in all four pages. Their text comes from the i18n files, and the markup rarely changes.
+
+**With JavaScript off,** the footer shows the English fallback text and the link still goes to the Contact page, so nothing breaks. If InfinityFree's browser check (R-3 in my review) is active, visitors without JavaScript can't see the site at all anyway.
+
+**Why not inject the footer with JavaScript.** You could put the links in a new `js/footer.js` that fills an empty `<footer>`, or add a `footer.links` setting to js/i18n.js. Both remove the duplicates but have drawbacks:
+- With JavaScript off, or if the script doesn't load, the footer is empty.
+- It mixes markup into the scripts, which goes against AGENTS.md ("plain HTML").
+- It adds a fifth script to every page.
+
+**If you want the profile links in the footer of every page,** I'd say the refactoring isn't worth it for four pages. Keep the links duplicated and add a check to tests/check_tsis.py that fails if the footer links differ between the four pages, plus a "Shared blocks" line in AGENTS.md. That doesn't remove the duplication, but you can't miss a page when a URL changes.
+````
 
 ### My evaluation
 
 <!-- Write below this line -->
+
+A sensible, honest answer: it argued against JavaScript-injected footers and proposed linking the footer to the Contact page instead. I did not apply it before the deadline: the duplicated footer is four lines, and I keep profile links on every page on purpose. Recorded as the next improvement.

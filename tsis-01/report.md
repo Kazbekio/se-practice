@@ -240,10 +240,36 @@ is none.
 
 **First usable output, committed unchanged:** (the commit hash)
 
-The exact initial prompt:
+The exact initial prompt (Claude Code wrote it from my answers and from report §2–§4 in the same
+session, committed it in the commit before the first output, then generated the site from it):
 
 ```text
-(paste here)
+Build the first version of my personal website into tsis-01/site/ from report.md §2 (FR-01..FR-11,
+NFR-01..NFR-06, AC-01..AC-08) and §4 (sitemap, wireframes, architecture). Plain static HTML + CSS +
+vanilla JS, no framework, no build, no external requests (InfinityFree static hosting).
+Pages: index.html (name, bio, six skill groups), projects.html (four projects), contact.html
+(GitHub, GitLab, LinkedIn links + a form name/e-mail/message that only validates and sends nothing),
+404.html. Every page: header with logo, navigation (Home, Projects, Contact, aria-current on the
+current one) and a kk / ru / en switch made of relative links ?lang=xx so the page is kept; main;
+footer with a short privacy statement. Texts only in i18n/kk.js, i18n/ru.js, i18n/en.js
+(window.I18N[lang] = {key: text}); HTML carries data-i18n keys with English fallback text;
+js/i18n.js picks ?lang, then localStorage, then the browser language, then en, and sets html lang,
+document.title, meta description, alt texts and all texts; js/form.js shows validation messages
+in the active language. css/style.css mobile-first, readable at 320 px, visible focus, contrast
+4.5:1, a skip link. <meta charset="utf-8"> and alt on every image; logo = own SVG monogram "SK".
+Content, use exactly and invent nothing: Shynbulat Kazbek; 3rd-year Information Systems student at
+KBTU (School of Information Technology and Engineering), Almaty; focused on DevOps and DevSecOps:
+automating infrastructure, CI/CD and secure delivery. Skills: Languages: Python, C++, HTML, CSS,
+JavaScript. Containers & orchestration: Docker, HashiCorp Nomad, systemd. Infrastructure as Code &
+secrets: Terraform, HashiCorp Vault, Consul. CI/CD & quality: GitLab CI/CD, GitLab Runner,
+SonarQube. Messaging & networking: Apache Kafka, Traefik. Databases: PostgreSQL. Projects:
+postgresql-systemd (PostgreSQL in a container managed as a systemd service on Ubuntu Server,
+https://gitlab.com/Kazbekio/postgresql-systemd); ApiCICD (blue-green deployment pipeline with GitLab
+CI/CD, https://gitlab.com/Kazbekio/apicicd); GitLab Runner provisioned with Terraform (DevOps
+course, no public link); this website (TSIS-01, trilingual static site built with Claude Code).
+Links: https://github.com/Kazbekio, https://gitlab.com/Kazbekio,
+https://www.linkedin.com/in/казбек-шынбулат-012531320/ (percent-encoded in href). No photo, no
+e-mail, no phone, no school name, no student ID.
 ```
 
 ### 5.2 Clean-up of the generated code

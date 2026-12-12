@@ -25,7 +25,23 @@
       else root.removeAttribute("data-theme");
       try { window.localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) { /* storage blocked */ }
       paintTheme();
+      syncFrame();
     });
+  }
+
+  /* design.html runs no scripts in its sandboxed iframe, so this page sets its language and theme. */
+  var frame = document.getElementById("design-frame");
+  function syncFrame() {
+    var doc = frame && frame.contentDocument;
+    if (!doc || !doc.querySelector(".design-page")) return;
+    doc.documentElement.setAttribute("data-show", document.documentElement.lang);
+    doc.documentElement.lang = document.documentElement.lang;
+    doc.documentElement.setAttribute("data-theme", root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+  }
+  if (frame) {
+    frame.addEventListener("load", syncFrame);
+    document.addEventListener("i18n:change", syncFrame);
+    syncFrame();
   }
 
   /* Header gets a background once the page is scrolled. */

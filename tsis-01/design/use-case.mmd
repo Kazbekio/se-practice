@@ -1,15 +1,18 @@
 sequenceDiagram
     actor V as Visitor
-    participant B as Browser
-    participant P as page (projects.html)
-    participant S as js/i18n.js
-    participant D as i18n/ru.js, kk.js, en.js
-    V->>B: opens projects.html?lang=ru
-    B->>P: load HTML (English fallback text)
-    P->>D: load the three text files
-    P->>S: run i18n.js
-    S->>S: lang = ?lang, else saved choice, else browser language, else en
-    S->>P: set html lang, title, meta description, alt, every data-i18n text
-    V->>P: clicks "EN" in the switch (href="?lang=en")
-    B->>P: reload the same page with ?lang=en
-    S->>P: apply English, save "en" in localStorage
+    participant H as Host (static files)
+    participant P as Page (index.html)
+    participant I as js/i18n.js
+    participant R as React (projects-react.js)
+    V->>H: opens index.html?lang=ru
+    H-->>P: HTML with English text and static project cards
+    P->>P: head script sets the saved theme before first paint
+    P->>I: run
+    I->>I: lang = ?lang, else saved, else browser, else en
+    I->>P: set html lang, title, alt and every data-i18n text
+    P->>R: run
+    R->>P: replace the static cards with ProjectsBoard
+    V->>I: clicks Қазақша in the switch
+    I->>P: apply Kazakh, save it, address becomes ?lang=kk
+    I->>R: event i18n:change
+    R->>P: render the board again in Kazakh

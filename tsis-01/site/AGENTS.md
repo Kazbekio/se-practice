@@ -16,7 +16,9 @@ design are in `../report.md` §2–§4.
 
 ## Conventions
 
-- Plain HTML5 + CSS + vanilla JS. No framework, no npm, no external requests (fonts, CDNs, analytics).
+- Plain HTML5 + CSS + vanilla JS; React 18 (vendored in `vendor/`, `React.createElement`, no JSX) only for the
+  projects board in `js/projects-react.js`. A project change goes into its data array and the static cards in
+  index.html. `design.html` must stay script-free (sandboxed iframe) and holds its own three languages. No npm, no external requests (fonts, CDNs, analytics).
 - Design: light theme by default (`[data-theme="dark"]` on `<html>` overrides the CSS variables in `:root`);
   off-white background, dark ink, one deep green accent (#0f3d2e) with a small warm dot; 16–24px radii, soft
   shadows. One font, Onest (400/600/800), self-hosted in `fonts/`. Any new font must cover the Kazakh letters

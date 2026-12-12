@@ -7,9 +7,9 @@ shared certificate for free subdomains).
 2. Open `htdocs/` and delete **everything** in it: old pages (`projects.html` too), `.htaccess` and the
    folders `css/`, `js/`, `i18n/`, `img/`, `fonts/`.
 3. Upload the **contents** of `tsis-01/site/` into `htdocs/` (not the `site` folder itself):
-   - `index.html`, `contact.html`, `404.html`
+   - `index.html`, `contact.html`, `404.html`, `design.html`
    - `.htaccess` (hidden file: the File Manager may hide it, check that it is there after upload)
-   - folders `css/`, `js/`, `i18n/`, `img/` (with `img/icons/`), `fonts/` with all their files
+   - folders `css/`, `js/`, `i18n/`, `img/` (with `img/icons/` and `img/diagrams/`), `fonts/`, `vendor/` with all their files
    - `README.md` and `AGENTS.md` are not needed on the server.
    After the upload open each folder in the File Manager and compare it with `site/`: the redesign v1
    upload of 2026-12-12 lost `css/`, `fonts/` and `i18n/`, and the site showed unstyled.

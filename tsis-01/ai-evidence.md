@@ -851,3 +851,101 @@ Before changing any code, it checked the live host and confirmed that the broken
 ### My evaluation
 
 Instead of guessing, it checked the file sizes in my File Manager screenshot against the repo and inspected live response headers in a clean browser. That isolated both problems from my code: InfinityFree's 30-day HTML cache was serving an older contact.html, and Yandex Browser's built-in translator was overriding the Kazakh switch. It logged the cache issue honestly as T-38 FAIL, added no-cache for HTML and translate="no", and verified the .htaccess rules on Docker Apache before I uploaded.
+
+## Exchange 10
+
+| | |
+| --- | --- |
+| Phase (planning / implementation / testing / debugging / refactoring / review) | implementation, testing |
+| Tool and model | Claude Code (VS Code extension), Opus 5.5 (claude-opus-5-5) |
+| Date | 2026-12-12 |
+| Context given (files, requirements, constraints) | My message below; the repository after Exchange 9; constraints: no build step, no CDN, nothing that works may break. Its work is in the commit "tsis-01: React projects board, rendering notes, UML images, architecture iframe" |
+
+### Prompt
+
+````text
+Defence is happening now. Make these additions on branch tsis-01, small, safe and demo-ready. Don't break
+anything that already works (3 languages, theme, anchors, form, mobile). Commit and push freely; leave the tag and
+PR #23 as they are.
+
+1. React (small part, no build step)
+- Vendor React 18 + ReactDOM production UMD builds into site/vendor/ (react.production.min.js,
+  react-dom.production.min.js) with their MIT licence file. No CDN, no npm build, no JSX/Babel: use
+  React.createElement (alias `h`).
+- Create site/js/projects-react.js: a React component <ProjectsBoard> that renders the project cards from a data
+  array (the same 4 real projects) with tag filter buttons (All / CI/CD / IaC / Containers / Web) and a live count.
+  Texts come from the existing i18n dictionaries for the current language, and it re-renders when the language
+  changes.
+- Mount it with ReactDOM.createRoot into the #projects section. Keep the current static HTML cards inside the mount
+  node as a no-JS fallback (React replaces them on load). Add a small visible badge "Rendered with React" (kk/ru/en)
+  on that section.
+
+2. Rendering (so I can explain it)
+- Add short code comments in projects-react.js and i18n.js labelled "RENDERING:" explaining:
+  static HTML from the server → client-side rendering (i18n.js swaps texts; React renders the projects board) →
+  no-JS fallback = progressive enhancement; the theme script runs in <head> before first paint.
+- Add a section "Rendering" to site/README.md (5–8 lines) with the same explanation and a small diagram in text:
+  Server (static files) → Browser parses HTML → i18n.js → React mounts #projects.
+
+3. UML diagrams as images
+- Render the use-case diagram and the component diagram from tsis-01/design/ to SVG in site/img/diagrams/
+  (use-case.svg, components.svg). If no renderer is available, hand-draw clean equivalent SVGs from the existing
+  source, readable in light and dark themes. Make sure components.svg shows the new React part (vendor/, the
+  projects-react.js island).
+- Also commit the SVGs into tsis-01/design/ so they're visible as images on GitHub.
+
+4. iframe
+- Create site/design.html: a minimal translated page with both diagrams (with alt texts) and a short caption each.
+- On index.html add an "Architecture" section (kk/ru/en) with <iframe src="design.html"> (translated title
+  attribute, loading="lazy", sandbox="allow-same-origin", responsive width, fixed height) plus two links:
+  "Open full size" and "View source on GitHub" (https://github.com/Kazbekio/se-practice/tree/tsis-01/tsis-01/design).
+  Add "Architecture" to the nav anchors.
+
+5. Check and ship
+- Headless Chrome on the local site: 1280 and 360 px, kk/ru/en, light and dark. React renders and the filter works,
+  the language switch re-renders the React part, the iframe shows the diagrams, 0 console errors, 0 failed
+  requests, no horizontal scroll, no-JS still shows content.
+- Briefly update report §4 (architecture/components), §4.5 (React MIT licence), §2.5 (post-deadline line), and
+  ai-evidence.md under "Redesign after submission".
+- Run check_tsis.py and validate_submission.py, update submission.yml, bump ?v= on changed files, commit
+  "tsis-01: React projects board, rendering notes, UML images, architecture iframe", push.
+- Give me the exact list of files/folders to upload to htdocs/ (new: vendor/, img/diagrams/, design.html,
+  js/projects-react.js; changed: index.html, i18n/*, css/style.css, js/i18n.js).
+````
+
+### Response
+
+````text
+Готово, закоммичено и запушено в tsis-01. Тег и PR #23 не тронуты. На живом сайте этого ещё нет: нужна загрузка.
+
+**Что загрузить в htdocs/ (с заменой)**
+- Новые: папка `vendor/` (3 файла), папка `img/diagrams/` (2 файла), `design.html`, `js/projects-react.js`.
+- Изменённые: `index.html`, `contact.html`, `404.html`, `css/style.css`, `js/i18n.js`, `js/ui.js`, `js/form.js`, `i18n/kk.js`, `i18n/ru.js`, `i18n/en.js`.
+- В твоём списке не было `contact.html`, `404.html`, `js/ui.js` и `js/form.js`, но они тоже изменились: без них меню и iframe будут работать неправильно.
+- `.htaccess`, `fonts/`, `img/icons/` и `img/logo.svg` не менялись.
+
+**Что показать на защите**
+1. **React:** секция Projects, фильтры и счётчик «Показано: 2 из 4». React 18.3.1 лежит в `vendor/`, без CDN и сборки. Код в `js/projects-react.js`.
+2. **Смена языка:** теперь без перезагрузки. `i18n.js` меняет тексты и посылает событие `i18n:change`, React перерисовывает карточки, выбранный фильтр сохраняется.
+3. **Рендеринг:** сервер отдаёт готовый статический HTML, затем браузер меняет тексты и React заменяет карточки. Это client-side rendering, не SSR и не hydration. Без JS остаются статические карточки (progressive enhancement). Комментарии помечены `RENDERING:`, схема есть в `site/README.md`.
+4. **iframe:** секция Architecture, внутри `design.html` с двумя диаграммами. `sandbox="allow-same-origin"` запрещает скрипты внутри, поэтому страница сделана без JS, а язык и тему ей передаёт `ui.js`.
+
+**Проверено локально (headless Chromium)**
+- 48 из 48 загрузок: 4 страницы, 3 языка, 2 темы, 1280 и 360 px. 0 ошибок консоли, 0 упавших запросов, нет горизонтального скролла.
+- axe: 0 нарушений в 48 из 48. W3C: 0 сообщений на 4 страницах.
+- Фильтры, якоря, кнопка «Назад», форма, режим без JS и случай, когда `vendor/` не загрузился, работают.
+- Первый прогон нашёл два дефекта CSS (лишний английский блок в iframe и перенос меню в две строки), оба исправлены.
+- Чекер: pass=26 fail=0 error=0, validate_submission проходит.
+
+**Знай заранее, могут спросить**
+- `use-case.svg` на самом деле sequence diagram: так устроен исходник `use-case.mmd`. На сайте она подписана как диаграмма последовательности. Обе диаграммы я обновил под текущую структуру и отрендерил через Mermaid.
+- С React главная весит около 215 КБ без сжатия, из них React около 142 КБ. Старое требование NFR-06 «меньше 100 КБ» для неё больше не выполняется, я честно изменил его в отчёте. Для четырёх карточек React не обязателен, это демонстрация компонента и состояния.
+- Тексты `design.html` лежат в самой странице, а не в `i18n/`, потому что скрипты в iframe запрещены.
+- Новые казахские строки (`board.*`, `arch.*`, `nav.architecture` и `design.html`) нужно вычитать. «My evaluation» у Exchange 10 — мой черновик, перепиши его.
+
+Когда загрузишь, напиши «uploaded», и я проверю живой сайт.
+````
+
+### My evaluation
+
+Draft by Claude Code, to be rewritten by me: the React part stayed small and kept the static cards as a fallback. The first test run failed on two CSS defects, which were fixed and rerun. The answer also names the costs: about 142 KB of React for four cards and a changed NFR-06.

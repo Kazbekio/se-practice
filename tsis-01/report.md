@@ -49,7 +49,7 @@ At least 8 functional requirements:
 | FR-06 | Every page has a kk / ru / en switch; switching keeps the visitor on the same page and, on the Home page, the same section |
 | FR-07 | The chosen language is kept while moving between pages (URL parameter, then the saved choice) |
 | FR-08 | Every page sets the html lang attribute, the title, the meta description and the alt texts in the active language |
-| FR-09 | Every page has the same navigation (About, Skills, Projects, Contact; on the Home page in-page anchors with the current section marked) |
+| FR-09 | Every page has the same navigation (About, Skills, Projects, Architecture, Contact; on the Home page in-page anchors with the current section marked) |
 | FR-10 | An unknown address shows a 404 page with a link back to Home |
 | FR-11 | The footer of every page has a short privacy statement |
 
@@ -63,7 +63,7 @@ privacy, security, performance, maintainability: all seven covered between them.
 | NFR-03 | Accessibility | Semantic landmarks, a skip link, a label for every form field, alt on every image, visible focus, text contrast at least 4.5:1; axe reports 0 violations |
 | NFR-04 | Privacy | No student ID, phone, address, grades, documents or photo anywhere in site/ or the URL (checker W3 passes) |
 | NFR-05 | Security | Served over HTTPS only; no secrets or credentials in the source; no third-party scripts; the form posts nowhere |
-| NFR-06 | Performance, maintainability | Each page with its CSS and JS weighs under 100 KB and makes no external request; all texts live in one file per language (i18n/kk.js, ru.js, en.js) so a change is one edit per language |
+| NFR-06 | Performance, maintainability | No page makes a request to another site; contact.html and 404.html with their CSS and JS weigh under 100 KB uncompressed; index.html about 215 KB since 2026-12-12, of which React is about 142 KB (before React the limit was 100 KB for every page); the texts live in one file per language (i18n/kk.js, ru.js, en.js), except design.html, which runs no scripts |
 
 ### 2.3 User stories and acceptance criteria
 
@@ -125,6 +125,7 @@ is optional: a question you asked me, and the answer, if any.
 | After submission: redesign | 2026-12-12 | the commit "tsis-01: redesign + contacts" | none | Telegram added to the public contacts; T-17 and the user test (7.4) recorded; redesign of site/ (dark/light themes, Tektur + IBM Plex Mono, Tabler Icons, terminal hero, pipeline strip, infrastructure map, deployment cards, contact cards, scroll reveal); tests T-18..T-25. Pushed after the deadline; the tag tsis-01-release still marks the submitted state |
 | After submission: redesign v2 | 2026-12-12 | the commit "tsis-01: redesign v2 — single page, DevOps focus" | none | The live site showed the v1 redesign unstyled: css/, fonts/ and i18n/ were missing on the host (404 for style.css, the font and i18n/*.js; js/ and img/ were there). Redesign v2: positioned as DevOps only (the second, security focus removed from every text, title and meta description of the site); Home and Projects merged into one long page with anchors and an active-section highlight; projects.html redirected by .htaccess; terminal block removed; light theme by default, Onest font, animated SVG pipeline in the hero, dark theme fixed (button with aria-pressed, applied before paint); language names in their own language with translate="no"; ?v= on CSS and JS links against the host's 30-day cache; tests T-26..T-36. The tag tsis-01-release still marks the submitted state |
 | After submission: cache and translation fix | 2026-12-12 | the commit "tsis-01: fix stale cached pages and browser translation" | none | After I uploaded v2, "Write to me" opened the old contact page and Қазақша seemed to do nothing. Cause 1: the host sends pages with Cache-Control max-age=2592000, so my browser kept the contact page of 3d1ec77 (T-38). Cause 2: my browser's built-in translator was on and turned every page, Kazakh included, into Russian. Fix: .htaccess sends Cache-Control no-cache for .html; every page has translate="no" (and the notranslate class and meta). Tests T-37..T-39 |
+| After submission: React and architecture | 2026-12-12 | the commit "tsis-01: React projects board, rendering notes, UML images, architecture iframe" | none | Projects section rendered by React 18.3.1 (filter, count) over the static cards; language switch without a reload; UML sources updated to the current structure and rendered to SVG; design.html shown in a sandboxed iframe in the new Architecture section; "RENDERING:" comments and README section. Tests T-40..T-43 |
 
 ---
 
@@ -147,6 +148,7 @@ language version exists (`n/a` for an image without text).
 | Logo (SK monogram, SVG; recoloured deep green in redesign v2) | n/a | n/a | n/a | Drawn as SVG code by Claude Code for this site | My own content, no third-party artwork |
 | Font: Onest 400, 600, 800 (since redesign v2; Tektur and IBM Plex Mono before) | n/a | n/a | n/a | The Onest Project Authors; fontsource woff2 builds (latin, cyrillic, cyrillic-ext), self-hosted in site/fonts/ | SIL Open Font License 1.1 (site/fonts/OFL-Onest.txt) |
 | Icons: GitHub, GitLab, LinkedIn, Telegram, sun, moon, menu, close, arrows, code, box, stack, git-merge, network, database (16) | n/a | n/a | n/a | Tabler Icons 3.57.0 by Paweł Kuna, self-hosted in site/img/icons/ | MIT (site/img/icons/LICENSE-tabler-icons.txt) |
+| UML diagrams (use-case.svg, components.svg) and their captions | yes | yes | yes | My design sources in design/, rendered with Mermaid 11.4.1; labels inside the images are English, captions and alt texts are translated | My own content |
 | Photographs | n/a | n/a | n/a | None used | Not applicable |
 
 ### 3.2 Personal details
@@ -197,14 +199,16 @@ Contact is through my public GitHub, GitLab, LinkedIn and Telegram (@Ow_ek) prof
 │   #skills             six skill groups as cards
 │   #projects           four real projects, repository links
 │   #contact            GitHub, GitLab, LinkedIn, Telegram + link to the form
+│   (#architecture, between #projects and #contact: iframe with design.html, since 2026-12-12)
 ├── contact.html      Contact page: the same links + the validation-only form
+├── design.html       both UML diagrams, three languages, no scripts
 ├── 404.html          Not found: link back to Home (ErrorDocument in .htaccess)
 └── projects.html     removed; .htaccess answers 301 to /index.html#projects (keeps ?lang)
 Every page: header (logo, menu, kk / ru / en switch, theme button, "Write to me"), main, footer (privacy statement)
 Language: ?lang=kk | ru | en on the same page and section
 ```
 
-The wireframes and diagrams below are from CP2 (three pages); redesign v2 merged Home and Projects as in the sitemap above.
+The wireframes below are from CP2 (three pages); redesign v2 merged Home and Projects as in the sitemap above. The diagrams in 4.2 were updated on 2026-12-12.
 
 | Wireframe | File in `design/` |
 | --- | --- |
@@ -215,16 +219,16 @@ The wireframes and diagrams below are from CP2 (three pages); redesign v2 merged
 
 | Diagram | Kind | File in `design/` |
 | --- | --- | --- |
-| Behaviour | use-case or sequence | design/use-case.mmd (a Mermaid sequence diagram: loading a page and switching its language) |
-| Structure | component or class | design/component.mmd (a Mermaid class diagram of the pages, scripts, text files and styles) |
+| Behaviour | use-case or sequence | design/use-case.mmd, image design/use-case.svg (a Mermaid sequence diagram: loading a page, React rendering the projects, switching the language) |
+| Structure | component or class | design/component.mmd, image design/components.svg (Mermaid class notation used for the components: pages, scripts, text files, the React part, design.html) |
 
 ### 4.3 Architecture
 
 | | |
 | --- | --- |
-| Page or component structure | Since redesign v2: index.html is one page of sections (hero, about, skills, projects, contact); contact.html holds the form; 404.html. The three pages share one header and footer; texts are keys (data-i18n) filled from i18n/kk.js, ru.js, en.js by js/i18n.js. A small inline script in head applies the saved theme before the first paint; js/ui.js runs the theme button, mobile menu, sticky header, active-section highlight and scroll reveal; js/form.js validates the form. If ui.js does not load, the page drops the js class and shows everything |
-| Navigation | The same header on every page: About, Skills, Projects, Contact. On index.html they are in-page anchors with smooth scrolling and the section being read marked (class active, aria-current); on the other pages they point to index.html?lang=..#section. On screens under 64rem the menu and the language switch fold behind a menu button (aria-expanded, Esc closes) |
-| Language switching | The switch links are relative (?lang=kk), so the browser reloads the same page in the new language; on the Home page ui.js adds the section being read (#projects), so the visitor stays there. i18n.js picks the language from ?lang, then localStorage, then the browser language, then English, and sets html lang, title, meta description, alt texts and every text. The switch shows each language in its own name and has translate="no", so browser auto-translation does not rename it |
+| Page or component structure | Since redesign v2: index.html is one page of sections (hero, about, skills, projects, contact); contact.html holds the form; 404.html. The three pages share one header and footer; texts are keys (data-i18n) filled from i18n/kk.js, ru.js, en.js by js/i18n.js. A small inline script in head applies the saved theme before the first paint; js/ui.js runs the theme button, mobile menu, sticky header, active-section highlight and scroll reveal; js/form.js validates the form. js/projects-react.js is a React 18 island: it replaces the static project cards in #projects with the ProjectsBoard component (filter and language state); without JavaScript or vendor/ the static cards stay. design.html (both diagrams, no scripts) is shown in an iframe with sandbox="allow-same-origin"; ui.js passes it the language and theme. If ui.js does not load, the page drops the js class and shows everything |
+| Navigation | The same header on every page: About, Skills, Projects, Architecture, Contact. On index.html they are in-page anchors with smooth scrolling and the section being read marked (class active, aria-current); on the other pages they point to index.html?lang=..#section. On screens under 72rem the menu and the language switch fold behind a menu button (aria-expanded, Esc closes) |
+| Language switching | The switch links are relative (?lang=kk), so they work as normal links; since 2026-12-12 i18n.js handles the click without a reload: it changes the address, applies the texts and fires i18n:change, on which React and the iframe update; on the Home page ui.js adds the section being read (#projects), so the visitor stays there. i18n.js picks the language from ?lang, then localStorage, then the browser language, then English, and sets html lang, title, meta description, alt texts and every text. The switch shows each language in its own name and has translate="no", so browser auto-translation does not rename it |
 | Storage | No database and no backend: static files only; the chosen language and theme are kept in the browser's localStorage, nothing is sent to a server |
 
 ### 4.4 Design decisions
@@ -233,7 +237,7 @@ At least two.
 
 | # | Decision | Alternative considered | Trade-off |
 | --- | --- | --- | --- |
-| 1 | Plain HTML + CSS + vanilla JS, no framework or build | React / Vite or Bootstrap | Nothing to build or break at upload and a tiny page weight; but I repeat the header in four HTML files by hand |
+| 1 | Plain HTML + CSS + vanilla JS, no framework or build | React / Vite or Bootstrap | Nothing to build or break at upload and a tiny page weight; but I repeat the header in every HTML file by hand. Since 2026-12-12 one section uses React, see 9 |
 | 2 | One text file per language, applied by JavaScript on one set of pages | Three copies of every page (/kk/, /ru/, /en/) | A text changes in one place and pages cannot drift apart; but without JavaScript the visitor sees only the English fallback text, and search engines index mainly English |
 | 3 | The form only validates and sends nothing | A PHP mail() handler on InfinityFree or a third-party form service | No secrets, no spam, no visitor data stored; but a visitor cannot actually send a message and has to use the profile links |
 | 4 | One self-hosted OFL font, Onest 400/600/800, latin + cyrillic + cyrillic-ext subsets (redesign v2; Tektur + IBM Plex Mono in v1) | Google Fonts CDN, or Manrope | No external request; Onest draws ә ғ қ ң ө ұ ү һ і in all three weights (T-30), Manrope lacks ә ғ қ ң ұ; costs about 87 KB of fonts, of which a page loads only the subsets it uses |
@@ -241,6 +245,7 @@ At least two.
 | 6 | One long Home page with anchors instead of separate Home and Projects pages; contact.html kept as its own page for the form | Fold the form into the Home page as a last section | The Home page reads top to bottom and the contact banner stays short; the form, which sends nothing, does not lengthen it. Old projects.html links get a 301 to #projects |
 | 7 | ?v=20261212v2 on every CSS and JS link | No version, or renamed files | The host sends JS with a 30-day cache; a new version number makes browsers fetch the new files after an upload |
 | 8 | Pages are sent with Cache-Control no-cache and marked translate="no" | Leave the host's 30-day page cache; let browsers machine-translate | After an upload every visitor gets the current page (one extra 304 request per page), and the browser translator cannot override the language switch or turn my name into Cyrillic; but a visitor who reads none of kk / ru / en cannot machine-translate the site |
+| 9 | React 18 only for the projects board, vendored UMD files, React.createElement, static cards kept as fallback | Vanilla JS filter; a Vite + JSX app for the whole site | Shows components and state without a build step, and the page still works without JavaScript; but about 142 KB more JavaScript for four cards, and the cards exist twice (HTML and data array) |
 
 ### 4.5 Reused components
 
@@ -251,6 +256,7 @@ is none.
 | --- | --- | --- |
 | Onest 400, 600, 800 (font, since redesign v2) | All text | SIL Open Font License 1.1, site/fonts/OFL-Onest.txt |
 | Tabler Icons 3.57.0 (16 SVG icons) | Contact pills, theme and menu buttons, skill cards, arrows | MIT, site/img/icons/LICENSE-tabler-icons.txt |
+| React 18.3.1 and ReactDOM 18.3.1 (production UMD builds) | Projects board (js/projects-react.js) | MIT, site/vendor/LICENSE-react.txt |
 | Tektur 600, IBM Plex Mono 400 (fonts) | Redesign v1 only, removed in v2 | SIL Open Font License 1.1 (removed with the fonts) |
 
 ---
@@ -342,8 +348,8 @@ first four each at least once. Use the columns of your three languages.
 
 | | |
 | --- | --- |
-| How I reviewed the translations (and which tools assisted) | Claude Code (Opus 5.5) wrote all three files from my English answers. I must read every Kazakh line in i18n/kk.js myself before the defence (I write Kazakh less often than Russian): especially home.bio, skills.g3 "Инфрақұрылым код ретінде және құпиялар", p2.desc, form.note and footer.privacy. My name stays in Latin letters in all three languages, as I gave it. New Kazakh lines from the 2026-12-12 redesign that I must confirm: hero.role, pipe.build "құрастыру", pipe.secure "қорғау", pipe.deploy "орналастыру", about.p2, about.p3, skills.h2, skills.hint, use.course, use.devops, badge.repo, badge.live "іске қосылған", p1.learn..p4.learn, link.github, theme.toLight, theme.toDark, the new footer.privacy. Redesign v2 (2026-12-12) replaced most Home keys; new Kazakh lines I must confirm: hero.eyebrow, hero.h1 "Ақаусыз жұмыс істейтін пайплайндар мен инфрақұрылым құрамын.", hero.sub, hero.diagram, hero.node4 "Деплой", hero.nowTitle, hero.nowText, about.p1, about.p2, about.p3 ("бақылау (observability)"), about.stat1, skills.h2, skills.intro, projects.h2, contact.h2 "Сөйлесейік", contact.text, contact.formLink, cta.header "Маған жазу", theme.dark, nav.menu, desc.home. The v1 keys hero.role, pipe.*, use.*, skills.hint, theme.toLight, theme.toDark, home.bio, title.projects and desc.projects are gone |
-| How the switch keeps the visitor on the same page | The switch links are relative (?lang=ru), so the browser reloads the current file; on the Home page js/ui.js adds the section being read (?lang=ru#projects); js/i18n.js adds ?lang= to links to other pages (index.html?lang=ru#about) and saves the choice in localStorage. T-03, T-04 (v1), T-29 (v2) |
+| How I reviewed the translations (and which tools assisted) | Claude Code (Opus 5.5) wrote all three files from my English answers. I must read every Kazakh line in i18n/kk.js myself before the defence (I write Kazakh less often than Russian): especially home.bio, skills.g3 "Инфрақұрылым код ретінде және құпиялар", p2.desc, form.note and footer.privacy. My name stays in Latin letters in all three languages, as I gave it. New Kazakh lines from the 2026-12-12 redesign that I must confirm: hero.role, pipe.build "құрастыру", pipe.secure "қорғау", pipe.deploy "орналастыру", about.p2, about.p3, skills.h2, skills.hint, use.course, use.devops, badge.repo, badge.live "іске қосылған", p1.learn..p4.learn, link.github, theme.toLight, theme.toDark, the new footer.privacy. Redesign v2 (2026-12-12) replaced most Home keys; new Kazakh lines I must confirm: hero.eyebrow, hero.h1 "Ақаусыз жұмыс істейтін пайплайндар мен инфрақұрылым құрамын.", hero.sub, hero.diagram, hero.node4 "Деплой", hero.nowTitle, hero.nowText, about.p1, about.p2, about.p3 ("бақылау (observability)"), about.stat1, skills.h2, skills.intro, projects.h2, contact.h2 "Сөйлесейік", contact.text, contact.formLink, cta.header "Маған жазу", theme.dark, nav.menu, desc.home; added with React: nav.architecture, board.*, arch.* and the Kazakh part of design.html. The v1 keys hero.role, pipe.*, use.*, skills.hint, theme.toLight, theme.toDark, home.bio, title.projects and desc.projects are gone |
+| How the switch keeps the visitor on the same page | The switch links are relative (?lang=ru), so they always point to the current file; since 2026-12-12 js/i18n.js applies the language without a reload; on the Home page js/ui.js adds the section being read (?lang=ru#projects); js/i18n.js adds ?lang= to links to other pages (index.html?lang=ru#about) and saves the choice in localStorage. T-03, T-04 (v1), T-29 (v2), T-41 |
 | `lang` attribute per language | js/i18n.js sets html lang to kk, ru or en; each switch link has its own lang and hreflang; T-02 read html lang on 9 page and language pairs. Since 2026-12-12 html also has translate="no", so browser auto-translation does not replace the chosen language |
 | UTF-8 and Kazakh letters checked on the deployed site | meta charset utf-8 in every page and AddDefaultCharset UTF-8 in .htaccess; Kazakh letters (ә, ғ, қ, ң, ө, ұ, ү, і) checked locally in T-02; the deployed check is T-16 |
 
@@ -359,7 +365,7 @@ Every acceptance criterion from §2.3. **Result:** `PASS` or `FAIL`.
 | --- | --- | --- | --- |
 | AC-01 | FR-01, FR-02 | T-01, T-02, T-26 | PASS |
 | AC-02 | FR-06, FR-08 | T-02 | PASS |
-| AC-03 | FR-06, FR-07 | T-03, T-04 (v1), T-29 (v2) | PASS |
+| AC-03 | FR-06, FR-07 | T-03, T-04 (v1), T-29 (v2), T-41 | PASS |
 | AC-04 | NFR-01 | T-05, T-26, T-28 | PASS |
 | AC-05 | FR-05 | T-08, T-09, T-10 | PASS |
 | AC-06 | NFR-03 | T-11, T-31, T-32 | PASS |
@@ -413,6 +419,10 @@ accessibility, browser compatibility, error handling, deployed-site: all nine at
 | T-37 | Deployed-site | Live site after my upload of the v2 files (commit efcaf51), fresh Chromium profile: open index?lang=en, index?lang=kk, contact?lang=en, contact?lang=kk, projects.html?lang=ru, /no-such-page.html; record every response | Current v2 pages in each language, redirect and 404 work, no 404 on css, js, fonts | index?lang=kk: lang kk, h1 "Ақаусыз жұмыс істейтін пайплайндар мен инфрақұрылым құрамын.", switch on Қазақша; contact en and kk: v2 page with ui.js; projects.html?lang=ru → /index.html?lang=ru#projects, h1 in Russian; /no-such-page.html → 404 page in Russian; every css, js, i18n, font and icon 200 or 304 | PASS | https://kazbek-dev.infinityfreeapp.com/, headless Chromium 158, 2026-12-12 |
 | T-38 | Deployed-site | Read the cache headers of the live pages; compare with my report that "Write to me" opened the old contact page in my browser | Pages are revalidated after an upload | Every page: Cache-Control max-age=2592000, public, proxy-revalidate, Expires Sun, 10 Jan 2027, so a browser that opened contact.html?lang=.. before keeps the 3d1ec77 copy (and its old style.css) without asking the server. Defect; fixed in .htaccess (T-39), to be re-checked on the live site | FAIL | https://kazbek-dev.infinityfreeapp.com/, headless Chromium 158, 2026-12-12 |
 | T-39 | Error handling | Apache httpd 2.4 in Docker with the new .htaccess: headers of /, index.html?lang=kk, contact.html?lang=en, 404.html, a missing page, projects.html, style.css, ui.js | Pages and the 404 answer Cache-Control no-cache; CSS and JS keep their caching; redirect unchanged | /, index, contact, 404.html and the 404 answer: Cache-Control no-cache; style.css and ui.js: no header added; projects.html?lang=ru → 301 /index.html?lang=ru#projects. Rerun of v2test.mjs after adding translate="no": 15 of 15 PASS; W3C Nu: 0 messages on 3 pages | PASS | Local, httpd:2.4-alpine in Docker, headless Chromium 158 |
+| T-40 | Responsive layout | index, contact, 404, design x kk, ru, en x light, dark x 1280, 360 px: scroll, record console errors, failed requests, scrollWidth; axe-core 4.10.2 on each; header at 1024 to 1920 px | React board and both diagrams shown, no errors, no horizontal scroll, 0 axe violations | First run 40 of 48: the iframe also showed the English block for kk and ru, and the menu wrapped to two lines; both fixed in style.css. Rerun: 48 of 48 loads, axe 0 violations in 48 of 48, header on one line; W3C Nu: 0 messages on 4 pages | PASS | Local, python3 http.server, headless Chromium 158 via CDP, 2026-12-12 |
+| T-41 | Language switching | Filter CI/CD, click Қазақша; in Architecture change theme and language; press Back | The board re-renders in Kazakh without a reload and keeps the filter; the iframe follows language and theme | Same page instance, ?lang=kk#projects, 2 cards, "Көрсетілген: 2 / 4", section stayed at 96 px; iframe kk, then dark, then ru; Back returned to kk | PASS | Local, python3 http.server, headless Chromium 158 via CDP, 2026-12-12 |
+| T-42 | Navigation | Click every filter; click the five menu anchors at 1280 px and through the mobile menu at 360 px | CI/CD 2, IaC 1, Containers 1, Web 1, All 4 cards with a matching count; each anchor scrolls and is marked | As expected, count and cards match for all five filters; 10 of 10 anchors | PASS | Local, python3 http.server, headless Chromium 158 via CDP, 2026-12-12 |
+| T-43 | Error handling | index with JavaScript disabled (1280, 360 px); index with vendor/ blocked | Static project cards stay visible | 4 cards visible in both cases, in Russian with vendor/ blocked (?lang=ru), no horizontal scroll | PASS | Local, python3 http.server, headless Chromium 158 via CDP, 2026-12-12 |
 
 ### 7.3 Automated checks
 
@@ -529,7 +539,7 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | | |
 | --- | --- |
 | Public URL (https://…) | https://kazbek-dev.infinityfreeapp.com/ |
-| Final commit | 3d1ec77 (the site/ files uploaded at launch; tag tsis-01-release = c1710b4). After the deadline: redesign v1 in "tsis-01: redesign + contacts" (its upload was incomplete: css/, fonts/, i18n/ missing on the host), redesign v2 in "tsis-01: redesign v2 — single page, DevOps focus" (uploaded 2026-12-12, T-37), the cache and translation fix in "tsis-01: fix stale cached pages and browser translation", live once I upload it |
+| Final commit | 3d1ec77 (the site/ files uploaded at launch; tag tsis-01-release = c1710b4). After the deadline: redesign v1 in "tsis-01: redesign + contacts" (its upload was incomplete: css/, fonts/, i18n/ missing on the host), redesign v2 in "tsis-01: redesign v2 — single page, DevOps focus" (uploaded 2026-12-12, T-37), the cache and translation fix in "tsis-01: fix stale cached pages and browser translation", then React and the Architecture section in "tsis-01: React projects board, rendering notes, UML images, architecture iframe", live once I upload it |
 | Release tag | tsis-01-release |
 | Launch date | 2026-12-11 |
 | Hosting limitations | InfinityFree free plan: a JavaScript anti-bot check (aes.js, __test cookie) answers before my files, so curl gets exit 56 and link checkers or validators cannot fetch the live pages (Exchange 4); the first visit gets ?i=1 added; no custom SSL certificate on a free subdomain, the host's shared one is used; no HTTP to HTTPS redirect is configured by me |

@@ -17,6 +17,12 @@
     }
   }
 
+  /* A language change happens without a reload: drop messages that are in the old language. */
+  document.addEventListener("i18n:change", function () {
+    ["name", "email", "message"].forEach(function (id) { setError(document.getElementById(id)); });
+    document.getElementById("form-status").textContent = "";
+  });
+
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     var name = document.getElementById("name");

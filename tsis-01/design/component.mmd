@@ -1,34 +1,54 @@
 classDiagram
-    class Page {
+    direction TB
+    class Pages {
       index.html
-      projects.html
       contact.html
       404.html
-      data-i18n keys
+      inline theme script
+    }
+    class DesignPage {
+      design.html
+      no scripts, 3 languages
     }
     class I18nScript {
       js/i18n.js
       pickLang()
       apply(lang)
-      buildSwitch()
     }
     class Texts {
       i18n/kk.js
       i18n/ru.js
       i18n/en.js
-      key -> text
+    }
+    class UiScript {
+      js/ui.js
+      theme, menu, reveal
+      syncFrame()
     }
     class FormScript {
       js/form.js
-      validate()
-      showError(field, key)
+      setError()
     }
-    class Styles {
-      css/style.css
-      mobile-first, no framework
+    class ProjectsBoard {
+      js/projects-react.js
+      React island in #projects
+      filter, language state
     }
-    Page --> I18nScript : runs
-    Page --> FormScript : contact.html only
-    I18nScript --> Texts : reads window.I18N
-    FormScript --> Texts : messages in active language
-    Page --> Styles : uses
+    class ReactVendor {
+      vendor/react
+      vendor/react-dom
+      18.3.1, MIT
+    }
+    class Diagrams {
+      img/diagrams/use-case.svg
+      img/diagrams/components.svg
+    }
+    Pages --> I18nScript : runs
+    Pages --> UiScript : runs
+    Pages --> FormScript : contact.html only
+    Pages --> ProjectsBoard : index.html only
+    Pages --> DesignPage : iframe in index.html
+    I18nScript --> Texts : reads
+    I18nScript ..> ProjectsBoard : event i18n-change
+    ProjectsBoard --> ReactVendor : uses
+    DesignPage --> Diagrams : shows

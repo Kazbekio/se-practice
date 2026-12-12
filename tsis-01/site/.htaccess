@@ -1,0 +1,21 @@
+# InfinityFree (Apache): serve our own 404 page and the text files as UTF-8.
+ErrorDocument 404 /404.html
+AddDefaultCharset UTF-8
+AddCharset UTF-8 .js .css
+AddType font/woff2 .woff2
+AddType image/svg+xml .svg
+
+# projects.html was merged into the single page (2026-12-12): send old links to its section, keeping the language.
+RewriteEngine On
+RewriteCond %{QUERY_STRING} (^|&)lang=(kk|ru|en)(&|$)
+RewriteRule ^projects\.html$ /index.html?lang=%2#projects [R=301,NE,L]
+RewriteRule ^projects\.html$ /index.html#projects [R=301,NE,QSD,L]
+
+# The host caches pages for 30 days (Cache-Control: max-age=2592000), so after an upload browsers kept old pages.
+# Pages must be revalidated on every visit; CSS and JS stay cached, their links carry ?v=.
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+    Header unset Expires
+  </FilesMatch>
+</IfModule>

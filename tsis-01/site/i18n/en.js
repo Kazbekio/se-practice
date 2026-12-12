@@ -83,7 +83,6 @@ window.I18N.en = {
   "nf.h1": "Page not found",
   "nf.text": "This page does not exist.",
   "nf.back": "Back to Home",
-  "nav.architecture": "Architecture",
   "board.filter": "Filter projects",
   "board.all": "All",
   "board.cicd": "CI/CD",
@@ -91,11 +90,5 @@ window.I18N.en = {
   "board.containers": "Containers",
   "board.web": "Web",
   "board.count": "Shown: {n} of {total}",
-  "board.badge": "Rendered with React",
-  "arch.kicker": "Architecture",
-  "arch.h2": "How this site works",
-  "arch.intro": "Two UML diagrams: what happens when a page opens, and which files it is made of.",
-  "arch.frame": "UML diagrams of this site",
-  "arch.full": "Open full size",
-  "arch.source": "View source on GitHub"
+  "board.badge": "Rendered with React"
 };

@@ -83,7 +83,6 @@ window.I18N.ru = {
   "nf.h1": "Страница не найдена",
   "nf.text": "Такой страницы нет.",
   "nf.back": "Вернуться на главную",
-  "nav.architecture": "Архитектура",
   "board.filter": "Фильтр проектов",
   "board.all": "Все",
   "board.cicd": "CI/CD",
@@ -91,11 +90,5 @@ window.I18N.ru = {
   "board.containers": "Контейнеры",
   "board.web": "Веб",
   "board.count": "Показано: {n} из {total}",
-  "board.badge": "Отрисовано с помощью React",
-  "arch.kicker": "Архитектура",
-  "arch.h2": "Как устроен этот сайт",
-  "arch.intro": "Две UML-диаграммы: что происходит при открытии страницы и из каких файлов состоит сайт.",
-  "arch.frame": "UML-диаграммы этого сайта",
-  "arch.full": "Открыть в полном размере",
-  "arch.source": "Исходники на GitHub"
+  "board.badge": "Отрисовано с помощью React"
 };

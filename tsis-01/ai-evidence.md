@@ -949,3 +949,45 @@ PR #23 as they are.
 ### My evaluation
 
 Draft by Claude Code, to be rewritten by me: the React part stayed small and kept the static cards as a fallback. The first test run failed on two CSS defects, which were fixed and rerun. The answer also names the costs: about 142 KB of React for four cards and a changed NFR-06.
+
+## Exchange 11
+
+| | |
+| --- | --- |
+| Phase (planning / implementation / testing / debugging / refactoring / review) | refactoring, testing |
+| Tool and model | Claude Code (VS Code extension), Opus 5.5 (claude-opus-5-5) |
+| Date | 2026-12-12 |
+| Context given (files, requirements, constraints) | My message below (its first, unfinished version was interrupted by me); the repository after Exchange 10. Its work is in the commit "tsis-01: remove the Architecture section, UML stays in design/" |
+
+### Prompt
+
+````text
+ты раздел архитектура зря добавил, убери его, было бы достатточно того чтобы эти uml use case находились в github
+````
+
+### Response
+
+````text
+Раздел «Архитектура» убран с сайта, изменения запушены в `tsis-01`. Тег и PR #23 не тронуты. На живом сайте этого ещё нет: нужна загрузка.
+
+**Что убрано:** пункт меню, секция с iframe, `design.html` и `img/diagrams/`. React-доска проектов, языки, тема и форма остались как были.
+
+**Где UML:** https://github.com/Kazbekio/se-practice/tree/tsis-01/tsis-01/design. Там `use-case.svg` и `components.svg`, GitHub показывает их как картинки. Имей в виду: `use-case.svg` на самом деле sequence diagram, а не use case.
+
+**Что загрузить**
+1. Новый архив: `/home/nqmvl/Downloads/htdocs-update.zip`. Загрузи его внутрь `htdocs/` через «Upload & Unzip», с заменой файлов.
+2. Если старый архив уже загружал, удали из `htdocs/` файл `design.html` и папку `img/diagrams/`.
+3. Обнови страницу через Ctrl+F5.
+
+**Проверено локально:** 36 из 36 загрузок (3 страницы, 3 языка, 2 темы, 1280 и 360 px) без ошибок консоли и горизонтального скролла, axe 0 нарушений, W3C 0 сообщений. Фильтры, якоря, кнопка «Назад», форма и режим без JS работают.
+
+**Если спросят про iframe:** на сайте его больше нет.
+
+**За тобой:** вычитать казахские строки `board.*` в `i18n/kk.js` и переписать своими словами «My evaluation» у Exchange 10 и 11, там мои черновики.
+
+Когда загрузишь, напиши «uploaded», и я проверю живой сайт.
+````
+
+### My evaluation
+
+Draft by Claude Code, to be rewritten by me: I had asked for the Architecture section in Exchange 10 and then decided it was not needed on the site. The removal took out the iframe, its page and the images, kept the UML in design/, and the checks were rerun (T-44).

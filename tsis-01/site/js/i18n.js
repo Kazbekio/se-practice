@@ -28,7 +28,7 @@
 
   function t(key) { return Object.prototype.hasOwnProperty.call(texts, key) ? texts[key] : null; }
 
-  /* data-i18n="key" sets the text, data-i18n-alt / -aria / -title set that attribute. */
+  /* data-i18n="key" sets the text, data-i18n-alt / -aria set that attribute. */
   function each(attr, set) {
     document.querySelectorAll("[" + attr + "]").forEach(function (el) {
       var v = t(el.getAttribute(attr));
@@ -47,7 +47,6 @@
     each("data-i18n", function (el, v) { el.textContent = v; });
     each("data-i18n-alt", function (el, v) { el.setAttribute("alt", v); });
     each("data-i18n-aria", function (el, v) { el.setAttribute("aria-label", v); });
-    each("data-i18n-title", function (el, v) { el.setAttribute("title", v); });
 
     var page = document.body.getAttribute("data-page");
     var title = t("title." + page);
@@ -68,8 +67,6 @@
       var path = (cut >= 0 ? href.slice(0, cut) : href).split("?")[0];
       a.setAttribute("href", path + "?lang=" + lang + hash);
     });
-    /* design.html has no scripts: its language is the #kk / #ru / #en part of the address. */
-    document.querySelectorAll("a[data-design]").forEach(function (a) { a.setAttribute("href", "design.html#" + lang); });
 
     document.dispatchEvent(new CustomEvent("i18n:change", { detail: lang }));
   }

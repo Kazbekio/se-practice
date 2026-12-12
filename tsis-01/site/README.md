@@ -7,9 +7,8 @@ Live at https://kazbek-dev.infinityfreeapp.com/
 ## Structure
 
 ```text
-index.html                          the single Home page: #top, #about, #skills, #projects, #architecture, #contact
+index.html                          the single Home page: #top, #about, #skills, #projects, #contact
 contact.html                        contact links + the validation-only form
-design.html                         both UML diagrams in three languages, no scripts (shown in an iframe on Home)
 404.html                            not-found page (absolute paths: it is served for any missing URL)
 i18n/kk.js, i18n/ru.js, i18n/en.js  all texts, one file per language (same keys in all three)
 js/i18n.js                          picks the language, applies the texts, adds ?lang to links to other pages
@@ -20,7 +19,6 @@ js/form.js                          validation-only contact form
 css/style.css                       styles, light theme by default + [data-theme="dark"], @font-face, no framework
 fonts/                              Onest 400/600/800 (woff2: latin, cyrillic, cyrillic-ext) + OFL licence
 img/logo.svg, img/icons/            own SVG monogram; Tabler Icons (MIT) + licence
-img/diagrams/                       use-case.svg (sequence), components.svg, rendered from ../design/*.mmd
 .htaccess                           404 page, UTF-8, font type, 301 from the old projects.html to /#projects
 ```
 
@@ -64,7 +62,7 @@ where `.htaccess` is read).
    then **File Manager**.
 2. Open `htdocs/` and delete **everything** in it (old pages and folders included).
 3. Upload the **whole contents** of this folder into `htdocs/`: `index.html`, `contact.html`,
-   `404.html`, `design.html`, `.htaccess` and the folders `css/`, `js/`, `i18n/`, `img/`, `fonts/`, `vendor/` with all their
+   `404.html`, `.htaccess` and the folders `css/`, `js/`, `i18n/`, `img/`, `fonts/`, `vendor/` with all their
    files. README.md and AGENTS.md are not needed on the server.
 4. Check that every folder arrived (open `htdocs/css/`, `fonts/`, `i18n/`, `js/`, `img/icons/`), then
    open https://kazbek-dev.infinityfreeapp.com/ and check every section in all three languages.

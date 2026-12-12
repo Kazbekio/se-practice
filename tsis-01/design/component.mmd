@@ -6,10 +6,6 @@ classDiagram
       404.html
       inline theme script
     }
-    class DesignPage {
-      design.html
-      no scripts, 3 languages
-    }
     class I18nScript {
       js/i18n.js
       pickLang()
@@ -23,7 +19,6 @@ classDiagram
     class UiScript {
       js/ui.js
       theme, menu, reveal
-      syncFrame()
     }
     class FormScript {
       js/form.js
@@ -39,16 +34,10 @@ classDiagram
       vendor/react-dom
       18.3.1, MIT
     }
-    class Diagrams {
-      img/diagrams/use-case.svg
-      img/diagrams/components.svg
-    }
     Pages --> I18nScript : runs
     Pages --> UiScript : runs
     Pages --> FormScript : contact.html only
     Pages --> ProjectsBoard : index.html only
-    Pages --> DesignPage : iframe in index.html
     I18nScript --> Texts : reads
     I18nScript ..> ProjectsBoard : event i18n-change
     ProjectsBoard --> ReactVendor : uses
-    DesignPage --> Diagrams : shows

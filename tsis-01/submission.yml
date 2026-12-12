@@ -36,9 +36,9 @@ counts:                         # the checker prints these under --json "measure
   nonfunctional_requirements: 6  # NFR rows in report.md 2.2
   user_stories: 8              # US rows in report.md 2.3
   acceptance_criteria: 8       # AC rows in report.md 2.3
-  tests: 43                    # executed tests in report.md 7.2
-  tests_passed: 41             # of those, PASS
-  exchanges: 10                # complete exchanges in ai-evidence.md
+  tests: 44                    # executed tests in report.md 7.2
+  tests_passed: 42             # of those, PASS
+  exchanges: 11                # complete exchanges in ai-evidence.md
 
 checker:                        # from your LAST run of python tests/check_tsis.py
   pass: 26

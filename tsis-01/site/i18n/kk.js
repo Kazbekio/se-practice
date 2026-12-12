@@ -83,7 +83,6 @@ window.I18N.kk = {
   "nf.h1": "Бет табылмады",
   "nf.text": "Мұндай бет жоқ.",
   "nf.back": "Басты бетке оралу",
-  "nav.architecture": "Архитектура",
   "board.filter": "Жобаларды сүзу",
   "board.all": "Барлығы",
   "board.cicd": "CI/CD",
@@ -91,11 +90,5 @@ window.I18N.kk = {
   "board.containers": "Контейнерлер",
   "board.web": "Веб",
   "board.count": "Көрсетілген: {n} / {total}",
-  "board.badge": "React арқылы көрсетілген",
-  "arch.kicker": "Архитектура",
-  "arch.h2": "Бұл сайт қалай жұмыс істейді",
-  "arch.intro": "Екі UML диаграммасы: бет ашылғанда не болатыны және сайттың қандай файлдардан тұратыны.",
-  "arch.frame": "Осы сайттың UML диаграммалары",
-  "arch.full": "Толық өлшемде ашу",
-  "arch.source": "Бастапқы кодты GitHub-та көру"
+  "board.badge": "React арқылы көрсетілген"
 };
